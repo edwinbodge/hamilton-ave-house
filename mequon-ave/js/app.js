@@ -86,7 +86,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const state = {
   view: 'ext', labels: true, furniture: true, mode: 'orbit', layout: 'T2', garage: 'Q', link: '0', yard: 'D', drive: 'far', lane: 'solid', surf: 'concrete', mudv: 'N', mwide: '1', mlaundry: 'T', gdoors: 'W', groof: 'H', upuse: 'R', ubath: '1', office: '0',
-  reno: { mud: true, front: true, niche: true, gymx: false }, // the page opens on the suggested plan
+  reno: { mud: true, front: true, niche: true, gymx: false, fence: true }, // the page opens on the suggested plan
   style: { ...STYLE_PRESETS[DEFAULT_PRESET].values },
   ext: { ...EXT_PRESETS.listed.values, garageDoor: '#3a3835' },
 };
@@ -184,7 +184,7 @@ document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('ch
   applyReno();
 }));
 // one switch for the whole suggested plan
-const SUGGESTED = { reno: ['mud', 'front', 'niche'], garage: 'Q', link: '0', yard: 'D', mudv: 'N', mlaundry: 'T', layout: 'T2', drive: 'far', gdoors: 'W', groof: 'H' };
+const SUGGESTED = { reno: ['mud', 'front', 'niche', 'fence'], garage: 'Q', link: '0', yard: 'D', mudv: 'N', mlaundry: 'T', layout: 'T2', drive: 'far', gdoors: 'W', groof: 'H' };
 const SUGG_OFF = { garage: '0', link: '0', yard: '0', mudv: '0', mlaundry: '0', layout: '0', drive: 'far', gdoors: 'W', groof: 'H' };
 const isSuggested = () => Object.keys(state.reno).every((k) => !!state.reno[k] === SUGGESTED.reno.includes(k)) && Object.keys(SUGG_OFF).every((k) => state[k] === SUGGESTED[k]);
 $('#suggested').addEventListener('change', (e) => {

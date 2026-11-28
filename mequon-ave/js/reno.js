@@ -1232,6 +1232,32 @@ function buildOfficeWall() {
   CTX.rooms = null; CTX.foot = null;
   buildWall(LV.f2, [73, 30.2, 83, 30.2, 'i', [[79.9, 82.5, 'd', { hinge: 'hi', into: '+y', style: 'panel2' }]], { rs }]);
 }
+// The privacy fence carried on around the back yard: across the rear jog, along the whole north line, and back to the house
+// with a gate. Inside it, a mulched border: evergreens for screening, hydrangeas and boxwood between them.
+function buildBackFence() {
+  const rs = 'on:fence', b = renoBat(rs, 'site'), key = 'col:#6f5a48', h = 5.6;
+  const run = (a, c, gate) => {
+    const l = Math.hypot(c[0] - a[0], c[1] - a[1]), ux = (c[0] - a[0]) / l, uz = (c[1] - a[1]) / l, n = Math.max(1, Math.round(l / 8)), st = l / n;
+    for (let i = 0; i <= n; i++) { const x = a[0] + ux * st * i, z = a[1] + uz * st * i; b.aabox(key, x - 0.2, G, z - 0.2, x + 0.2, G + h + 0.3, z + 0.2); }
+    for (let i = 0; i < n; i++) { // one panel per bay, so each follows the ground at its own posts
+      if (gate === i) { const x = a[0] + ux * st * (i + 0.5), z = a[1] + uz * st * (i + 0.5); b.box('col:#7d6753', V(a[0] + ux * st * i - uz * 0.04, G + 0.3, a[1] + uz * st * i + ux * 0.04), V(ux * st, 0, uz * st), V(0, h - 0.6, 0), V(uz * 0.08, 0, -ux * 0.08)); b.aabox('black', x - 0.1, G + 3.2, z - 0.15, x + 0.1, G + 3.5, z + 0.15); continue; }
+      b.box(key, V(a[0] + ux * st * i - uz * 0.05, G, a[1] + uz * st * i + ux * 0.05), V(ux * st, 0, uz * st), V(0, h, 0), V(uz * 0.1, 0, -ux * 0.1));
+    }
+    addSolid(V(a[0] - uz * 0.1, 0, a[1] + ux * 0.1), V(ux * l, 0, uz * l), V(uz * 0.2, 0, -ux * 0.2), G, G + h, rs);
+  };
+  run([-0.4, 21.5], [-7.4, 21.5]); run([-7.4, 21.5], [-7.4, -0.4]); run([-7.4, -0.4], [75.6, -0.4]); run([75.6, -0.4], [75.6, 9.3], 0);
+  // the border inside it
+  for (const bed of [[[-6.9, 0.2], [74.8, 0.2], [74.8, 3.3, 1.5], [-3.4, 3.3, 1.5], [-3.4, 21.0], [-6.9, 21.0]], [[0.1, 22.0], [3.1, 22.0], [3.1, 29.2, 1.2], [0.1, 29.2]]]) b.poly('mulch', rounded(bed), G + 0.05);
+  const P = new Plants();
+  let i = 0;
+  for (let x = 1.5; x < 72; x += 3.3, i++) {
+    if (i % 6 === 2 || i % 6 === 3) arborvitae(P, x, 1.7, 8 + (i % 2), 900 + i);
+    else shrub(P, x, 1.9, i % 2 ? 3.2 : 2.5, i % 2 ? 2.9 : 2.1, i % 2 ? 'hydrangea' : 'box', 930 + i * 3);
+  }
+  for (let z = 2.5, j = 0; z < 20.5; z += 3.4, j++) arborvitae(P, -5.2, z, 9, 960 + j);
+  for (let z = 23.5, j = 0; z < 29; z += 2.9, j++) shrub(P, 1.6, z, 2.8, 2.6, 'hydrangea', 980 + j);
+  P.build(renoGroup(rs, 'site'));
+}
 function buildGarageLandscape() {
   for (const id of ['G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q']) {
     const g = GAR[id], tag = `gar:${id}`, b = renoBat(tag, 'site'), P = new Plants(), nw = g.y1 < 38 && !g.tandem;
@@ -1252,7 +1278,7 @@ export function buildRenovations() {
   for (const id of Object.keys(GAR)) buildGarage(id);
   buildMudroom('A'); buildMudroom('A', true); buildMudroom('N');
   for (const id of ['B', 'C', 'D', 'E', 'F']) buildHall(id);
-  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd(); buildClosetAbove(); buildOfficeWall();
+  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd(); buildClosetAbove(); buildOfficeWall(); buildBackFence();
   buildYards();
   buildYardsMore();
   buildFront();
