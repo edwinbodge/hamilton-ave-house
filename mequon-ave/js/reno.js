@@ -649,8 +649,15 @@ function buildGarage(id) {
       // the old drive ran to the old garage), with a pad one car length deep in front of the door. The south-west stays lawn.
       const dA = compact ? (nc === 2 ? Lw / 2 - 8.25 : 1.6) : cw / 2 - dd / 2, dB = compact ? (nc === 2 ? Lw / 2 + 8.25 : Lw - 1.6) : cw / 2 + dd / 2;
       const y0d = g.y1 - dB - 0.7, y1d = g.y1 - dA + 0.7, ym = (y0d + y1d) / 2, x1 = g.x1;
-      ribbon(db, 'drive', curve([[R0 + 0.3, 44.9], [58, 44.5], [50.5, 40.5], [x1 + 17.5, ym + 10.5], [x1 + 12.5, ym + 3.2], [x1 + 8.5, ym + 0.3], [x1 + 4, ym]], 30), 11.5, G + 0.04, dt);
-      apron = rounded([[x1, y0d], [x1 + 9.5, y0d, 4], [x1 + 13.5, ym, 3], [x1 + 9.5, y1d, 4], [x1, y1d]]);
+      // one smooth S-bend, the lane's own width (12 ft), widening over its last third to the full width of the door
+      const xs = R0, xe = x1 + 7, yc = (DRIVE.north + DRIVE.south) / 2, dh = (y1d - y0d) / 2, N2 = 34, A = [], B = [];
+      const cen = (t) => { const e = t * t * t * (t * (6 * t - 15) + 10); return [xs + (xe - xs) * t, yc + (ym - yc) * e]; };
+      for (let i = 0; i <= N2; i++) {
+        const t = i / N2, p = cen(t), q0 = cen(Math.max(0, t - 0.01)), q1 = cen(Math.min(1, t + 0.01)), l = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]), nx = -(q1[1] - q0[1]) / l, ny = (q1[0] - q0[0]) / l;
+        const k = Math.max(0, Math.min(1, (t - 0.6) / 0.4)), hw = 5.9 + (dh - 5.9) * k * k * (3 - 2 * k);
+        A.push([p[0] + nx * hw, p[1] + ny * hw]); B.push([p[0] - nx * hw, p[1] - ny * hw]);
+      }
+      apron = [...A, [x1, A[N2][1]], [x1, B[N2][1]], ...B.reverse()];
     }
     else if (!S && g.y1 < 38) { const xe = Math.min(g.x1 + 26, R0 - 0.1); apron = rounded([[R0, 38.75], [R0, DRIVE.south], [g.x1, DRIVE.south], [g.x1, g.y0 + 0.6], [xe, g.y0 + 0.6, 5], [xe, 38.75, 5]]); } // a 26 ft backing pad in front of the doors, down to the lane
     else { // at the end of the lane: the edges swing out to the doors in long, even S-curves
@@ -677,10 +684,12 @@ function buildGarage(id) {
     addFloorPoly(apron, [], G + 0.04, dt);
     }
     if ((lay === 'full' && !sd) || compact || tandem || deep) continue;
-    const c = M(gcn, D), pd = 9, hw = (Lw - cw) / 2 - 1.6;
-    const patio = [[-hw, 0.1], [hw, 0.1], [hw, pd], [-hw, pd]].map(([a, v]) => [c[0] + dU[0] * a + dV[0] * v, c[1] + dU[1] * a + dV[1] * v]);
-    db.poly('pavers', patio, G + 0.05); addFloorPoly(patio, [], G + 0.05, dt);
-    { const P = new Plants(); for (const v of [2, 5, 8]) shrub(P, c[0] + dU[0] * (hw + 1.2) + dV[0] * v, c[1] + dU[1] * (hw + 1.2) + dV[1] * v, 2.6, 2.0, 'shrub', 300 + v); P.build(renoGroup(dt, 'site')); }
+    // a few square stepping stones from the side room's door to the drive (not a paved pad)
+    const ud = narrow ? cw + 2.6 : gcn;
+    for (const [u, v] of [[ud, D + 1.5], [ud, D + 4.1], [ud - 2.4, D + 6.2], [ud - 4.9, D + 7.3]]) {
+      const c = M(u, v), st = [[c[0] - 1, c[1] - 1], [c[0] + 1, c[1] - 1], [c[0] + 1, c[1] + 1], [c[0] - 1, c[1] + 1]];
+      db.poly('pavers', st, G + 0.06); addFloorPoly(st, [], G + 0.06, dt);
+    }
   }
   // labels + walk-mode room names
   for (const [L, rooms, lv] of [[L1, rooms1, 'f1'], [L2, rooms2, 'f2']]) {
@@ -979,7 +988,7 @@ ZONES.Cn = { ...ZONES.C, fire: [50.5, 29, 7.2], play2: [51, 28.5, 18, 15, 0] };
 // corner behind the lane's end and the strip along the south line
 // ... and with the curved drive (drv:far) the south-west is lawn again: play there, the fire pit further east along the south
 // line, the dining patio (RECTS.Gc.near) right off the mudroom's west door
-ZONES.Gc = { fire: [41, 58.6, 5.4], fire2: [38, 58.6, 5.4], play: [14, 50, 20, 15, 0], play2: [52, 31, 13, 11, 0], perg: [54, 16, 13, 10], beds: [[6, 40, 0], [16, 40, 0]] };
+ZONES.Gc = { fire: [28, 58.6, 5.4], fire2: [25.5, 58.2, 5.4], play: [14, 50, 20, 15, 0], play2: [52, 31, 13, 11, 0], perg: [54, 16, 13, 10], beds: [[6, 40, 0], [16, 40, 0]] };
 ZONES.G = { fire: [50, 59.3, 5.4], fire2: [13, 57.5, 5.4], play: [14, 51, 20, 15, 0], play2: [38, 59.2, 22, 10.5, 0], perg: [33, 58.6, 13, 9.5], beds: [[6, 40, 0], [16, 40, 0]] };
 // J, K, L (south-west, facing east): the whole north half between garage and house stays yard
 ZONES.J = { fire: [47, 12.5, 7.2], fire2: [13.5, 13, 6.5], play: [18, 15, 22, 15, 0], play2: [45, 12, 22, 15, 0], perg: [46, 28, 13, 10], beds: [[30, 4.2, 0], [40, 4.2, 0]] };
@@ -1106,7 +1115,7 @@ RECTS.E = { near: [3, 32, 22, 50], far: [3, 4.5, 23, 28], hoop: [44, 52.2, 180] 
 RECTS.Bn = { ...RECTS.B, near: [46.5, 19.5, 60.5, 37.5] };
 RECTS.Cn = { ...RECTS.C, near: [41.5, 19.5, 60.5, 37.5] };
 RECTS.G = { near: [42, 53.2, 60, 64.4], far: [3, 39.5, 26, 64.4], hoop: [40, 5.4, 0] };
-RECTS.Gc = { near: [47, 8.5, 63, 22.5], far: [3, 39.5, 30, 64.4], hoop: [38.5, 14.5, 90] };
+RECTS.Gc = { near: [50, 6.5, 63, 19], far: [3, 39.5, 30, 64.4], hoop: [38.5, 14.5, 90] };
 RECTS.J = { near: [36, 3, 60.5, 21], far: [4, 4, 31, 22], hoop: [47, 57.2, 180] };
 RECTS.Jg = { ...RECTS.J, near: [31, 3, 49, 21] };
 function buildYardsMore() {
