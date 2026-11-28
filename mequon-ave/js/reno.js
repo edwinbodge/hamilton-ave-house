@@ -19,7 +19,7 @@ import {
   stackedLaundry, laundrySink, discZ, sectional, ottoman, closetRun, dresser, bench, officeDesk, officeChair, tub, toilet, vanity,
 } from './furnish.js';
 import { elev } from './terrain.js';
-import { Plants, shrub, shadeTree, arborvitae, rounded, ribbon, DRIVE, GROUND_Y as G } from './site.js';
+import { Plants, shrub, shadeTree, arborvitae, rounded, ribbon, curve, DRIVE, GROUND_Y as G } from './site.js';
 
 const fab = (c) => 'fab:' + c;
 const wood = (c) => 'wood:' + c;
@@ -644,6 +644,14 @@ function buildGarage(id) {
     const dt = `${tag}&drv:${lay}`, db = renoBat(dt, 'site'), u0 = -1.2;
     let apron;
     if (S && !tandem) { const xa = g.x0 + u0, xb = g.x0 + u1; apron = rounded([[R0, 38.75], [R0, DRIVE.south], [xa, DRIVE.south], [xa, 43], [xa, g.y1], [xb, g.y1], [Math.min(xb + 3.3, R0 - 0.1), 38.75, 5]]); }
+    else if (!S && g.y1 < 38 && lay === 'far') {
+      // less paving: the lane leaves its old line behind the house and curves north-west to the double door (much the way
+      // the old drive ran to the old garage), with a pad one car length deep in front of the door. The south-west stays lawn.
+      const dA = compact ? (nc === 2 ? Lw / 2 - 8.25 : 1.6) : cw / 2 - dd / 2, dB = compact ? (nc === 2 ? Lw / 2 + 8.25 : Lw - 1.6) : cw / 2 + dd / 2;
+      const y0d = g.y1 - dB - 0.7, y1d = g.y1 - dA + 0.7, ym = (y0d + y1d) / 2, x1 = g.x1;
+      ribbon(db, 'drive', curve([[R0 + 0.3, 44.9], [58, 44.5], [50.5, 40.5], [x1 + 17.5, ym + 10.5], [x1 + 12.5, ym + 3.2], [x1 + 8.5, ym + 0.3], [x1 + 4, ym]], 30), 11.5, G + 0.04, dt);
+      apron = rounded([[x1, y0d], [x1 + 9.5, y0d, 4], [x1 + 13.5, ym, 3], [x1 + 9.5, y1d, 4], [x1, y1d]]);
+    }
     else if (!S && g.y1 < 38) { const xe = Math.min(g.x1 + 26, R0 - 0.1); apron = rounded([[R0, 38.75], [R0, DRIVE.south], [g.x1, DRIVE.south], [g.x1, g.y0 + 0.6], [xe, g.y0 + 0.6, 5], [xe, 38.75, 5]]); } // a 26 ft backing pad in front of the doors, down to the lane
     else { // at the end of the lane: the edges swing out to the doors in long, even S-curves
       const uA = sd ? cw + 0.9 : u1, ya = tandem ? g.y0 + 0.1 : g.spot ? g.y0 - 10.5 : Math.max(g.y0 + 0.6, mir ? g.y0 + u0 : g.y1 - uA), yb = tandem ? g.y0 + 10.4 : Math.min(g.y1 - 0.6, mir ? g.y0 + uA : g.y1 - u0), N = 38.75, So = DRIVE.south, xd = g.x1 + 5;
@@ -969,11 +977,14 @@ ZONES.Bn = { ...ZONES.B, fire: [53.5, 29, 6.3], play2: [53.5, 28.5, 13, 18, 90] 
 ZONES.Cn = { ...ZONES.C, fire: [50.5, 29, 7.2], play2: [51, 28.5, 18, 15, 0] };
 // G, H, I (north-west, facing east): the backing pad takes the middle of the north half; the yard is the south-west
 // corner behind the lane's end and the strip along the south line
+// ... and with the curved drive (drv:far) the south-west is lawn again: play there, the fire pit further east along the south
+// line, the dining patio (RECTS.Gc.near) right off the mudroom's west door
+ZONES.Gc = { fire: [41, 58.6, 5.4], fire2: [38, 58.6, 5.4], play: [14, 50, 20, 15, 0], play2: [52, 31, 13, 11, 0], perg: [54, 16, 13, 10], beds: [[6, 40, 0], [16, 40, 0]] };
 ZONES.G = { fire: [50, 59.3, 5.4], fire2: [13, 57.5, 5.4], play: [14, 51, 20, 15, 0], play2: [38, 59.2, 22, 10.5, 0], perg: [33, 58.6, 13, 9.5], beds: [[6, 40, 0], [16, 40, 0]] };
 // J, K, L (south-west, facing east): the whole north half between garage and house stays yard
 ZONES.J = { fire: [47, 12.5, 7.2], fire2: [13.5, 13, 6.5], play: [18, 15, 22, 15, 0], play2: [45, 12, 22, 15, 0], perg: [46, 28, 13, 10], beds: [[30, 4.2, 0], [40, 4.2, 0]] };
 const YARD_SETS = [['0', 'gar:0', '0'], ['A', 'gar:A', 'A'], ['B', 'gar:B&not:ncourt', 'B'], ['B', 'gar:B&ncourt', 'Bn'], ['C', 'gar:C&not:ncourt', 'C'], ['C', 'gar:C&ncourt', 'Cn'], ['D', 'gar:D', 'D'], ['E', 'gar:E', 'E'], ['F', 'gar:F', 'E'],
-  ['G', 'gar:G', 'G'], ['H', 'gar:H', 'G'], ['I', 'gar:I', 'G'], ['J', 'gar:J', 'J'], ['K', 'gar:K', 'J'], ['L', 'gar:L', 'J'], ['M', 'gar:M', 'J'], ['N', 'gar:N', 'J'], ['O', 'gar:O', 'J'], ['P', 'gar:P', 'J'], ['Q', 'gar:Q', 'J']];
+  ['G', 'gar:G&drv:full', 'G'], ['H', 'gar:H&drv:full', 'G'], ['I', 'gar:I&drv:full', 'G'], ['G', 'gar:G&drv:far', 'Gc'], ['H', 'gar:H&drv:far', 'Gc'], ['I', 'gar:I&drv:far', 'Gc'], ['J', 'gar:J', 'J'], ['K', 'gar:K', 'J'], ['L', 'gar:L', 'J'], ['M', 'gar:M', 'J'], ['N', 'gar:N', 'J'], ['O', 'gar:O', 'J'], ['P', 'gar:P', 'J'], ['Q', 'gar:Q', 'J']];
 // with the gym addition off the mudroom (on:gymx) the pieces "by the house" move west, clear of it
 for (let i = YARD_SETS.length - 1; i >= 0; i--) if (YARD_SETS[i][2] === 'J') { const [gid, gt] = YARD_SETS[i]; YARD_SETS.splice(i, 1, [gid, `${gt}&off:gymx`, 'J'], [gid, `${gt}&on:gymx`, 'Jg']); }
 ZONES.Jg = { ...ZONES.J, fire: [40.5, 12.5, 7.2], play2: [38, 12, 20, 15, 0], perg: [42, 30, 13, 9] };
@@ -1095,6 +1106,7 @@ RECTS.E = { near: [3, 32, 22, 50], far: [3, 4.5, 23, 28], hoop: [44, 52.2, 180] 
 RECTS.Bn = { ...RECTS.B, near: [46.5, 19.5, 60.5, 37.5] };
 RECTS.Cn = { ...RECTS.C, near: [41.5, 19.5, 60.5, 37.5] };
 RECTS.G = { near: [42, 53.2, 60, 64.4], far: [3, 39.5, 26, 64.4], hoop: [40, 5.4, 0] };
+RECTS.Gc = { near: [47, 8.5, 63, 22.5], far: [3, 39.5, 30, 64.4], hoop: [38.5, 14.5, 90] };
 RECTS.J = { near: [36, 3, 60.5, 21], far: [4, 4, 31, 22], hoop: [47, 57.2, 180] };
 RECTS.Jg = { ...RECTS.J, near: [31, 3, 49, 21] };
 function buildYardsMore() {
@@ -1272,7 +1284,7 @@ function buildGarageLandscape() {
   }
 }
 function buildPadWalks() { // north-west garages: no breezeway (it would cross the pad); pavers from the pad's edge to the mudroom's west door
-  for (const id of ['G', 'H', 'I']) { const t = `gar:${id}&on:mud`, xe = GAR[id].x1 + 26, w = [[xe - 0.2, 22.4], [MUDW.x0 - 0.3, 22.4], [MUDW.x0 - 0.3, 26.4], [xe - 0.2, 26.4]]; renoBat(t, 'site').poly('pavers', w, G + 0.058); addFloorPoly(w, [], G + 0.058, t); }
+  for (const id of ['G', 'H', 'I']) { const t = `gar:${id}&on:mud&drv:full`, xe = GAR[id].x1 + 26, w = [[xe - 0.2, 22.4], [MUDW.x0 - 0.3, 22.4], [MUDW.x0 - 0.3, 26.4], [xe - 0.2, 26.4]]; renoBat(t, 'site').poly('pavers', w, G + 0.058); addFloorPoly(w, [], G + 0.058, t); }
 }
 export function buildRenovations() {
   for (const id of Object.keys(GAR)) buildGarage(id);
