@@ -419,7 +419,8 @@ function buildGarage(id) {
     W(L2, rooms2, bu, vf, bu, D, [], { kind: 'i', slope: [UF + Math.min(8, kn + pg * (D - vf)), K], rs: rs + '&ub:1' });
     }
     // ceiling: flat at 8 ft, following the roof down to the knee walls, higher under the cross gable
-    const gc = (u, v) => Math.min(8, Math.max(kn + pg * Math.min(v, D - v), Math.abs(u - uc) < cg && (dbl || v > D / 2) ? kn + pg * (cg - Math.abs(u - uc)) : 0));
+    // (drawn an inch under the roof's own underside: on the same plane the two flicker in stripes)
+    const gc = (u, v) => Math.min(8, Math.max(kn + pg * Math.min(v, D - v), Math.abs(u - uc) < cg && (dbl || v > D / 2) ? kn + pg * (cg - Math.abs(u - uc)) : 0) - 0.08);
     for (let v = 0; v < D - 1e-6; v += 0.5) {
       let run = null;
       const flush = () => { if (run) { brG.face('ceiling', [krG.P(run[0], UF + 8, v), krG.P(run[1], UF + 8, v), krG.P(run[1], UF + 8, v + 0.5), krG.P(run[0], UF + 8, v + 0.5)], V(0, -1, 0)); run = null; } };
@@ -444,7 +445,11 @@ function buildGarage(id) {
     roofMass(brG, full ? [M(uc, D / 2), M(Lw + OV, D / 2), ...(uc - cg > 0.1 ? [M(Lw + OV, D + OV)] : []), M(uc + cg + OV, D + OV)] : [M(uc, D / 2), M(Lw + OV, D / 2), ...(uc - cg > 0.1 ? [M(Lw + OV, D + OV)] : []), M(uc + cg + OV, D + OV), M(uc, D - cg)], [plS], { skip: full ? (uc - cg > 0.1 ? [0, 3] : [0, 2]) : uc - cg > 0.1 ? [0, 3, 4] : [0, 2, 3] });
     krG.box('shingle', -OV, E + pg * (D / 2) - 0.06, D / 2 - 0.3, Lw + OV, E + pg * (D / 2) + 0.08, D / 2 + 0.3);
     const vOf = (x, y) => (x - o[0]) * dV[0] + (y - o[1]) * dV[1], main = (x, y) => E + pg * Math.min(vOf(x, y), D - vOf(x, y)); void nf; void sf;
-    roofMass(brG, [M(uc - cg - OV, dbl ? -OV : D / 2), M(uc + cg + OV, dbl ? -OV : D / 2), M(uc + cg + OV, D + OV), M(uc - cg - OV, D + OV)], [{ o: M(uc - cg, 0), up: dU, h0: E, p: pg }, { o: M(uc + cg, 0), up: neg(dU), h0: E, p: pg }], { skip: dbl ? [] : [0] });
+    // the cross gable's own roof: only the wedge between its two valleys, where it is the higher roof. (Drawn any wider,
+    // its low edges run through the room under the main roof.)
+    const crossPl = [{ o: M(uc - cg, 0), up: dU, h0: E, p: pg }, { o: M(uc + cg, 0), up: neg(dU), h0: E, p: pg }];
+    roofMass(brG, [M(uc - cg - OV, D + OV), M(uc, D - cg), M(uc + cg + OV, D + OV)], crossPl, { skip: [0, 1] });
+    if (dbl) roofMass(brG, [M(uc - cg - OV, -OV), M(uc + cg + OV, -OV), M(uc, cg)], crossPl, { skip: [1, 2] });
     for (const u of [0, Lw]) gableFill(brG, M(u, D / 2 - 2), M(u, D / 2 + 2), () => UF + hm, (x, y) => main(x, y) - ROOFT - 0.02, 'siding', 8, 'white');
     for (const [u, v] of [[0, 0], [Lw, 0], [Lw, D], [0, D]]) { const [x, z] = M(u, v); b2G.aabox('extTrim', x - 0.3, UF, z - 0.3, x + 0.3, K, z + 0.3); }
     if (uc - cg > 0.1) for (const [a, b] of [[M(0, D), M(uc - cg, D)], [M(uc + cg, D), M(Lw, D)]]) dentilBand(b2G, a, b, K - 0.5, dV, { dent: false, cap: false });
