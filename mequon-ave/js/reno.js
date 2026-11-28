@@ -530,7 +530,7 @@ function buildGarage(id) {
   const at2 = (u, v, r2 = 0) => { const [x, z] = M(u, v); return new Kit(F2b, ftag).at(x, z, UF, rot + rs_ * r2); };
   // two cars on the far side, storage shelves on their back wall
   const upK = (lv, cond) => { const t = `${tag}&${cond}&furn`, bb = renoBat(t, lv); return (u, v, r2 = 0) => { const [x, z] = M(u, v); return new Kit(bb, t).at(x, z, lv === 'f1' ? GF : UF, rot + rs_ * r2); }; };
-  const at1g = upK('f1', 'not:up:G'), at1w = upK('f1', 'up:G'), atR = upK('f2', 'up:R'), atG = upK('f2', 'up:G'), atS = upK('f2', 'up:S');
+  const at1g = upK('f1', 'not:up:G&off:gymx'), at1w = upK('f1', 'up:G'), atR = upK('f2', 'up:R'), atG = upK('f2', 'up:G'), atS = upK('f2', 'up:S');
   if (tandem) for (const [u, c] of [[Lw - 10, '#5a6b5a'], [Lw - 28.5, '#2b2f36']]) item(at1(u, 5.2, -90), (k) => { car(k, c); k.solid(-3.05, -7.8, 3.05, 7.8, 0, 4.6); }, null, 'car');
   (tandem ? [] : carU).forEach((u, i) => item(at1(u, D - 9.6), (k) => { car(k, ['#5a6b5a', '#2b2f36', '#7c3f33'][i]); k.solid(-3.05, -7.8, 3.05, 7.8, 0, 4.6); }, null, 'car'));
   if (!tandem && !deep) item(at1(cw / 2 - 5, 0.45), (k) => shelving(k, 7, 1.6, 6.5));
@@ -734,9 +734,9 @@ function buildMudroom(v, wide = false) {
   item(new Kit(renoBat(rs + '&furn', 'f1'), rs + '&furn').at(N ? m.x0 + 3.6 : m.x0 + 4.3, N ? 18 : 24.4, ENTRY, 90), (k) => rug(k, N ? 7 : 5.5, N ? 2.6 : 3, '#7c6a58', '#4b4038'));
   // stoops at the two doors
   const stoop = (bb, tg, x0, z0, x1, z1) => { bb.aabox('floor:paving', x0, H.grade - 0.2, z0, x1, ENTRY - 0.28, z1); addFloorRect(x0, z0, x1, z1, ENTRY - 0.28, tg); };
-  const bw = N ? renoBat('mudW', 'f1') : b, wz = N ? HALL.door : 24.4;
-  stoop(b, rs, 63.6 + sdx, m.y1 + 0.25, 67.2 + sdx, m.y1 + 3.2); stoop(bw, N ? 'mudW' : rs, m.x0 - 3.2, wz - 1.8, m.x0 - 0.25, wz + 1.8);
-  exteriorLantern(new Kit(bw, N ? 'mudW' : rs).at(m.x0 - 0.27, wz + 2.2, ENTRY, -90), 6.2); exteriorLantern(new Kit(b, rs).at(67.5 + sdx, m.y1 + 0.27, ENTRY, 0), 6.2);
+  const tw_ = 'mudW&off:gymx', bw = N ? renoBat(tw_, 'f1') : b, wz = N ? HALL.door : 24.4; // (with the gym addition that door is an inside door: no stoop or lantern)
+  stoop(b, rs, 63.6 + sdx, m.y1 + 0.25, 67.2 + sdx, m.y1 + 3.2); stoop(bw, N ? tw_ : rs, m.x0 - 3.2, wz - 1.8, m.x0 - 0.25, wz + 1.8);
+  exteriorLantern(new Kit(bw, N ? tw_ : rs).at(m.x0 - 0.27, wz + 2.2, ENTRY, -90), 6.2); exteriorLantern(new Kit(b, rs).at(67.5 + sdx, m.y1 + 0.27, ENTRY, 0), 6.2);
   for (const [x, z] of [[m.x0, m.y0], [m.x0, m.y1]]) b.aabox('extTrim', x - 0.3, H.grade, z - 0.3, x + 0.3, m.plate, z + 0.3);
   // roof: a small gable matching the house (fish-scale peak) ...
   const E = m.plate + ROOFT, ym = (m.y0 + m.y1) / 2;
@@ -951,6 +951,9 @@ ZONES.G = { fire: [50, 59.3, 5.4], fire2: [13, 57.5, 5.4], play: [14, 51, 20, 15
 ZONES.J = { fire: [47, 12.5, 7.2], fire2: [13.5, 13, 6.5], play: [18, 15, 22, 15, 0], play2: [45, 12, 22, 15, 0], perg: [46, 28, 13, 10], beds: [[30, 4.2, 0], [40, 4.2, 0]] };
 const YARD_SETS = [['0', 'gar:0', '0'], ['A', 'gar:A', 'A'], ['B', 'gar:B&not:ncourt', 'B'], ['B', 'gar:B&ncourt', 'Bn'], ['C', 'gar:C&not:ncourt', 'C'], ['C', 'gar:C&ncourt', 'Cn'], ['D', 'gar:D', 'D'], ['E', 'gar:E', 'E'], ['F', 'gar:F', 'E'],
   ['G', 'gar:G', 'G'], ['H', 'gar:H', 'G'], ['I', 'gar:I', 'G'], ['J', 'gar:J', 'J'], ['K', 'gar:K', 'J'], ['L', 'gar:L', 'J'], ['M', 'gar:M', 'J'], ['N', 'gar:N', 'J'], ['O', 'gar:O', 'J'], ['P', 'gar:P', 'J'], ['Q', 'gar:Q', 'J']];
+// with the gym addition off the mudroom (on:gymx) the pieces "by the house" move west, clear of it
+for (let i = YARD_SETS.length - 1; i >= 0; i--) if (YARD_SETS[i][2] === 'J') { const [gid, gt] = YARD_SETS[i]; YARD_SETS.splice(i, 1, [gid, `${gt}&off:gymx`, 'J'], [gid, `${gt}&on:gymx`, 'Jg']); }
+ZONES.Jg = { ...ZONES.J, fire: [40.5, 12.5, 7.2], play2: [38, 12, 20, 15, 0], perg: [42, 30, 13, 9] };
 function buildYards() {
   for (const [gid, gt, zk] of YARD_SETS) {
     const z = ZONES[zk];
@@ -1070,6 +1073,7 @@ RECTS.Bn = { ...RECTS.B, near: [46.5, 19.5, 60.5, 37.5] };
 RECTS.Cn = { ...RECTS.C, near: [41.5, 19.5, 60.5, 37.5] };
 RECTS.G = { near: [42, 53.2, 60, 64.4], far: [3, 39.5, 26, 64.4], hoop: [40, 5.4, 0] };
 RECTS.J = { near: [36, 3, 60.5, 21], far: [4, 4, 31, 22], hoop: [47, 57.2, 180] };
+RECTS.Jg = { ...RECTS.J, near: [31, 3, 49, 21] };
 function buildYardsMore() {
   for (const [gid, gt, zk] of YARD_SETS) {
     const z = ZONES[zk], r = RECTS[zk], [fx0, fz0, fx1, fz1] = r.far; void gid;
@@ -1139,6 +1143,34 @@ function buildNiche() {
   const k = new Kit(renoBat(rs + '&furn', 'f1'), rs + '&furn').at(74.9, y1 - 0.2, NICHE_H, 180);
   item(k, (q) => { for (const [x, c] of [[-0.9, '#c9b08a'], [0.3, '#8f9a8a']]) q.soft('col:' + c, x - 0.5, 0, 0.15, x + 0.5, 0.9, 1.1, 0.12); q.cyl('col:#e9e5dc', 1.15, 0.5, 0.18, 0.2, 0, 0.7, 10); }, null, 'baskets');
 }
+// A gym as an addition to the house, opening off the north mudroom's west door (so it counts as part of the house, not
+// toward the detached garage's 720 sq ft). Floor at grade like the mudroom, which gives it a 9'5" ceiling.
+function buildGymAdd() {
+  const rs = 'mudW&on:gymx', m = MUDN, x0 = 50.5, x1 = m.x0, y0 = m.y0, y1 = 24, b = renoBat(rs, 'f1'), br = renoBat(rs, 'roof');
+  const rect = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  const LM = { ...LV.f1, floor: ENTRY, extBottom: H.grade - ENTRY, extTop: m.plate - ENTRY, intTop: m.plate - ENTRY, ceiling: m.plate - ENTRY - 0.1, sill: 3.2, head: 6.9, grille: 'dh', _foot: [], _holes: [] };
+  const room = roleRoom(LM, { name: 'Gym (new)', dims: "13' x 14' · 9'5\" ceiling · off the mudroom", floor: null, wall: 'paint:#eeece6', poly: rect }, 0, 'gymx');
+  const wall = (w) => { CTX.rooms = [room]; CTX.foot = [rect]; buildWall(LM, w); CTX.rooms = null; CTX.foot = null; };
+  const win = { g: 'dh', red: true, apron: true }, hi = { ...win, sill: 4.6 };
+  wall([x0, y0, x1, y0, 'e', [[52.8, 55.4, 'w', hi], [58.8, 61.4, 'w', hi]], { rs }]);
+  wall([x0, y1, x0, y0, 'e', [[12.3, 14.9, 'w', win], [18.6, 21.2, 'w', win]], { rs }]);
+  wall([x1, y1, x0, y1, 'e', [[52, 54.8, 'x', { hinge: 'lo', into: '-y', style: 'half', color: RED }], [57.6, 60.2, 'w', win]], { rs }]);
+  b.prism({ top: 'col:#22262a', side: 'foundation' }, rect, H.grade - 0.3, ENTRY); addFloorPoly(rect, [], ENTRY, rs);
+  b.poly('ceiling', rect, m.plate - 0.1, [], true);
+  for (const x of [x0 + 3.5, x1 - 3.5]) for (const z of [y0 + 3.5, y1 - 3.5]) recessed(new Kit(b, rs).at(x, z, 0, 0), m.plate - 0.1);
+  for (const [x, z] of [[x0, y0], [x0, y1]]) b.aabox('extTrim', x - 0.3, H.grade, z - 0.3, x + 0.3, m.plate, z + 0.3);
+  b.aabox('floor:paving', 51.6, H.grade - 0.2, y1 + 0.25, 55.2, ENTRY - 0.28, y1 + 3.2); addFloorRect(51.6, y1 + 0.25, 55.2, y1 + 3.2, ENTRY - 0.28, rs);
+  exteriorLantern(new Kit(b, rs).at(55.6, y1 + 0.27, ENTRY, 0), 6.2);
+  const E = m.plate + ROOFT;
+  const rf = roofMass(br, [[x0 - 1, y0 - 1], [x1, y0 - 1], [x1, y1 + 1], [x0 - 1, y1 + 1]], [{ o: [0, y0], up: [0, 1], h0: E, p: m.pitch }, { o: [0, y1], up: [0, -1], h0: E, p: m.pitch }], { skip: [1] });
+  gableFill(br, [x0, y0], [x0, y1], () => m.plate, (x, y) => rf(x, y) - ROOFT - 0.02, 'siding', 24, 'white');
+  gablePeak(br, [x0, y1], [x0, y0], [-1, 0], m.plate, m.pitch, m.plate + 0.55, false);
+  const ft = rs + '&furn', K2 = (x, z, r) => new Kit(renoBat(ft, 'f1'), ft).at(x, z, ENTRY, r);
+  item(K2(57.3, y0 + 0.45, 0), (k) => powerRack(k)); item(K2(57.3, y0 + 6.6, 0), (k) => liftBench(k));
+  item(K2(x0 + 0.5, 16.8, 90), (k) => dumbbellRack(k, 5)); item(K2(61.3, 20.6, 180), (k) => pelotonBike(k)); item(K2(57.6, 20.2, 180), (k) => treadmill(k));
+  RENO_ROOMS.push({ rs, level: 'f1', room });
+  RENO_LABELS.push(...buildLabels(LM, renoGroup(rs, 'f1'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f1'), l)));
+}
 function buildGarageLandscape() {
   for (const id of ['G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q']) {
     const g = GAR[id], tag = `gar:${id}`, b = renoBat(tag, 'site'), P = new Plants(), nw = g.y1 < 38 && !g.tandem;
@@ -1159,7 +1191,7 @@ export function buildRenovations() {
   for (const id of Object.keys(GAR)) buildGarage(id);
   buildMudroom('A'); buildMudroom('A', true); buildMudroom('N');
   for (const id of ['B', 'C', 'D', 'E', 'F']) buildHall(id);
-  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche();
+  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd();
   buildYards();
   buildYardsMore();
   buildFront();
