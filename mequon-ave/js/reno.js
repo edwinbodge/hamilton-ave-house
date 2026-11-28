@@ -649,15 +649,12 @@ function buildGarage(id) {
       // the old drive ran to the old garage), with a pad one car length deep in front of the door. The south-west stays lawn.
       const dA = compact ? (nc === 2 ? Lw / 2 - 8.25 : 1.6) : cw / 2 - dd / 2, dB = compact ? (nc === 2 ? Lw / 2 + 8.25 : Lw - 1.6) : cw / 2 + dd / 2;
       const y0d = g.y1 - dB - 0.7, y1d = g.y1 - dA + 0.7, ym = (y0d + y1d) / 2, x1 = g.x1;
-      // one smooth S-bend, the lane's own width (12 ft), widening over its last third to the full width of the door
-      const xs = R0, xe = x1 + 7, yc = (DRIVE.north + DRIVE.south) / 2, dh = (y1d - y0d) / 2, N2 = 34, A = [], B = [];
-      const cen = (t) => { const e = t * t * t * (t * (6 * t - 15) + 10); return [xs + (xe - xs) * t, yc + (ym - yc) * e]; };
-      for (let i = 0; i <= N2; i++) {
-        const t = i / N2, p = cen(t), q0 = cen(Math.max(0, t - 0.01)), q1 = cen(Math.min(1, t + 0.01)), l = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]), nx = -(q1[1] - q0[1]) / l, ny = (q1[0] - q0[0]) / l;
-        const k = Math.max(0, Math.min(1, (t - 0.6) / 0.4)), hw = 5.9 + (dh - 5.9) * k * k * (3 - 2 * k);
-        A.push([p[0] + nx * hw, p[1] + ny * hw]); B.push([p[0] - nx * hw, p[1] - ny * hw]);
-      }
-      apron = [...A, [x1, A[N2][1]], [x1, B[N2][1]], ...B.reverse()];
+      // each edge is one smooth S-curve of its own, from the lane's edge to the door's jamb (no shoulders or notches), and
+      // the piece overlaps the lane's end by a few inches so there is no seam
+      const xs = DRIVE.rear + 0.4, xe = x1 + 5, N2 = 36;
+      const edge = (ya, yb) => Array.from({ length: N2 + 1 }, (_, i) => { const t = i / N2, e = t * t * t * (t * (6 * t - 15) + 10); return [xs + (xe - xs) * t, ya + (yb - ya) * e]; });
+      apron = [...edge(DRIVE.south, y1d), [x1, y1d], [x1, y0d], ...edge(38.75, y0d).reverse()];
+      void ym;
     }
     else if (!S && g.y1 < 38) { const xe = Math.min(g.x1 + 26, R0 - 0.1); apron = rounded([[R0, 38.75], [R0, DRIVE.south], [g.x1, DRIVE.south], [g.x1, g.y0 + 0.6], [xe, g.y0 + 0.6, 5], [xe, 38.75, 5]]); } // a 26 ft backing pad in front of the doors, down to the lane
     else { // at the end of the lane: the edges swing out to the doors in long, even S-curves
@@ -684,10 +681,12 @@ function buildGarage(id) {
     addFloorPoly(apron, [], G + 0.04, dt);
     }
     if ((lay === 'full' && !sd) || compact || tandem || deep) continue;
-    // a few square stepping stones from the side room's door to the drive (not a paved pad)
-    const ud = narrow ? cw + 2.6 : gcn;
-    for (const [u, v] of [[ud, D + 1.5], [ud, D + 4.1], [ud - 2.4, D + 6.2], [ud - 4.9, D + 7.3]]) {
-      const c = M(u, v), st = [[c[0] - 1, c[1] - 1], [c[0] + 1, c[1] - 1], [c[0] + 1, c[1] + 1], [c[0] - 1, c[1] + 1]];
+    // a few square stepping stones along the wall, from the side room's door to the edge of the drive (not a paved pad).
+    // They stop a foot short of the concrete, so the drive keeps one clean edge.
+    const ud = narrow ? cw + 2.6 : gcn, uEdge = !S && g.y1 < 38 ? (compact ? Lw - 1.6 : cw / 2 + dd / 2) + 0.7 : cw + 0.9;
+    for (let u = ud; u - 1 > uEdge + 0.9 || u === ud; u -= 2.6) {
+      if (u - 1 < uEdge + 0.3) break;
+      const c = M(u, D + 1.6), st = [[c[0] - 1, c[1] - 1], [c[0] + 1, c[1] - 1], [c[0] + 1, c[1] + 1], [c[0] - 1, c[1] + 1]];
       db.poly('pavers', st, G + 0.06); addFloorPoly(st, [], G + 0.06, dt);
     }
   }
