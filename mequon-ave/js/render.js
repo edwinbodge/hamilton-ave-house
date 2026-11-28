@@ -98,6 +98,16 @@ export class Look {
     }
     this.fixtures = null; this.room = null; this.poolTimer = 0;
 
+    // Photographic finish, done over the canvas: a soft glow around bright, sunlit things (a blurred, highlights-only copy of
+    // each frame laid back over it), a slight vignette, and a touch more contrast. Together they take the hard, even
+    // "computer" edge off the picture.
+    { const cv = renderer.domElement, g = document.createElement('canvas');
+      g.style.cssText = 'pointer-events:none;mix-blend-mode:screen;opacity:.28;filter:contrast(2.2) brightness(.7) saturate(1.3) blur(20px);width:100%;height:100%';
+      const v = document.createElement('div');
+      v.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(34,20,6,.34) 100%)';
+      cv.style.filter = 'contrast(1.07) saturate(1.05)';
+      cv.after(g); g.after(v);
+      this.glow = g; this.glowCtx = g.getContext('2d'); this.vignette = v; }
     sun.shadow.bias = -0.00015;
     sun.shadow.normalBias = 0.045;
     sun.shadow.radius = 1;
@@ -117,10 +127,11 @@ export class Look {
     sun.intensity = TUNE.sun * day * (1 + 0.1 * low * (1 - low) * 4 - 0.35 * low * low);
     sun.color.set('#fff6e8').lerp(C('#ffae62'), low);
     const u = this.skyMat.uniforms;
-    u.zenith.value.set('#070b14').lerp(C('#3b5cb0'), twi).lerp(C('#4d86c8'), day);
-    u.horizon.value.set('#141a26').lerp(C('#b49ab8'), twi).lerp(C('#d4e2ee'), day).lerp(C('#f1d2b0'), low * day * 0.55);
+    // (late in the day the sky is pale and hazy, nearly white-gold toward the horizon)
+    u.zenith.value.set('#070b14').lerp(C('#3b5cb0'), twi).lerp(C('#4d86c8'), day).lerp(C('#8fb3d6'), low * day * 0.55);
+    u.horizon.value.set('#141a26').lerp(C('#b49ab8'), twi).lerp(C('#d4e2ee'), day).lerp(C('#fbe6c6'), low * day * 0.85);
     u.ground.value.set('#0b0d0a').lerp(C('#262b24'), twi).lerp(C('#5d6650'), day);
-    u.sunDir.value.copy(d); u.sunCol.value.copy(sun.color); u.glow.value = day;
+    u.sunDir.value.copy(d); u.sunCol.value.copy(sun.color); u.glow.value = day * (1 + 1.6 * low);
     this.scene.fog.color.copy(u.horizon.value);
     for (const k of ['zenith', 'horizon', 'ground', 'sunDir', 'sunCol']) this.envSkyMat.uniforms[k].value.copy(u[k].value);
     this.envSkyMat.uniforms.glow.value = day * 0.6;
@@ -167,13 +178,14 @@ export class Look {
     // at night interiors are lit by their fixtures; keep the exposure from collapsing
     // night: the eye adapts more indoors (fixtures on) than out, where only lit windows should read
     // (a camera opens up as the sun gets low: without this an evening scene just looks dim)
-    this.renderer.toneMappingExposure = exp * lerp(lerp(1.15, 2.2, k), 1, day) * (1 + 0.42 * (this.low || 0) * (1 - k));
-    this.skyMat.uniforms.expo.value = Math.min(2, this.renderer.toneMappingExposure / T.exposureOut);
+    this.renderer.toneMappingExposure = exp * lerp(lerp(1.15, 2.2, k), 1, day) * (1 + 0.4 * (this.low || 0) * (1 - k));
+    if (this.glow) this.glow.style.opacity = String(lerp(0.28, 0.16, k) * Math.max(0.25, day));
+    this.skyMat.uniforms.expo.value = Math.min(1.15, this.renderer.toneMappingExposure / T.exposureOut);
     const lowOut = (this.low || 0) * (1 - k);
     this.hemi.color.set(T.hemiOut.sky).lerp(C('#bccbe6'), lowOut * 0.8).lerp(C(T.hemiIn.sky), k);
     this.hemi.groundColor.set(T.hemiOut.ground).lerp(C(T.hemiIn.ground), k);
     const twi = this.twi ?? 1;
-    this.hemi.intensity = (1 - 0.45 * lowOut) * lerp(T.hemiOut.i, T.hemiIn.i, k) * Math.max(lerp(lerp(0.015, 0.25, k), 1, day), lerp(0.18, 0.4, k) * twi * twi);
+    this.hemi.intensity = (1 - 0.22 * lowOut) * lerp(T.hemiOut.i, T.hemiIn.i, k) * Math.max(lerp(lerp(0.015, 0.25, k), 1, day), lerp(0.18, 0.4, k) * twi * twi);
     this.fill.intensity = T.fill * lerp(lerp(0.05, 0.6, k), 1, day);
     const env = lerp(T.envOut, T.envIn, k) * Math.max(lerp(lerp(0.02, 0.15, k), 1, day), 0.2 * twi * twi);
     // environment strength: each material's base (geom.js may set userData.envBase) times the mix;
@@ -409,6 +421,7 @@ export class Look {
     const t0 = performance.now();
     this.renderer.render(this.scene, this.camera);
     if (this.quality === 'high' && this.aoMat && this.aoOn !== false) this.renderAO();
+    if (this.glowCtx) { const g = this.glow, w = Math.max(64, Math.round(innerWidth / 5)), h = Math.max(40, Math.round(innerHeight / 5)); if (g.width !== w || g.height !== h) { g.width = w; g.height = h; } try { this.glowCtx.drawImage(this.renderer.domElement, 0, 0, w, h); } catch {} }
     this.trackFrame(t0);
   }
 

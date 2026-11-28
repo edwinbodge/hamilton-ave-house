@@ -772,9 +772,10 @@ addEventListener('resize', () => {
 camera.position.set(...PRESETS.ext.pos);
 orbit.target.set(...PRESETS.ext.tgt);
 const now = new Date();
-// the page opens on a June evening: low, warm sun from the west-north-west and long shadows (the sliders still go anywhere)
+// the page opens late on a June afternoon: warm sun from the west, which lights the back yard and the back of the house
+// (in the morning the house shades its own yard); the garage doors are then in open shade (the sliders still go anywhere)
 void now; $('#sun-month').value = 5;
-$('#sun-hour').value = 17;
+$('#sun-hour').value = 16.75;
 updateSun();
 applyView();
 

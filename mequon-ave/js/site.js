@@ -139,6 +139,20 @@ function frondTexture(colors, seed) {
     }
   });
 }
+function dapple(depth) {
+  depth.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSunXY;').replace('#include <project_vertex>', '#include <project_vertex>\nvSunXY = mvPosition.xy;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vSunXY;
+      float dapH(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+      float dapN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(dapH(i), dapH(i + vec2(1.0, 0.0)), f.x), mix(dapH(i + vec2(0.0, 1.0)), dapH(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+      .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+      if (0.62 * dapN(vSunXY * 0.42) + 0.38 * dapN(vSunXY * 1.15 + 3.7) > 0.56) discard;`);
+  };
+  return depth;
+}
+let DAPPLE_SOLID = null; // the same, for the solid leaf volumes of the broadleaf trees
 const FOLIAGE = {}; // name -> { mat, depth }
 function foliageMat(name, make) {
   if (FOLIAGE[name]) return FOLIAGE[name];
@@ -154,6 +168,10 @@ function foliageMat(name, make) {
       #endif`);
   };
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.42, side: THREE.DoubleSide });
+  // Dappled light: in the shadow pass (where the "camera" is the sun) every canopy lets the sun through in the same
+  // irregular patches, a couple of feet across, measured across the sun's rays. Stacked layers of leaves then share
+  // their gaps, so pools of sunlight reach the lawn and the drive instead of one solid blot under each tree.
+  dapple(depth);
   return (FOLIAGE[name] = { mat, depth });
 }
 const PAL = {
@@ -222,11 +240,14 @@ class Plants {
     }
     for (const [species, list] of this.vc) { // one shared vertex-colored material per species
       const m = new THREE.Mesh(mergeGeometries(list), vcMat(species));
+      if (!conifer(species)) m.customDepthMaterial = DAPPLE_SOLID || (DAPPLE_SOLID = dapple(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })));
       m.castShadow = shadows; m.receiveShadow = true; group.add(m);
     }
     for (const [color, list] of this.cores) {
       const m = new THREE.Mesh(mergeGeometries(list.map((g) => (g.index ? g.toNonIndexed() : g))), new THREE.MeshStandardMaterial({ color, roughness: 1 }));
-      m.castShadow = shadows; m.receiveShadow = true; group.add(m);
+      // (the dark cores inside a canopy do not cast shadows: only the leaves do, so sunlight comes through in dapples
+      // instead of one solid blot under each tree)
+      m.castShadow = false; m.receiveShadow = true; group.add(m);
     }
   }
 }
