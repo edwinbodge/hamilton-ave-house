@@ -144,6 +144,15 @@ function foliageMat(name, make) {
   if (FOLIAGE[name]) return FOLIAGE[name];
   const map = make();
   const mat = new THREE.MeshStandardMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.88, vertexColors: true });
+  // leaves let light through: a leaf facing away from the sun still glows with it (warmer, a little yellower), which is
+  // what makes a backlit evening canopy look alive instead of a dark lump
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      #if NUM_DIR_LIGHTS > 0
+      { float back = max(dot(-normal, directionalLights[0].direction), 0.0);
+        reflectedLight.directDiffuse += 0.3 * back * directionalLights[0].color * diffuseColor.rgb * vec3(1.1, 1.05, 0.7) * RECIPROCAL_PI; }
+      #endif`);
+  };
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.42, side: THREE.DoubleSide });
   return (FOLIAGE[name] = { mat, depth });
 }

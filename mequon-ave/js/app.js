@@ -76,7 +76,8 @@ trees.traverse((m) => {
 });
 // the shadow camera covers the lot (house + yard), not the neighbours
 const lotBox = new THREE.Box3().setFromObject(house);
-lotBox.expandByPoint(V(LOT.xSouth - 12, -12, LOT.zBack - 12)).expandByPoint(V(LOT.xNorth + 12, lotBox.max.y + 4, LOT.zFront + 12));
+// (shadows reach well past the lot lines: the big trees' evening shadows fall across the neighbors' lawns and the street)
+lotBox.expandByPoint(V(LOT.xSouth - 55, -12, LOT.zBack - 50)).expandByPoint(V(LOT.xNorth + 45, lotBox.max.y + 4, LOT.zFront + 50));
 const gfx = new Look({ renderer, scene, camera, sun, hemi, fill, house, bounds: lotBox });
 const lotLines = site.getObjectByName('lotLines');
 

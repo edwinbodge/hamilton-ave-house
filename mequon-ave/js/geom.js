@@ -131,6 +131,21 @@ export function material(key) {
     useMaps(m, key);
     if (key === 'droptile') { m.emissive.set('#ffffff'); m.emissiveIntensity = 0.25; }
     if (key === 'grass' || key === 'mulch') { m.roughness = 1; m.envMapIntensity = 0.35; } // no sky sheen on lawns
+    if (key === 'grass') { // a lawn is never one color: broad lighter and darker patches, a few drier ones, in world space
+      m.color.multiplyScalar(0.86);
+      m.onBeforeCompile = (sh) => {
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', `#include <common>
+            float lawnHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float lawnNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+              return mix(mix(lawnHash(i), lawnHash(i + vec2(1.0, 0.0)), f.x), mix(lawnHash(i + vec2(0.0, 1.0)), lawnHash(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+          .replace('#include <map_fragment>', `#include <map_fragment>
+            { vec3 wp = (inverse(viewMatrix) * vec4(-vViewPosition, 1.0)).xyz;
+              float n = 0.6 * lawnNoise(wp.xz * 0.045) + 0.28 * lawnNoise(wp.xz * 0.16 + 7.3) + 0.12 * lawnNoise(wp.xz * 0.7 + 2.1);
+              diffuseColor.rgb *= mix(0.74, 1.16, n);
+              diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.16, 1.06, 0.72), smoothstep(0.62, 0.9, n) * 0.5); }`);
+      };
+    }
     if (/^shingle/.test(key)) m.envMapIntensity = 0.5; // roofs: less blue sky in the diffuse term
   }
   MATS[key] = m;
