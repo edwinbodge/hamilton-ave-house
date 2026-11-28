@@ -704,7 +704,9 @@ function buildMudroom(v, wide = false) {
   const win = { g: 'dh', red: true, apron: true };
   wall(LM, [m.x0, m.y0, m.x1, m.y0, 'e', [...(wide ? [[59.2, 61.8, 'w', win]] : []), [65.2 + sdx, 67.8 + sdx, 'w', win]], { rs }]);
   if (N) { // west wall: its own door toward the garage, or (with the hallway) only the stub south of the hall
-    wall(LM, [m.x0, m.y1, m.x0, m.y0, 'e', [[HALL.door - 1.4, HALL.door + 1.4, 'x', { hinge: 'lo', into: '+x', style: 'half', color: RED }]], { rs: 'mudW' }]);
+    // (a window beside that door, except where the gym addition covers the wall)
+    wall(LM, [m.x0, m.y1, m.x0, m.y0, 'e', [[HALL.door - 1.4, HALL.door + 1.4, 'x', { hinge: 'lo', into: '+x', style: 'half', color: RED }], [17.5, 20.1, 'w', win]], { rs: 'mudW&off:gymx' }]);
+    wall(LM, [m.x0, m.y1, m.x0, m.y0, 'e', [[HALL.door - 1.4, HALL.door + 1.4, 'x', { hinge: 'lo', into: '+x', style: 'half', color: RED }]], { rs: 'mudW&on:gymx' }]);
     wall(LM, [m.x0, m.y1, m.x0, HALL.y1, 'e', [], { rs: 'mudH&not:gar:E&not:gar:F' }]);
   } else wall(LM, [m.x0, m.y1, m.x0, m.y0, 'e', [[23.0, 25.8, 'x', { hinge: 'lo', into: '+x', style: 'half', color: RED }]], { rs }]);
   wall(LM, [m.x1, m.y1, m.x0, m.y1, 'e', [...(wide ? [[58.6, 61.2, 'w', win]] : []), [64.0 + sdx, 66.8 + sdx, 'x', { hinge: 'hi', into: '-y', style: 'half', color: RED }], [68.6 + sdx, 71.0 + sdx, 'w', win]], { rs }]);
@@ -724,7 +726,7 @@ function buildMudroom(v, wide = false) {
     // the block nearest the house can take the laundry (ml:N | E | T); the lockers stay unless the machines take their wall
     { const t = 'mudN&not:ml:N', k = new Kit(renoBat(t, 'f1'), t).at(m.x0 + 0.6, m.y0 + 0.28, ENTRY, 0); lockers(k, 6.8, 4); }
     // (ml:N: the machines take the north wall, so the four cubbies go on the west wall south of the door, and a coat closet on the house wall)
-    { const t = 'mudN&ml:N', k = new Kit(renoBat(t, 'f1'), t).at(m.x0 + 0.28, 24.4, ENTRY, 90); lockers(k, 6.8, 4); }
+    { const t = 'mudN&ml:N', k = new Kit(renoBat(t, 'f1'), t).at(m.x0 + 0.28, 28.6, ENTRY, 90); lockers(k, 6.8, 4); }
     const closet = (k, w) => { k.box('rcab', -w / 2, 0, 0, w / 2, 7.3, 2.0); k.box('rcabDoor', -w / 2 - 0.05, 7.3, 0, w / 2 + 0.05, 7.5, 2.1); for (const [a2, c2] of [[-w / 2 + 0.03, -0.02], [0.02, w / 2 - 0.03]]) { shaker(k, a2, c2, 0.4, 7.2, 2.0); pull(k, a2 < 0 ? c2 - 0.15 : a2 + 0.15, 3.6, 2.0, true); } k.solid(-w / 2, 0, w / 2, 2.0, 0, 7.3); };
     const frontLoader = (k, x) => { k.soft('porcelain', x - 1.1, 0.05, 0.1, x + 1.1, 3.1, 2.5, 0.06); discZ(k, 'col:#c9cdd0', x, 1.6, 0.8, 2.5, 2.57, 24); discZ(k, 'col:#1d2227', x, 1.6, 0.62, 2.57, 2.6, 24); k.box('col:#2a2f34', x - 0.9, 2.75, 2.5, x + 0.9, 2.98, 2.53); };
     const uppers = (k, x0, x1) => { k.box('rcab', x0, 4.9, 0, x1, 7.3, 1.05); const n = Math.max(1, Math.round((x1 - x0) / 1.5)), w = (x1 - x0) / n; for (let i = 0; i < n; i++) { shaker(k, x0 + i * w + 0.02, x0 + (i + 1) * w - 0.02, 4.95, 7.25, 1.05); pull(k, x0 + i * w + (i % 2 ? 0.2 : w - 0.2), 5.35, 1.05, true); } };
