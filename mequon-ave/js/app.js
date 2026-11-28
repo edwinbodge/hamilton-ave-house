@@ -86,7 +86,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const state = {
   view: 'ext', labels: true, furniture: true, mode: 'orbit', layout: 'T2', garage: 'Q', link: '0', yard: 'D', drive: 'far', lane: 'solid', surf: 'concrete', mudv: 'N', mwide: '1', mlaundry: 'T', gdoors: 'W', groof: 'H', upuse: 'R', ubath: '1', office: '0',
-  reno: { mud: true, front: true, niche: true, gymx: false, fence: true }, // the page opens on the suggested plan
+  reno: { mud: true, front: true, niche: true, gymx: false, fence: true, xst: false }, // the page opens on the suggested plan
   style: { ...STYLE_PRESETS[DEFAULT_PRESET].values },
   ext: { ...EXT_PRESETS.listed.values, garageDoor: '#3a3835' },
 };
@@ -174,6 +174,7 @@ function applyReno() {
 document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('change', () => {
   state.reno[el.dataset.reno] = el.checked;
   if (el.dataset.reno === 'gymx' && el.checked) { state.mudv = 'N'; state.link = '0'; } // the gym addition hangs off the north mudroom
+  if (el.dataset.reno === 'xst' && el.checked) { if (!'HR'.includes(state.garage)) state.garage = 'H'; state.groof = 'H'; state.link = '0'; if (state.mudv === 'H') state.mudv = 'N'; } // the stair bump needs the north-west corner and the rear gable
   // the two exterior looks are alternatives
   if (el.checked && el.dataset.reno === 'facade') state.reno.classic = false;
   if (el.checked && el.dataset.reno === 'classic') state.reno.facade = false;
@@ -186,7 +187,7 @@ document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('ch
 // Two recommended plans, each a whole checklist of options, plus "as listed". A = garage Q in the south-west corner at the end
 // of the drive; B = garage H in the north-west corner (where the old garage is) with the drive curving over to it.
 const PLAN_BASE = { reno: ['mud', 'front', 'niche', 'fence'], link: '0', yard: 'D', mudv: 'N', mlaundry: 'T', layout: 'T2', drive: 'far', gdoors: 'W', groof: 'H' };
-const PLANS = { A: { ...PLAN_BASE, garage: 'Q' }, B: { ...PLAN_BASE, garage: 'H' } };
+const PLANS = { A: { ...PLAN_BASE, garage: 'Q' }, B: { ...PLAN_BASE, garage: 'H', drive: 'old' } };
 const SUGG_OFF = { garage: '0', link: '0', yard: '0', mudv: '0', mlaundry: '0', layout: '0', drive: 'far', gdoors: 'W', groof: 'H' };
 const planNow = () => Object.keys(PLANS).find((p) => Object.keys(state.reno).every((k) => !!state.reno[k] === PLANS[p].reno.includes(k)) && Object.keys(SUGG_OFF).every((k) => state[k] === PLANS[p][k])) || (Object.keys(state.reno).every((k) => !state.reno[k]) && Object.keys(SUGG_OFF).every((k) => state[k] === SUGG_OFF[k]) ? '0' : null);
 document.querySelectorAll('input[name="plan"]').forEach((el) => el.addEventListener('change', () => {
@@ -217,11 +218,13 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   if (r.dataset.sel === 'garage' && 'EF'.includes(r.value)) { state.mudv = 'H'; state.link = '0'; }
   if (r.dataset.sel === 'garage' && state.mudv === 'H' && !'BCDEF'.includes(r.value)) state.mudv = 'N';
   // the east-facing corner garages: no gable-and-wing roof on the compact ones, no hallway, a breezeway only from the south-west ones
-  if ('GIJLNOPQ'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
-  if (state.garage === 'Q') state.groof = 'H'; // its stair gets its headroom from the rear gable
-  if ('GHIN'.includes(state.garage)) state.link = '0'; // a breezeway would cross their backing pad
+  if ('GIJLNOPQR'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
+  if ('QR'.includes(state.garage)) state.groof = 'H'; // its stair gets its headroom from the rear gable
+  if (state.reno.xst && 'HR'.includes(state.garage)) state.groof = 'H'; // so does the stair bump
+  if (state.drive === 'old' && !'GHIR'.includes(state.garage)) state.drive = 'far'; // only the north-west garages can reuse the old rear drive
+  if ('GHINR'.includes(state.garage)) state.link = '0'; // a breezeway would cross their backing pad
   if ('JKLMOPQ'.includes(state.garage) && state.link !== '0') state.link = 'walk';
-  if ('GHIJKLMNOPQ'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
+  if ('GHIJKLMNOPQR'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
   if (r.dataset.sel === 'office' && r.value === '4') { state.mudv = 'N'; if (state.link === 'bridge') state.link = '0'; } // the closet sits on the north mudroom
   if (state.mudv !== 'N') { state.reno.gymx = false; if (state.office === '4') state.office = '0'; }
   if (!state.office) state.office = '0';

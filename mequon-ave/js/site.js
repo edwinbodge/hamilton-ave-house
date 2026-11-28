@@ -715,6 +715,8 @@ function buildDistances(grp) {
 // ------------------------------------------------------------------ site
 // Concrete drive polygon shared by every plan: curb cut, past the porch, along the house to the back entry.
 export const DRIVE = { north: 39.0, south: 50.8, rear: 66 };
+// centerline of the old drive's rear leg (10.5 ft wide), from the lane's end to the old garage's door
+export const OLD_LEG = [[DRIVE.rear + 0.5, 44.9], [58, 43.6], [47, 36], [37, 24], [28, 15.5], [OLD_GARAGE.x1 + 0.2, 12.3]];
 export function buildSite() {
   const group = new THREE.Group();
   const bat = new Batcher();
@@ -792,7 +794,7 @@ export function buildSite() {
   { const k = new Kit(oldYard.b, 'gar:0'); for (const [a, b2] of [[[42, 43.5], [58, 49.5]], [[42, 43.5], [36, 40]]]) { const l = Math.hypot(b2[0] - a[0], b2[1] - a[1]); oldYard.b.box('stone', V(a[0], G, a[1]), V(b2[0] - a[0], 0, b2[1] - a[1]), V(0, 1.3, 0), V(-(b2[1] - a[1]) / l * 1.2, 0, (b2[0] - a[0]) / l * 1.2)); } void k; }
   // the drive's rear leg: curves northwest behind the house to the old garage (photos 0571, 0574-0577), and its pad
   const og = OLD_GARAGE;
-  { const pts = curve([[D.rear + 0.5, 44.9], [58, 43.6], [47, 36], [37, 24], [28, 15.5], [og.x1 + 0.2, 12.3]], 26);
+  { const pts = curve(OLD_LEG, 26);
     ribbon(oldYard.b, 'drive', pts, 10.5, G + 0.04, 'gar:0');
     const pad = [[og.x1, og.y0 - 0.5], [og.x1 + 9, og.y0 + 1], [og.x1 + 9, og.y1 + 2.5], [og.x1, og.y1 + 0.5]]; oldYard.b.poly('drive', pad, G + 0.042); addFloorPoly(pad, [], G + 0.042, 'gar:0');
     // red-mulch bed under the Japanese maple, in the bend of the drive
