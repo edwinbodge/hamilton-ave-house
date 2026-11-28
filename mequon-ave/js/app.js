@@ -132,7 +132,7 @@ function applyView() {
   editor && editor.applyLevels();
   gfx.dirty();
 }
-function setView(v, fly = true) {
+function setView(v, fly = false) { // (the view buttons and number keys only change what is shown: the camera stays put)
   state.view = v;
   applyView();
   if (fly) flyTo(PRESETS[v]);
