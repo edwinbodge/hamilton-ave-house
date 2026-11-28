@@ -1133,6 +1133,16 @@ function fireplace(k) { // oak mantel + brick surround + raised brick hearth; ba
   k.box('fpBrick', -3.0, 0, 0.35, 3.0, 0.55, 1.9);
   k.solid(-3.35, 0, 3.35, 1.9, 0, 4.5);
 }
+// a hanging run with clothes on it: shelf + rod along a wall (back at z = 0, from x = 0 to len), a second low rod on the first half
+function closetRun(k, len, seed = 1) {
+  wicRun(k, len);
+  let r = seed * 9301 + 49297; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+  const cols = ['#f4f4f2', '#a9c4de', '#2e3d55', '#d9d2c3', '#8c2f39', '#6b7f5d', '#e6e0d4', '#3a3a3a', '#c58b5d', '#9db7c9', '#efe8da', '#56606e'];
+  k.box('oakLight', 0.1, 2.75, 0.85, len / 2, 2.83, 0.93);
+  for (let x = 0.25; x < len - 0.2; x += 0.3 + rnd() * 0.12) { const lo = x < len / 2, h = lo ? 2.2 + rnd() * 0.25 : 2.6 + rnd() * 1.6; k.box('col:' + cols[Math.floor(rnd() * cols.length)], x, 5.3 - h, 0.3, x + 0.09, 5.28, 1.45); if (lo) k.box('col:' + cols[Math.floor(rnd() * cols.length)], x, 0.55, 0.3, x + 0.09, 2.73, 1.45); }
+  for (let x = 0.3; x < len - 0.6; x += 1.3) k.soft('col:' + ['#c9b08a', '#8f9a8a', '#e9e5dc'][Math.floor(rnd() * 3)], x, 5.66, 0.12, x + 0.95, 6.3, 1.0, 0.1);
+  k.solid(0, 0, len, 1.5, 0, 6.3);
+}
 function wicRun(k, len) { // closet shelf + rod along a wall, back at z = 0
   k.box('white', 0, 5.6, 0, len, 5.66, 1.15);
   k.box('oakLight', 0.1, 5.3, 0.85, len - 0.1, 5.38, 0.93);
@@ -2090,16 +2100,36 @@ export function buildFurniture(bats) {
   place('f2', 97.4, 27.3, 0, (k) => oliveTree(k, 6.0), 'plant');
   // ---- office (photo 16): dark writing desk near the south end with a slipcovered chair behind it (the sitter looks
   // north, into the room), botanical prints on the south wall, gray swivel armchair + knit pouf by the east wall
-  place('f2', 78.5, 35.2, 0, (k) => swap(k, { glb: 'Table49', w: 5.0, d: 2.2, h: 2.5 }, (h) => writingDesk(h, 5.0, 2.2)), 'desk');
-  place('f2', 78.5, 36.95, 180, (k) => swap(k, { glb: 'Chair03' }, (h) => slipChair(h, '#eeeae0')), 'chair');
-  for (const x of [77.5, 79.5]) place('f2', x, 38.25, 180, (k) => framedArt(k, 1.4, 1.8, 4.4, { frame: '#b08a48', mat: 0.22, bands: [['#f1ede2', 0, 0.2], ['#6f8a5e', 0.2, 0.75], ['#f1ede2', 0.75, 1]] }), 'art');
-  place('f2', 80.7, 29.2, face(-1, 0.35), (k) => swap(k, { glb: 'Chair15', w: 2.7 }, (h) => armchair(h, { color: '#9a9a96', pillow: '#e9e5dc' })));
-  place('f2', 78.4, 30.6, 0, (k) => pouf(k), 'ottoman');
+  // The room has no closet, so it comes four ways (ofc:0 as listed | 1 a reach-in closet across the south wall | 2 wardrobes
+  // and a dresser | 3 the whole room as a walk-in closet | 4 as listed, with a walk-in closet above the mudroom: reno.js)
+  const op = (cond) => (x, y, rot, fn, label) => { const t = `${cond}&furn`, [lx, lz] = P('f2', x, y); return item(new Kit(renoBat(t, 'f2'), t).at(lx, lz, LV.f2.floor, rot), fn, null, label); };
+  const DESK = (k) => swap(k, { glb: 'Table49', w: 5.0, d: 2.2, h: 2.5 }, (h) => writingDesk(h, 5.0, 2.2)), CHAIR = (k) => swap(k, { glb: 'Chair03' }, (h) => slipChair(h, '#eeeae0'));
+  const ARM = (k) => swap(k, { glb: 'Chair15', w: 2.7 }, (h) => armchair(h, { color: '#9a9a96', pillow: '#e9e5dc' }));
+  { const A = op('not:ofc:1&not:ofc:3'), B = op('not:ofc:1&not:ofc:2&not:ofc:3');
+    A(78.5, 35.2, 0, DESK, 'desk'); A(78.5, 36.95, 180, CHAIR, 'chair');
+    for (const x of [77.5, 79.5]) A(x, 38.25, 180, (k) => framedArt(k, 1.4, 1.8, 4.4, { frame: '#b08a48', mat: 0.22, bands: [['#f1ede2', 0, 0.2], ['#6f8a5e', 0.2, 0.75], ['#f1ede2', 0.75, 1]] }), 'art');
+    B(80.7, 29.2, face(-1, 0.35), ARM); B(78.4, 30.6, 0, (k) => pouf(k), 'ottoman'); }
+  { const L = op('ofc:1'); // a 9 ft reach-in closet under the south eave (2 ft deep, four doors), the desk moved up the room
+    L(78.15, 38.25, 180, (k) => {
+      const w = 9.2, d = 2.2, hh = 6.7, dw = w / 4;
+      k.box('white', -w / 2, 0, d - 0.12, w / 2, hh + 0.35, d); k.box('white', -w / 2, hh, 0, w / 2, hh + 0.35, d);
+      for (let i = 0; i < 4; i++) { const x0 = -w / 2 + i * dw + 0.06, x1 = x0 + dw - 0.12; k.box('trim', x0, 0.25, d, x1, hh - 0.1, d + 0.06); k.box('white', x0 + 0.22, 0.5, d + 0.06, x1 - 0.22, hh - 0.35, d + 0.08); k.box('brass', i % 2 ? x0 + 0.1 : x1 - 0.16, 3.2, d + 0.06, i % 2 ? x0 + 0.16 : x1 - 0.1, 3.7, d + 0.14); }
+      k.solid(-w / 2, 0, w / 2, d, 0, hh);
+    }, 'reach-in closet');
+    L(78.5, 31.4, 0, DESK, 'desk'); L(78.5, 33.15, 180, CHAIR, 'chair'); L(80.8, 27.3, face(-1, 0.35), ARM); }
+  { const L = op('ofc:2'); // two wardrobes on the east wall, a dresser between the west windows; the desk stays
+    for (const y of [28.3, 31.9]) L(82.8, y, -90, (k) => armoire(k, 3.4, 6.4, { color: '#efece6', front: '#f4f2ec' }), 'wardrobe');
+    L(73.45, 29.8, 90, (k) => dresser(k, 5, { color: '#efece6', front: '#f4f2ec' }), 'dresser'); }
+  { const L = op('ofc:3'); // the whole room a walk-in closet: hanging on both long walls, drawers under the south eave, a bench
+    L(82.8, 26.2, -90, (k) => closetRun(k, 11.8, 7), 'hanging'); L(73.45, 33.2, 90, (k) => closetRun(k, 6.8, 23), 'hanging');
+    L(78.15, 38.2, 180, (k) => dresser(k, 6, { color: '#efece6', front: '#f4f2ec', h: 3.4 }), 'dresser');
+    L(78.2, 30.6, 90, (k) => bench(k, 4.2, 1.5, '#cbb9a2'), 'bench');
+    L(81.4, 19.4, 0, (k) => { k.box('brass', -1.0, 0.9, 0.02, 1.0, 6.7, 0.06); k.box('mirror', -0.92, 0.98, 0.06, 0.92, 6.62, 0.08); }, 'mirror'); }
   // ---- primary bath (photo 17): red vintage runner at the vanity, a small print over the toilet
   place('f2', 79.7, 16.0, 90, (k) => rug(k, 4.6, 2.0, '#8a352c', '#3d2a28'));
   place('f2', 74.5, 9.75, 0, (k) => framedArt(k, 1.5, 1.3, 4.4, { frame: '#b08a48', paper: '#2a2a2a', mat: 0.2, bands: [['#d9d6cc', 0, 1]] }), 'art');
 }
-export { exteriorLantern, raisedPanel, car, stackedLaundry, laundrySink, discZ, ottoman };
+export { exteriorLantern, raisedPanel, car, stackedLaundry, laundrySink, discZ, ottoman, closetRun };
 export {
   bed, nightstand, dresser, bench, sofa, armchair, coffeeTable, sideTable, rug, chair, diningTable, roundTable, buffet, plant,
   floorLamp, tableLamp, knob, toilet, vanity, lightBar, wicRun, linenShelves, hangingClothes, recessed, flushDome, globePendant,

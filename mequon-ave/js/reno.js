@@ -16,7 +16,7 @@ import { LV, CTX, renoBat, renoGroup, roleRoom, buildWall, buildLabels, railing,
 import {
   sofa, armchair, coffeeTable, floorLamp, plant, rug, runKit, recessed, flushDome, bed, nightstand, wallTV, mediaConsole, diningTable,
   powerRack, liftBench, dumbbellRack, pelotonBike, rubberFloor, treadmill, bookcase, shelving, adirondack, patioChair, exteriorLantern, car, sideTable,
-  stackedLaundry, laundrySink, discZ, sectional, ottoman, officeDesk, officeChair, tub, toilet, vanity,
+  stackedLaundry, laundrySink, discZ, sectional, ottoman, closetRun, dresser, bench, officeDesk, officeChair, tub, toilet, vanity,
 } from './furnish.js';
 import { elev } from './terrain.js';
 import { Plants, shrub, shadeTree, arborvitae, rounded, ribbon, DRIVE, GROUND_Y as G } from './site.js';
@@ -695,7 +695,7 @@ const MUDN = { x0: 64, x1: 73, y0: 9.5, y1: 29, plate: 7.7, pitch: 5 / 12 };
 const MUD_IN = [22.8, 25.6]; // the way into the house: only where the laundry window is (bath to the north, basement stair to the south)
 const HALL = { y0: 9.5, y1: 17.5, zc: 13.5, door: 3.5 + NDOOR }; // door: where the garage's house-side door lands (y = 14.7)
 function buildMudroom(v, wide = false) {
-  const N = v === 'N', rs = N ? 'mudN' : wide ? 'mudAW' : 'mudA&not:mudAW', m = N ? MUDN : wide ? MUDW : MUD, b = renoBat(rs, 'f1'), br = renoBat(`${N ? 'mudW' : rs}&not:brg`, 'roof'), bd = renoBat(`${rs}&brg`, 'roof');
+  const N = v === 'N', rs = N ? 'mudN' : wide ? 'mudAW' : 'mudA&not:mudAW', m = N ? MUDN : wide ? MUDW : MUD, b = renoBat(rs, 'f1'), br = renoBat(`${N ? 'mudW&not:ofc:4' : rs}&not:brg`, 'roof'), bd = renoBat(`${rs}&brg`, 'roof');
   const [o0, o1] = MUD_IN, sdx = N ? 0.6 : 0, dy1 = N ? 27.4 : m.y1;
   const rect = [[m.x0, m.y0], [m.x1, m.y0], [m.x1, m.y1], [m.x0, m.y1]];
   const LM = { ...LV.f1, floor: ENTRY, extBottom: H.grade - ENTRY, extTop: m.plate - ENTRY, intTop: m.plate - ENTRY, ceiling: m.plate - ENTRY - 0.1, sill: 3.2, head: 6.9, grille: 'dh', _foot: [], _holes: [] };
@@ -1192,6 +1192,37 @@ function buildGymAdd() {
   RENO_ROOMS.push({ rs, level: 'f1', room });
   RENO_LABELS.push(...buildLabels(LM, renoGroup(rs, 'f1'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f1'), l)));
 }
+// The north mudroom carried up to the house's rear roof, with a walk-in closet over all of it, entered from the office
+// through what was the deck door. Its roof is the house's own low rear gable continued west, so the two read as one.
+function buildClosetAbove() {
+  const rs = 'mudW&ofc:4', m = MUDN, F2 = H.f2, kr = H.kneeRear, pr = H.pitchRear, b = renoBat(rs, 'f2'), br = renoBat(rs, 'roof');
+  const rect = [[m.x0, m.y0], [m.x1, m.y0], [m.x1, m.y1], [m.x0, m.y1]], hAt = (y) => kr + pr * Math.min(y - 9.5, 38.5 - y);
+  const L = { ...LV.f2, floor: F2, extBottom: 0, extTop: kr, intTop: 8, ceiling: 8, sill: 2.4, head: 6.4, grille: 'dh', _foot: [], _holes: [] };
+  const room = roleRoom(L, { name: 'Walk-in Closet (new)', dims: "8'6\" x 19' · above the mudroom", floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', poly: rect }, 0, 'wic');
+  const wall = (w) => { CTX.rooms = [room]; CTX.foot = [rect]; buildWall(L, w); CTX.rooms = null; CTX.foot = null; };
+  wall([m.x0, m.y0, m.x1, m.y0, 'e', [], { top: kr, rs }]);
+  wall([m.x0, 24, m.x0, m.y0, 'e', [[17.9, 20.5, 'w', { g: 'dh', red: true }]], { slope: [F2 + hAt(24), F2 + kr], rs }]);
+  wall([m.x0, m.y1, m.x0, 24, 'e', [], { slope: [F2 + hAt(m.y1), F2 + hAt(24)], rs }]);
+  wall([m.x1, m.y1, m.x0, m.y1, 'e', [[67.2, 69.8, 'w', { g: 'dh', red: true }]], { top: hAt(m.y1), rs }]);
+  b.prism({ top: 'subfloor', bottom: 'ceiling', side: 'white' }, rect, F2 - 0.5, F2); b.poly(room.floorKey, rect, F2 + 0.012); addFloorPoly(rect, [], F2, rs);
+  // the band of wall between the mudroom's plate and this floor
+  for (const [x0, z0, x1, z1] of [[m.x0 - 0.25, m.y0 - 0.25, m.x0 + 0.25, m.y1 + 0.25], [m.x0, m.y0 - 0.25, m.x1 - 0.25, m.y0 + 0.25], [m.x0, m.y1 - 0.25, m.x1 - 0.25, m.y1 + 0.25]]) renoBat(rs, 'f1').aabox('siding', x0, m.plate, z0, x1, F2, z1);
+  for (const [x, z] of [[m.x0, m.y0], [m.x0, m.y1]]) b.aabox('extTrim', x - 0.3, F2, z - 0.3, x + 0.3, F2 + hAt(z), z + 0.3);
+  // ceiling: flat at 8 ft, sloping down to the north eave
+  const yf = 9.5 + (8 - kr) / pr;
+  br.face('ceiling', [V(m.x0, F2 + kr - 0.06, m.y0), V(m.x1, F2 + kr - 0.06, m.y0), V(m.x1, F2 + 8, yf), V(m.x0, F2 + 8, yf)], V(0, -1, 0));
+  br.face('ceiling', [V(m.x0, F2 + 8, yf), V(m.x1, F2 + 8, yf), V(m.x1, F2 + 8, m.y1), V(m.x0, F2 + 8, m.y1)], V(0, -1, 0));
+  const E = F2 + kr + ROOFT;
+  roofMass(br, [[m.x0 - 1, m.y0 - 1], [m.x1, m.y0 - 1], [m.x1, m.y1 + 1], [m.x0 - 1, m.y1 + 1]], [{ o: [0, 9.5], up: [0, 1], h0: E, p: pr }, { o: [0, 38.5], up: [0, -1], h0: E, p: pr }], { skip: [1] });
+  for (const z of [m.y0 + 5, 19, m.y1 - 4]) recessed(new Kit(b, rs).at(68.5, z, 0, 0), F2 + 8);
+  const ft = rs + '&furn', K2 = (x, z, r) => new Kit(renoBat(ft, 'f2'), ft).at(x, z, F2, r);
+  item(K2(m.x1 - 0.3, 10.2, -90), (k) => closetRun(k, 12.6, 3), null, 'hanging'); item(K2(m.x1 - 0.3, 26.6, -90), (k) => closetRun(k, 2.0, 5), null, 'hanging');
+  item(K2(m.x0 + 0.3, 17.4, 90), (k) => closetRun(k, 7.2, 11), null, 'hanging'); item(K2(m.x0 + 0.3, 28.6, 90), (k) => closetRun(k, 7.4, 17), null, 'hanging');
+  item(K2(68.5, 16.5, 90), (k) => dresser(k, 5, { color: '#efece6', front: '#f4f2ec', h: 3.2 }), null, 'island dresser');
+  item(K2(68.6, 24.6, 90), (k) => bench(k, 4, 1.5, '#cbb9a2'), null, 'bench');
+  RENO_ROOMS.push({ rs, level: 'f2', room });
+  RENO_LABELS.push(...buildLabels(L, renoGroup(rs, 'f2'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f2'), l)));
+}
 function buildGarageLandscape() {
   for (const id of ['G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q']) {
     const g = GAR[id], tag = `gar:${id}`, b = renoBat(tag, 'site'), P = new Plants(), nw = g.y1 < 38 && !g.tandem;
@@ -1212,7 +1243,7 @@ export function buildRenovations() {
   for (const id of Object.keys(GAR)) buildGarage(id);
   buildMudroom('A'); buildMudroom('A', true); buildMudroom('N');
   for (const id of ['B', 'C', 'D', 'E', 'F']) buildHall(id);
-  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd();
+  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd(); buildClosetAbove();
   buildYards();
   buildYardsMore();
   buildFront();

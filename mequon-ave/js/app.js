@@ -85,7 +85,7 @@ const lotLines = site.getObjectByName('lotLines');
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const state = {
-  view: 'ext', labels: true, furniture: true, mode: 'orbit', layout: 'T2', garage: 'Q', link: '0', yard: 'D', drive: 'far', lane: 'solid', surf: 'concrete', mudv: 'N', mwide: '1', mlaundry: 'T', gdoors: 'W', groof: 'H', upuse: 'R', ubath: '1',
+  view: 'ext', labels: true, furniture: true, mode: 'orbit', layout: 'T2', garage: 'Q', link: '0', yard: 'D', drive: 'far', lane: 'solid', surf: 'concrete', mudv: 'N', mwide: '1', mlaundry: 'T', gdoors: 'W', groof: 'H', upuse: 'R', ubath: '1', office: '0',
   reno: { mud: true, front: true, niche: true, gymx: false }, // the page opens on the suggested plan
   style: { ...STYLE_PRESETS[DEFAULT_PRESET].values },
   ext: { ...EXT_PRESETS.listed.values, garageDoor: '#3a3835' },
@@ -220,7 +220,9 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   if ('GHIN'.includes(state.garage)) state.link = '0'; // a breezeway would cross their backing pad
   if ('JKLMOPQ'.includes(state.garage) && state.link !== '0') state.link = 'walk';
   if ('GHIJKLMNOPQ'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
-  if (state.mudv !== 'N') state.reno.gymx = false;
+  if (r.dataset.sel === 'office' && r.value === '4') { state.mudv = 'N'; if (state.link === 'bridge') state.link = '0'; } // the closet sits on the north mudroom
+  if (state.mudv !== 'N') { state.reno.gymx = false; if (state.office === '4') state.office = '0'; }
+  if (!state.office) state.office = '0';
   if (!state.upuse) state.upuse = 'R'; if (!state.ubath) state.ubath = '1'; if (!state.mwide) state.mwide = '1';
   applyReno();
   if (state.mode === 'orbit' && (r.dataset.sel === 'layout' || r.dataset.sel === 'mlaundry')) { state.view = 'f1'; applyView(); flyTo(PRESETS[r.dataset.sel === 'layout' ? 'living' : 'mudroom']); }
@@ -342,7 +344,7 @@ function activeTag(tag) {
   if (tag.startsWith('on:') || tag.startsWith('off:')) { const [st, name] = tag.split(':'); return st === 'on' ? !!state.reno[name] : !state.reno[name]; }
   if (tag.startsWith('not:')) return !activeTag(tag.slice(4));
   if (tag.startsWith('lay:')) return state.layout === tag.slice(4);
-  if (/^(gar|link|yard|drv|lane|surf|ml|gd|gr|up|ub|mw):/.test(tag)) { const [k, v] = tag.split(':'); return state[{ gar: 'garage', link: 'link', yard: 'yard', drv: 'drive', lane: 'lane', surf: 'surf', ml: 'mlaundry', gd: 'gdoors', gr: 'groof', up: 'upuse', ub: 'ubath', mw: 'mwide' }[k]] === v; }
+  if (/^(gar|link|yard|drv|lane|surf|ml|gd|gr|up|ub|mw|ofc):/.test(tag)) { const [k, v] = tag.split(':'); return state[{ gar: 'garage', link: 'link', yard: 'yard', drv: 'drive', lane: 'lane', surf: 'surf', ml: 'mlaundry', gd: 'gdoors', gr: 'groof', up: 'upuse', ub: 'ubath', mw: 'mwide', ofc: 'office' }[k]] === v; }
   { // derived: mudroom shape, walkway route (see reno.js)
     const north = 'BCDEF'.includes(state.garage), mud = !!state.reno.mud, hall = mud && state.mudv === 'H' && north;
     if (tag === 'grPFB') return 'PF'.includes(state.groof);

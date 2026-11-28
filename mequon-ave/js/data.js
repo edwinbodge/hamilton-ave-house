@@ -187,7 +187,8 @@ export const LEVELS = [
       [83, 38.5, 73, 38.5, 'e', [], { top: H.kneeRear }],
       [73, 38.5, 73, 28, 'e', [[33.5, 36, 'w', { g: 'dh', red: true }]], { slope: [gr(0), gr(10.5)] }],
       [73, 28, 73, 20, 'e', [[22, 27.6, 's']], { top: H.kneeRear + H.pitchRear * 10.5, rs: 'off:mud|brg' }],   // slider onto the deck
-      [73, 28, 73, 20, 'e', [[23.4, 26, 'w', { g: 'dh', red: true }]], { top: H.kneeRear + H.pitchRear * 10.5, rs: 'on:mud&not:brg' }], // (deck removed: a window)
+      [73, 28, 73, 20, 'e', [[23.4, 26, 'w', { g: 'dh', red: true }]], { top: H.kneeRear + H.pitchRear * 10.5, rs: 'on:mud&not:brg&not:ofc:4' }], // (deck removed: a window)
+      [73, 28, 73, 20, 'e', [[23.4, 26, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]], { top: H.kneeRear + H.pitchRear * 10.5, rs: 'on:mud&not:brg&ofc:4' }], // (or the door to a walk-in closet above the mudroom)
       [73, 20, 73, 9.5, 'e', [[13.4, 15.8, 'w', { g: 'dh', red: true }]], { slope: [gr(10.5), gr(0)] }],
       [73, 9.5, 83, 9.5, 'e', [], { top: H.kneeRear }],
       [83, 9.5, 89, 9.5, 'e', [], { slope: [gy(0), gy(6)] }],
