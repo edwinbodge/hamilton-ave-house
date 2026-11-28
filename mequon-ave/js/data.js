@@ -95,7 +95,7 @@ export const STAIRS = {
 export const CLOSET = { x0: 93.5, x1: 98.83, back: 2.2 };
 export const WELL = 92.3;                 // 2nd floor: the stair opening starts here
 export const BATH_Y = 21.5, ENTRY_Y = 31.7; // bath | laundry wall, laundry | back entry wall (the bath is the bigger room)
-export const SHAFT = { x1: 76.6, y0: 26.5, yN: 29.3 }; // yN: the well's north end up to here can be decked over at counter height (on:niche)
+export const SHAFT = { x1: 76.6, y0: 26.5, yN: 28.0 }; // yN: the well's north end up to here can be decked over at counter height (on:niche)
 export const NICHE_H = 3.05; // basement stair's well, in the laundry's south-west corner
 
 export const LEVELS = [

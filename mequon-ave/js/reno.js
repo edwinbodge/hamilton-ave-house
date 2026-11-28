@@ -163,9 +163,9 @@ export const GAR = {
   D: { x0: 13, x1: 53, y0: 3.5, y1: 29.5, face: 'S', label: 'D · like B, 9 ft closer to the house', dims: "40' x 26'" },
   // E: counted as part of the house (Rs-5 / Rs-6 yards for a principal building): 25 ft off the rear line, 4 ft off the
   // north line, and joined straight onto the north mudroom block (no hallway between)
-  E: { x0: 25, x1: 63, y0: 4, y1: 30, face: 'S', label: 'E · attached, inside the 25 ft rear setback', dims: "38' x 26'" },
+  E: { x0: 26, x1: 64, y0: 4, y1: 30, face: 'S', label: 'E · attached, inside the 25 ft rear setback', dims: "38' x 26'" },
   // F: the two-car version of E: 30 ft wide, so the house-side bay shrinks to a 9 ft entry / stair / bike strip
-  F: { x0: 33, x1: 63, y0: 4, y1: 30, face: 'S', label: 'F · two-car, attached', dims: "30' x 26'" },
+  F: { x0: 34, x1: 64, y0: 4, y1: 30, face: 'S', label: 'F · two-car, attached', dims: "30' x 26'" },
   // G-L: detached, facing east (toward the street) in a back corner, sized to the city's limits for a detached garage:
   // 720 sq ft for all accessory buildings together, 20 ft to the ridge (Sec. 13-1-101(g), 13-1-240), 3 ft off lot lines, 10 ft off
   // the house, rear yard only. 9 ft lower story, 3 ft knee walls, a 7/12 roof on the 24 ft deep ones (8/12 on the 22 ft): 19.6-19.9 ft.
@@ -215,7 +215,7 @@ function buildGarage(id) {
   const stw = 0.72, sv0 = 2.4, sTopC = sv0 + 14 * stw, su0 = Lw - 3.7, su1 = Lw - 0.3; // the compact stair: 14 treads rising toward the door wall
   const bu = Lw - 8.4, vb = compact ? sTopC + 3.3 : D / 2 + 1.5, uc = bu / 2;   // bath: u > bu, v > vb; uc = middle of the rec room
   const tandem = !!g.tandem, vL = 10.5, vS = 10.7, uF = bu - 0.6, uT = uF - 14 * stw; // tandem: car lane v < vL, straight stair along it rising west from uF to uT
-  const narrow = compact || tandem || deep || Lw - cw < 12, joined = g.x1 >= 63; // narrow: no room for a gym or a third door; joined: straight onto the mudroom
+  const narrow = compact || tandem || deep || Lw - cw < 12, joined = g.x1 >= 63 && g.face === 'S' && !g.tandem; // narrow: no room for a gym or a third door; joined: straight onto the mudroom
   const hN = 6.6, ps = 2.5 / 12, hS = hN + ps * D, Sh = (v) => UF + hN + ps * v; // shed roof: wall heights above the upper floor
   const tG = `${tag}&gr:G`, tS = `${tag}&gr:S`;
   const b1 = renoBat(tag, 'f1'), b2 = renoBat(tag, 'f2');
@@ -646,7 +646,9 @@ function buildGarage(id) {
 // mudH (the mudN block plus an insulated hallway from the garage: see buildHall).
 const MUD = { x0: 62, x1: 73, y0: 18, y1: 30.5, plate: 7.7, pitch: 6 / 12 };
 const MUDW = { ...MUD, x0: 57 }; // the centered mudroom stretched 5 ft further west (mudAW)
-const MUDN = { x0: 63, x1: 73, y0: 9.5, y1: 27.5, plate: 7.7, pitch: 6 / 12 };
+// (owner's walk-through, 2026-11-28: from the house's north wall down to a foot short of the old deck's south end, and only
+// 9 ft out from the house, to keep yard)
+const MUDN = { x0: 64, x1: 73, y0: 9.5, y1: 29, plate: 7.7, pitch: 5 / 12 };
 const MUD_IN = [22.8, 25.6]; // the way into the house: only where the laundry window is (bath to the north, basement stair to the south)
 const HALL = { y0: 9.5, y1: 17.5, zc: 13.5, door: 3.5 + NDOOR }; // door: where the garage's house-side door lands (y = 14.7)
 function buildMudroom(v, wide = false) {
@@ -654,7 +656,7 @@ function buildMudroom(v, wide = false) {
   const [o0, o1] = MUD_IN, sdx = N ? 0.6 : 0, dy1 = N ? 27.4 : m.y1;
   const rect = [[m.x0, m.y0], [m.x1, m.y0], [m.x1, m.y1], [m.x0, m.y1]];
   const LM = { ...LV.f1, floor: ENTRY, extBottom: H.grade - ENTRY, extTop: m.plate - ENTRY, intTop: m.plate - ENTRY, ceiling: m.plate - ENTRY - 0.1, sill: 3.2, head: 6.9, grille: 'dh', _foot: [], _holes: [] };
-  const room = roleRoom(LM, { name: 'Mudroom (new)', dims: N ? "9'6\" x 17'6\" · lockers + bench · 3 steps up to the laundry" : wide ? "15'6\" x 12' · lockers + bench · 3 steps up to the laundry" : "10'6\" x 12' · lockers + bench · 3 steps up to the laundry", floor: null, wall: 'paint:#eeece6', poly: rect }, 0, 'mud' + v);
+  const room = roleRoom(LM, { name: 'Mudroom (new)', dims: N ? "8'6\" x 19' · cubbies + bench · 3 steps up to the pantry" : wide ? "15'6\" x 12' · lockers + bench · 3 steps up to the laundry" : "10'6\" x 12' · lockers + bench · 3 steps up to the laundry", floor: null, wall: 'paint:#eeece6', poly: rect }, 0, 'mud' + v);
   const wall = (L, w, rooms = [room]) => { CTX.rooms = rooms; CTX.foot = [rect]; buildWall(L, w); CTX.rooms = null; CTX.foot = null; };
   const win = { g: 'dh', red: true, apron: true };
   wall(LM, [m.x0, m.y0, m.x1, m.y0, 'e', [...(wide ? [[59.2, 61.8, 'w', win]] : []), [65.2 + sdx, 67.8 + sdx, 'w', win]], { rs }]);
@@ -677,32 +679,37 @@ function buildMudroom(v, wide = false) {
   if (!N) { const k = new Kit(b, rs).at(m.x0 + 0.4, m.y0 + 0.28, ENTRY, 0); lockers(k, wide ? 11.9 : 6.8, wide ? 7 : 4); }
   else {
     // the block nearest the house can take the laundry (ml:N | E | T); the lockers stay unless the machines take their wall
-    { const t = 'mudN&not:ml:N', k = new Kit(renoBat(t, 'f1'), t).at(m.x0 + 0.4, m.y0 + 0.28, ENTRY, 0); lockers(k, 6.8, 4); }
+    { const t = 'mudN&not:ml:N', k = new Kit(renoBat(t, 'f1'), t).at(m.x0 + 0.6, m.y0 + 0.28, ENTRY, 0); lockers(k, 6.8, 4); }
+    // (ml:N: the machines take the north wall, so the four cubbies go on the west wall south of the door, and a coat closet on the house wall)
+    { const t = 'mudN&ml:N', k = new Kit(renoBat(t, 'f1'), t).at(m.x0 + 0.28, 24.4, ENTRY, 90); lockers(k, 6.8, 4); }
+    const closet = (k, w) => { k.box('rcab', -w / 2, 0, 0, w / 2, 7.3, 2.0); k.box('rcabDoor', -w / 2 - 0.05, 7.3, 0, w / 2 + 0.05, 7.5, 2.1); for (const [a2, c2] of [[-w / 2 + 0.03, -0.02], [0.02, w / 2 - 0.03]]) { shaker(k, a2, c2, 0.4, 7.2, 2.0); pull(k, a2 < 0 ? c2 - 0.15 : a2 + 0.15, 3.6, 2.0, true); } k.solid(-w / 2, 0, w / 2, 2.0, 0, 7.3); };
     const frontLoader = (k, x) => { k.soft('porcelain', x - 1.1, 0.05, 0.1, x + 1.1, 3.1, 2.5, 0.06); discZ(k, 'col:#c9cdd0', x, 1.6, 0.8, 2.5, 2.57, 24); discZ(k, 'col:#1d2227', x, 1.6, 0.62, 2.57, 2.6, 24); k.box('col:#2a2f34', x - 0.9, 2.75, 2.5, x + 0.9, 2.98, 2.53); };
     const uppers = (k, x0, x1) => { k.box('rcab', x0, 4.9, 0, x1, 7.3, 1.05); const n = Math.max(1, Math.round((x1 - x0) / 1.5)), w = (x1 - x0) / n; for (let i = 0; i < n; i++) { shaker(k, x0 + i * w + 0.02, x0 + (i + 1) * w - 0.02, 4.95, 7.25, 1.05); pull(k, x0 + i * w + (i % 2 ? 0.2 : w - 0.2), 5.35, 1.05, true); } };
     const lput = (ml, x, y, rot, fn, label) => { const t = `mudN&ml:${ml}`; return item(new Kit(renoBat(t, 'f1'), t).at(x, y, ENTRY, rot), fn, null, label); };
     // N: front-loaders side by side under a counter on the north wall (below the window), a sink at the house end, a rod above
-    lput('N', m.x0 + 3.2, m.y0 + 0.28, 0, (k) => {
+    lput('N', m.x1 - 0.28, 14.2, -90, (k) => closet(k, 3.4), 'coat closet');
+    lput('N', m.x0 + 3.0, m.y0 + 0.28, 0, (k) => {
       frontLoader(k, -1.2); frontLoader(k, 1.2); k.box(wood('#b98d5f'), -2.5, 3.15, 0, 2.5, 3.3, 2.65); k.box('rcab', -2.5, 0, 0, -2.4, 3.15, 2.6); k.box('rcab', 2.4, 0, 0, 2.5, 3.15, 2.6);
       k.box('steel', -2.3, 6.6, 1.1, 2.3, 6.66, 1.16); for (const [x, c] of [[-1.6, '#e9e5dc'], [-0.9, '#56606e'], [0.6, '#cbb9a2']]) k.box('col:' + c, x, 4.4, 0.8, x + 0.12, 6.6, 1.5);
       k.solid(-2.5, 0, 2.5, 2.65, 0, 3.3);
     }, 'washer + dryer');
-    lput('N', m.x0 + 7.0, m.y0 + 0.28, 0, (k) => laundrySink(k), 'laundry sink');
+    lput('N', m.x0 + 6.9, m.y0 + 0.28, 0, (k) => laundrySink(k), 'laundry sink');
     // E: the same pair against the house wall, backing onto the bath's plumbing; wall cabinets over, a sink beside; lockers stay
     lput('E', m.x1 - 0.28, 14.4, -90, (k) => {
       frontLoader(k, -1.2); frontLoader(k, 1.2); k.box(wood('#b98d5f'), -2.5, 3.15, 0, 2.5, 3.3, 2.65); k.box('rcab', -2.5, 0, 0, -2.4, 3.15, 2.6); k.box('rcab', 2.4, 0, 0, 2.5, 3.15, 2.6);
       uppers(k, -2.5, 2.5); k.solid(-2.5, 0, 2.5, 2.65, 0, 3.3);
     }, 'washer + dryer');
     lput('E', m.x1 - 0.28, 17.85, -90, (k) => laundrySink(k), 'laundry sink');
+    lput('E', m.x1 - 0.28, 20.6, -90, (k) => closet(k, 2.6), 'coat closet');
     // T: a stacked pair in the corner by the house, a sink and a tall broom cabinet: the smallest footprint; lockers stay
     lput('T', m.x1 - 0.28, 13.1, -90, (k) => stackedLaundry(k), 'stacked washer + dryer');
     lput('T', m.x1 - 0.28, 15.5, -90, (k) => laundrySink(k), 'laundry sink');
-    lput('T', m.x1 - 0.28, 17.7, -90, (k) => { k.box('rcab', -0.95, 0, 0, 0.95, 7.2, 1.6); for (const [a2, c2] of [[-0.92, -0.02], [0.02, 0.92]]) { shaker(k, a2, c2, 0.4, 7.1, 1.6); pull(k, a2 < 0 ? c2 - 0.15 : a2 + 0.15, 3.6, 1.6, true); } k.solid(-0.95, 0, 0.95, 1.6, 0, 7.2); }, 'broom cabinet');
+    lput('T', m.x1 - 0.28, 18.9, -90, (k) => closet(k, 3.4), 'coat closet');
   }
   if (!N) { const k = new Kit(b, rs).at(72.6, 29.2, ENTRY, -90); k.box('rcab', -1.0, 0, 0, 2.4, 7.2, 1.5); for (const [a, c] of [[-0.95, 0.68], [0.72, 2.35]]) { k.box('rcabDoor', a, 0.4, 1.5, c, 7.1, 1.56); k.box('brass', (a + c) / 2 - 0.03, 3.4, 1.56, (a + c) / 2 + 0.03, 4.0, 1.62); } k.solid(-1.0, 0, 2.4, 1.5, 0, 7.2); }
   if (!N) { const k = new Kit(b, rs).at(64.9, m.y1 - 0.3, ENTRY, 180); k.box(wood('#6b4a33'), -2.3, 5.2, 0, -0.5, 5.5, 0.1); for (let i = 0; i < 4; i++) k.box('brass', -2.1 + i * 0.5, 5.0, 0.1, -2.0 + i * 0.5, 5.2, 0.3); }
   item(new Kit(renoBat(rs + '&furn', 'f1'), rs + '&furn').at(69.6, m.y1 - 1.1, ENTRY, 180), (k) => { k.box('blackMatte', -1.3, 0.02, -0.6, 1.3, 0.1, 0.6); for (const [x, c] of [[-0.8, '#6b4a33'], [0, '#2f3d52'], [0.75, '#7a4f44']]) k.box('col:' + c, x - 0.3, 0.1, -0.45, x + 0.3, 0.8, 0.45); }, null, 'boot tray');
-  item(new Kit(renoBat(rs + '&furn', 'f1'), rs + '&furn').at(m.x0 + 4.3, N ? 16 : 24.4, ENTRY, 90), (k) => rug(k, 5.5, 3, '#7c6a58', '#4b4038'));
+  item(new Kit(renoBat(rs + '&furn', 'f1'), rs + '&furn').at(N ? m.x0 + 3.6 : m.x0 + 4.3, N ? 18 : 24.4, ENTRY, 90), (k) => rug(k, N ? 7 : 5.5, N ? 2.6 : 3, '#7c6a58', '#4b4038'));
   // stoops at the two doors
   const stoop = (bb, tg, x0, z0, x1, z1) => { bb.aabox('floor:paving', x0, H.grade - 0.2, z0, x1, ENTRY - 0.28, z1); addFloorRect(x0, z0, x1, z1, ENTRY - 0.28, tg); };
   const bw = N ? renoBat('mudW', 'f1') : b, wz = N ? HALL.door : 24.4;
@@ -1099,7 +1106,7 @@ function buildFront() {
 // yard, a pair of boxwoods at the door-wall corner, and (south-west
 // ones) the existing red maple kept beside the drive.
 // Laundry: the wall around the north end of the basement stair's well is cut down to counter height and the well decked
-// over there (the stair is already 6 ft below by then), so the laundry gains a 3'3" x 2'9" counter-height alcove.
+// over there (the stair is already 6 ft below by then), so the laundry gains a 3'3" x 1'6" counter-height shelf (owner: no more than that, and the stair keeps its width).
 function buildNiche() {
   const rs = 'on:niche', b = renoBat(rs, 'f1'), y0 = SHAFT.y0, y1 = SHAFT.yN, x1 = SHAFT.x1;
   b.aabox('col:#eceae4', 73.17, NICHE_H - 0.15, y0 - 0.2, x1 + 0.25, NICHE_H, y1);                      // the counter, capping the cut walls
