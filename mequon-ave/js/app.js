@@ -84,7 +84,7 @@ const lotLines = site.getObjectByName('lotLines');
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const state = {
-  view: 'ext', labels: true, furniture: true, mode: 'orbit', layout: '0', garage: '0', link: '0', yard: '0', drive: 'full', lane: 'solid', surf: 'concrete', mudv: '0', mlaundry: '0', gdoors: 'W', groof: 'H',
+  view: 'ext', labels: true, furniture: true, mode: 'orbit', layout: '0', garage: '0', link: '0', yard: '0', drive: 'full', lane: 'solid', surf: 'concrete', mudv: '0', mlaundry: '0', gdoors: 'W', groof: 'H', upuse: 'R',
   reno: { mud: false, front: false },
   style: { ...STYLE_PRESETS[DEFAULT_PRESET].values },
   ext: { ...EXT_PRESETS.listed.values },
@@ -213,10 +213,11 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   if (r.dataset.sel === 'garage' && 'EF'.includes(r.value)) { state.mudv = 'H'; state.link = '0'; }
   if (r.dataset.sel === 'garage' && state.mudv === 'H' && !'BCDEF'.includes(r.value)) state.mudv = 'N';
   // the east-facing corner garages: no gable-and-wing roof on the compact ones, no hallway, a breezeway only from the south-west ones
-  if ('GIJL'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
-  if ('GHI'.includes(state.garage)) state.link = '0'; // a breezeway would cross their backing pad
+  if ('GIJLN'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
+  if ('GHIN'.includes(state.garage)) state.link = '0'; // a breezeway would cross their backing pad
   if ('JKLM'.includes(state.garage) && state.link !== '0') state.link = 'walk';
-  if ('GHIJKLM'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
+  if ('GHIJKLMN'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
+  if (!state.upuse) state.upuse = 'R';
   applyReno();
   if (state.mode === 'orbit' && (r.dataset.sel === 'layout' || r.dataset.sel === 'mlaundry')) { state.view = 'f1'; applyView(); flyTo(PRESETS[r.dataset.sel === 'layout' ? 'living' : 'mudroom']); }
   else if (state.mode === 'orbit' && r.value !== '0') { state.view = 'ext'; applyView(); flyTo(r.dataset.sel === 'lane' || r.dataset.sel === 'surf' || (r.dataset.sel === 'drive' && state.garage === '0') ? PRESETS.drive : PRESETS.yard); }
@@ -337,7 +338,7 @@ function activeTag(tag) {
   if (tag.startsWith('on:') || tag.startsWith('off:')) { const [st, name] = tag.split(':'); return st === 'on' ? !!state.reno[name] : !state.reno[name]; }
   if (tag.startsWith('not:')) return !activeTag(tag.slice(4));
   if (tag.startsWith('lay:')) return state.layout === tag.slice(4);
-  if (/^(gar|link|yard|drv|lane|surf|ml|gd|gr):/.test(tag)) { const [k, v] = tag.split(':'); return state[{ gar: 'garage', link: 'link', yard: 'yard', drv: 'drive', lane: 'lane', surf: 'surf', ml: 'mlaundry', gd: 'gdoors', gr: 'groof' }[k]] === v; }
+  if (/^(gar|link|yard|drv|lane|surf|ml|gd|gr|up):/.test(tag)) { const [k, v] = tag.split(':'); return state[{ gar: 'garage', link: 'link', yard: 'yard', drv: 'drive', lane: 'lane', surf: 'surf', ml: 'mlaundry', gd: 'gdoors', gr: 'groof', up: 'upuse' }[k]] === v; }
   { // derived: mudroom shape, walkway route (see reno.js)
     const north = 'BCDEF'.includes(state.garage), mud = !!state.reno.mud, hall = mud && state.mudv === 'H' && north;
     if (tag === 'grPFB') return 'PF'.includes(state.groof);
