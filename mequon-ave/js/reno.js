@@ -1223,6 +1223,13 @@ function buildClosetAbove() {
   RENO_ROOMS.push({ rs, level: 'f2', room });
   RENO_LABELS.push(...buildLabels(L, renoGroup(rs, 'f2'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f2'), l)));
 }
+// Office option 5: a wall across the room 8 ft from its south end, with a door at the east side: a walk-in closet behind
+// it, the office (and the way to the primary bath) in front.
+function buildOfficeWall() {
+  const rs = 'ofc:5';
+  CTX.rooms = null; CTX.foot = null;
+  buildWall(LV.f2, [73, 30.2, 83, 30.2, 'i', [[79.9, 82.5, 'd', { hinge: 'hi', into: '+y', style: 'panel2' }]], { rs }]);
+}
 function buildGarageLandscape() {
   for (const id of ['G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q']) {
     const g = GAR[id], tag = `gar:${id}`, b = renoBat(tag, 'site'), P = new Plants(), nw = g.y1 < 38 && !g.tandem;
@@ -1243,7 +1250,7 @@ export function buildRenovations() {
   for (const id of Object.keys(GAR)) buildGarage(id);
   buildMudroom('A'); buildMudroom('A', true); buildMudroom('N');
   for (const id of ['B', 'C', 'D', 'E', 'F']) buildHall(id);
-  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd(); buildClosetAbove();
+  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd(); buildClosetAbove(); buildOfficeWall();
   buildYards();
   buildYardsMore();
   buildFront();

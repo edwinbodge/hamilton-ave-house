@@ -2105,7 +2105,7 @@ export function buildFurniture(bats) {
   const op = (cond) => (x, y, rot, fn, label) => { const t = `${cond}&furn`, [lx, lz] = P('f2', x, y); return item(new Kit(renoBat(t, 'f2'), t).at(lx, lz, LV.f2.floor, rot), fn, null, label); };
   const DESK = (k) => swap(k, { glb: 'Table49', w: 5.0, d: 2.2, h: 2.5 }, (h) => writingDesk(h, 5.0, 2.2)), CHAIR = (k) => swap(k, { glb: 'Chair03' }, (h) => slipChair(h, '#eeeae0'));
   const ARM = (k) => swap(k, { glb: 'Chair15', w: 2.7 }, (h) => armchair(h, { color: '#9a9a96', pillow: '#e9e5dc' }));
-  { const A = op('not:ofc:1&not:ofc:3'), B = op('not:ofc:1&not:ofc:2&not:ofc:3');
+  { const A = op('not:ofc:1&not:ofc:3&not:ofc:5'), B = op('not:ofc:1&not:ofc:2&not:ofc:3&not:ofc:5');
     A(78.5, 35.2, 0, DESK, 'desk'); A(78.5, 36.95, 180, CHAIR, 'chair');
     for (const x of [77.5, 79.5]) A(x, 38.25, 180, (k) => framedArt(k, 1.4, 1.8, 4.4, { frame: '#b08a48', mat: 0.22, bands: [['#f1ede2', 0, 0.2], ['#6f8a5e', 0.2, 0.75], ['#f1ede2', 0.75, 1]] }), 'art');
     B(80.7, 29.2, face(-1, 0.35), ARM); B(78.4, 30.6, 0, (k) => pouf(k), 'ottoman'); }
@@ -2120,6 +2120,11 @@ export function buildFurniture(bats) {
   { const L = op('ofc:2'); // two wardrobes on the east wall, a dresser between the west windows; the desk stays
     for (const y of [28.3, 31.9]) L(82.8, y, -90, (k) => armoire(k, 3.4, 6.4, { color: '#efece6', front: '#f4f2ec' }), 'wardrobe');
     L(73.45, 29.8, 90, (k) => dresser(k, 5, { color: '#efece6', front: '#f4f2ec' }), 'dresser'); }
+  { const L = op('ofc:5'); // a wall across the room (reno.js): a walk-in closet behind it at the south end, the office in front
+    L(82.8, 30.5, -90, (k) => closetRun(k, 7.4, 31), 'hanging'); L(73.45, 33.2, 90, (k) => closetRun(k, 2.7, 37), 'hanging');
+    L(77.4, 38.2, 180, (k) => dresser(k, 6, { color: '#efece6', front: '#f4f2ec', h: 3.4 }), 'dresser');
+    L(74.6, 30.3, 0, (k) => { k.box('brass', -0.9, 0.9, 0.02, 0.9, 6.5, 0.06); k.box('mirror', -0.82, 0.98, 0.06, 0.82, 6.42, 0.08); }, 'mirror');
+    L(76.4, 28.6, 180, DESK, 'desk'); L(76.4, 26.9, 0, CHAIR, 'chair'); L(80.6, 21.6, face(-1, 0.6), ARM); }
   { const L = op('ofc:3'); // the whole room a walk-in closet: hanging on both long walls, drawers under the south eave, a bench
     L(82.8, 26.2, -90, (k) => closetRun(k, 11.8, 7), 'hanging'); L(73.45, 33.2, 90, (k) => closetRun(k, 6.8, 23), 'hanging');
     L(78.15, 38.2, 180, (k) => dresser(k, 6, { color: '#efece6', front: '#f4f2ec', h: 3.4 }), 'dresser');
