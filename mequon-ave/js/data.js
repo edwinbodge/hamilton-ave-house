@@ -84,6 +84,19 @@ const K = H.f2 + H.knee, KR = H.f2 + H.kneeRear;
 const gy = (d) => K + H.pitch * d;          // steep gable wall top, d ft in from the eave
 const gr = (d) => KR + H.pitchRear * d;     // rear gable wall top
 
+// Main stair: one straight, steep run in the middle of the house, up from the family room toward the street (14 risers
+// of 8.1"), landing at the bedrooms' doors. Measured on site (2026-11-28): the space under its upper half is a closet off
+// the living room, 37" wide and 66" deep, whose back wall is about 2 ft high before the stair's underside takes over.
+// The basement stair is not under it: it goes down from the back entry, north along the west wall.
+export const STAIRS = {
+  main: { x0: 89.9, x1: 99, y0: 22.2, y1: 25.6, risers: 14 },
+  basement: { yTop: 33.3, yBottom: 27.3, x0: 73.4, x1: 76.3, risers: 9 },
+};
+export const CLOSET = { x0: 93.5, x1: 98.83, back: 2.2 };
+export const WELL = 92.3;                 // 2nd floor: the stair opening starts here
+export const BATH_Y = 21.5, ENTRY_Y = 33.7; // bath | laundry wall, laundry | back entry wall (the bath is the bigger room)
+export const SHAFT = { x1: 76.6, y0: 26.5 }; // basement stair's well, in the laundry's south-west corner
+
 export const LEVELS = [
   {
     id: 'b', name: 'Basement', map: BS, floor: H.basement, extBottom: 0, extTop: 7.3, intTop: 7.3,
@@ -112,41 +125,46 @@ export const LEVELS = [
       [99, 9.5, 99, 16, 'e'],
       [99, 16, 113.5, 16, 'e'],
       [113.5, 16, 113.5, 32, 'e', [[18.7, 21.3, 'w', { g: 'dh', red: true, apron: true }], [26.7, 29.3, 'w', { g: 'dh', red: true, apron: true }]]], // street gable
-      [113.5, 32, 104.5, 32, 'e', [[105.3, 108.1, 'x', { hinge: 'lo', into: '-y', style: 'victorian', color: '#b9783f', keep: true }]]], // front door, onto the porch
+      [113.5, 32, 104.5, 32, 'e', [[105.3, 108.13, 'x', { hinge: 'hi', into: '-y', style: 'victorian', color: '#b9783f', keep: true }]]], // front door (34", hinged on the street side), onto the porch
       [104.5, 32, 104.5, 38.5, 'e', [[34.3, 36.9, 'w', { g: 'dh', red: true }]]],          // nook, looking down the porch
       [104.5, 38.5, 99, 38.5, 'e', [[99.8, 103.9, 'w', { g: 'cs', sill: 2.7, head: 7.3 }]]], // nook picture window (south)
       [99, 38.5, 83, 38.5, 'e', [[89.7, 92.3, 'w', DH]]],                                  // kitchen window
       [83, 38.5, 73, 38.5, 'e', [[74.7, 77.5, 'x', { hinge: 'hi', into: '-y', style: 'half', color: '#f2f0ea', drop: ENTRY }]]], // back entry door, at grade (driveway side)
-      [73, 38.5, 73, 30.7, 'e', [[33.8, 36.2, 'w', { g: 'dh', red: true }]]],
-      [73, 30.7, 73, 18.5, 'e', [[22.9, 25.5, 'w', { g: 'dh', sill: 3.7 }]], { rs: 'off:mud' }], // laundry window over the machines (opens to the mudroom addition)
-      [73, 18.5, 73, 9.5, 'e', [[12.9, 15.3, 'w', { g: 'dh', sill: 2.9, frost: true }]]],
+      [73, 38.5, 73, ENTRY_Y, 'e', [[34.4, 36.8, 'w', { g: 'dh', red: true }]]],              // window at the end of the back entry
+      [73, ENTRY_Y, 73, SHAFT.y0, 'e'],                                                       // beside the basement stair
+      [73, SHAFT.y0, 73, BATH_Y, 'e', [[22.9, 25.5, 'w', { g: 'dh', sill: 3.7 }]], { rs: 'off:mud' }], // laundry window over the machines: the only free stretch of this wall (the mudroom addition comes in here)
+      [73, BATH_Y, 73, 9.5, 'e', [[12.9, 15.3, 'w', { g: 'dh', sill: 2.9, frost: true }]]],
       // ---- interior
-      [83, 9.5, 83, 18.5, 'i', [[14.2, 16.9, 'd', { hinge: 'hi', into: '-x', style: 'panel2' }]]],              // bath | family room
-      [83, 18.5, 83, 30.7, 'i', [[26.5, 29.1, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]]],             // laundry | stair foot, kitchen
-      [83, 30.7, 83, 38.5, 'i', [[31.6, 34.4, 'd', { hinge: 'hi', into: '+x', style: 'half', color: '#5a3826', closed: true }]], { bottom: ENTRY }], // back entry | kitchen (old glazed door, three steps down)
-      [73, 18.5, 83, 18.5, 'i'],
-      [73, 30.7, 83, 30.7, 'i', [], { bottom: ENTRY }],                                                         // laundry | back entry
+      [83, 9.5, 83, BATH_Y, 'i', [[14.2, 16.9, 'd', { hinge: 'hi', into: '-x', style: 'panel2' }]]],              // bath | family room
+      [83, BATH_Y, 83, ENTRY_Y, 'i', [[26.5, 29.1, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]]],         // laundry | stair foot, kitchen
+      [83, ENTRY_Y, 83, 38.5, 'i', [[34.3, 37.1, 'd', { hinge: 'hi', into: '+x', style: 'half', color: '#5a3826', closed: true }]], { bottom: ENTRY }], // back entry | kitchen (old glazed door, three steps down)
+      [73, BATH_Y, 83, BATH_Y, 'i'],
+      [73, ENTRY_Y, 83, ENTRY_Y, 'i', [[74.3, 76.5, 'd', { hinge: 'lo', into: '-y', style: 'panel2', closed: true }]], { bottom: ENTRY }], // laundry + basement stair | back entry (the basement door faces the back door)
+      [SHAFT.x1, SHAFT.y0, SHAFT.x1, ENTRY_Y, 'i'], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i'],                    // around the basement stair
       [83, 25.8, 99, 25.8, 'i'],                                                                               // stair | kitchen (range wall)
-      [92.6, 22, 99, 22, 'i'],                                                                                 // around the top of the basement stair
+      [92.6, 22, 99, 22, 'i'],                                                                                 // stair + closet | family room
+      [CLOSET.x0, 22.2, CLOSET.x0, 25.6, 'i', [], { top: CLOSET.back }],                                       // the closet's low back wall, under the stair
       [99, 16, 99, 22, 'i', [[16.3, 21.4, 'o', { head: 7.2, cased: true }]]],                                 // family room | living room
-      [99, 22, 99, 25.8, 'i', [[22.5, 25.3, 'd', { hinge: 'lo', into: '+x', style: 'panel2', closed: true }]]], // basement door
+      [99, 22, 99, 25.8, 'i', [[22.7, 25.2, 'd', { hinge: 'lo', into: '+x', style: 'panel2', closed: true }]]], // closet under the stair
       [99, 25.8, 99, 38.5, 'i', [[27.1, 38.0, 'o', { head: 7.3, cased: true }]]],                               // kitchen | living room + nook
       [99, 32, 104.5, 32, 'i', [[99.5, 104.1, 'o', { head: 7.3 }]]],                                        // living room | nook (header under the wing wall)
     ],
     footprint: [[[73, 9.5], [99, 9.5], [99, 16], [113.5, 16], [113.5, 32], [104.5, 32], [104.5, 38.5], [73, 38.5]]],
-    slab: [[73, 9.5], [99, 9.5], [99, 16], [113.5, 16], [113.5, 32], [104.5, 32], [104.5, 38.5], [83, 38.5], [83, 30.7], [73, 30.7]],
-    entry: [[73, 30.7], [83, 30.7], [83, 38.5], [73, 38.5]],
-    slabHoles: [[[87.8, 22.2], [98.7, 22.2], [98.7, 25.6], [87.8, 25.6]]],
+    slab: [[73, 9.5], [99, 9.5], [99, 16], [113.5, 16], [113.5, 32], [104.5, 32], [104.5, 38.5], [83, 38.5], [83, ENTRY_Y], [73, ENTRY_Y]],
+    entry: [[73, ENTRY_Y], [83, ENTRY_Y], [83, 38.5], [73, 38.5]],
+    slabHoles: [[[73.3, SHAFT.y0 + 0.2], [SHAFT.x1 - 0.2, SHAFT.y0 + 0.2], [SHAFT.x1 - 0.2, ENTRY_Y - 0.1], [73.3, ENTRY_Y - 0.1]]],
     porch: [[104.5, 32], [110.5, 32], [110.5, 38.7], [104.5, 38.7]],
     rooms: [
       { name: 'Living Room', dims: "13' x 16'", floor: 'oak', wall: 'paint:#f1efe9', poly: [[99, 16], [113.5, 16], [113.5, 32], [99, 32]] },
       { name: 'Breakfast Nook', dims: "5' x 5'6\" · built-in bench", floor: 'oak', wall: 'paint:#f1efe9', poly: [[99, 32], [104.5, 32], [104.5, 38.5], [99, 38.5]] },
       { name: 'Kitchen', dims: "15' x 12'6\" · island", floor: 'oak', wall: 'paint:#f1efe9', poly: [[83, 25.8], [99, 25.8], [99, 38.5], [83, 38.5]] },
-      { name: 'Family Room', dims: "15' x 12'6\"", floor: 'oak', wall: 'paint:#f1efe9', poly: [[83, 9.5], [99, 9.5], [99, 22], [85.6, 22], [85.6, 25.8], [83, 25.8]] },
-      { name: 'Stair', floor: null, wall: 'paint:#f1efe9', noLabel: true, poly: [[85.6, 22], [99, 22], [99, 25.8], [85.6, 25.8]] },
-      { name: 'Bath', dims: "9'6\" x 8'6\" · tub", floor: 'tile:#b8b9b6', wall: 'paint:#f1efe9', poly: [[73, 9.5], [83, 9.5], [83, 18.5], [73, 18.5]] },
-      { name: 'Laundry', dims: "9'6\" x 12' · pantry", floor: 'oak', wall: 'paint:#f1efe9', poly: [[73, 18.5], [83, 18.5], [83, 30.7], [73, 30.7]] },
-      { name: 'Back Entry', dims: "9'6\" x 7'6\" · at grade, 3 steps up", floor: 'tile:#77736b', y: ENTRY, wall: 'paint:#f1efe9', poly: [[73, 30.7], [83, 30.7], [83, 38.5], [73, 38.5]] },
+      { name: 'Family Room', dims: "15' x 12'6\"", floor: 'oak', wall: 'paint:#f1efe9', poly: [[83, 9.5], [99, 9.5], [99, 22], [STAIRS.main.x0, 22], [STAIRS.main.x0, 25.8], [83, 25.8]] },
+      { name: 'Stair', floor: null, wall: 'paint:#f1efe9', noLabel: true, poly: [[STAIRS.main.x0, 22], [CLOSET.x0, 22], [CLOSET.x0, 25.8], [STAIRS.main.x0, 25.8]] },
+      { name: 'Closet', dims: "3'1\" x 5'6\" · under the stair", floor: 'oak', wall: 'paint:#f1efe9', poly: [[CLOSET.x0, 22], [99, 22], [99, 25.8], [CLOSET.x0, 25.8]] },
+      { name: 'Bath', dims: "9'6\" x 11'6\" · tub", floor: 'tile:#b8b9b6', wall: 'paint:#f1efe9', poly: [[73, 9.5], [83, 9.5], [83, BATH_Y], [73, BATH_Y]] },
+      { name: 'Laundry', dims: "9'6\" x 11'6\" less the basement stair · pantry", floor: 'oak', wall: 'paint:#f1efe9', poly: [[73, BATH_Y], [83, BATH_Y], [83, ENTRY_Y], [SHAFT.x1, ENTRY_Y], [SHAFT.x1, SHAFT.y0], [73, SHAFT.y0]] },
+      { name: 'Basement Stair', floor: null, wall: 'paint:#f1efe9', noLabel: true, poly: [[73, SHAFT.y0], [SHAFT.x1, SHAFT.y0], [SHAFT.x1, ENTRY_Y], [73, ENTRY_Y]] },
+      { name: 'Back Entry', dims: "9'6\" x 4'6\" · at grade, 3 steps up", floor: 'tile:#77736b', y: ENTRY, wall: 'paint:#f1efe9', poly: [[73, ENTRY_Y], [83, ENTRY_Y], [83, 38.5], [73, 38.5]] },
       { name: 'Front Porch', dims: "6' x 6'6\"", floor: null, wall: 'paint:#f1efe9', porch: true, noLabel: true, poly: [[104.75, 32.25], [110.5, 32.25], [110.5, 38.7], [104.75, 38.7]] },
     ],
   },
@@ -188,26 +206,19 @@ export const LEVELS = [
       ].flatMap(clip),
     ],
     footprint: [[[73, 9.5], [99, 9.5], [99, 16], [113.5, 16], [113.5, 32], [99, 32], [99, 38.5], [73, 38.5]]],
-    slabHoles: [[[88, 22.1], [97.2, 22.1], [97.2, 25.6], [88, 25.6]]],
+    slabHoles: [[[WELL, 22.1], [99, 22.1], [99, 25.6], [WELL, 25.6]]],
     rooms: [
-      { name: 'Stair (open to below)', floor: null, wall: 'paint:#f1efe9', void: 'Stair', noLabel: true, poly: [[88, 21.9], [97.2, 21.9], [97.2, 25.8], [88, 25.8]] },
+      { name: 'Stair (open to below)', floor: null, wall: 'paint:#f1efe9', void: 'Stair', noLabel: true, poly: [[WELL, 21.9], [99, 21.9], [99, 25.8], [WELL, 25.8]] },
       { name: 'Bedroom 2', dims: "11'6\" x 16'6\"", floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', poly: [[102, 16], [113.5, 16], [113.5, 32], [102, 32]] },
-      { name: 'Landing', floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', noLabel: true, poly: [[97.2, 21.9], [99, 21.9], [99, 21], [102, 21], [102, 27], [99, 27], [99, 25.8], [97.2, 25.8]] },
+      { name: 'Landing', floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', noLabel: true, poly: [[99, 21], [102, 21], [102, 27], [99, 27]] },
       { name: 'Bedroom 3', dims: "15' x 12'", floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', poly: [[83, 9.5], [99, 9.5], [99, 16], [102, 16], [102, 21], [99, 21], [99, 21.9], [83, 21.9]] },
       { name: 'Primary Bedroom', dims: "15' x 12'6\"", floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', poly: [[83, 25.8], [99, 25.8], [99, 27], [102, 27], [102, 32], [99, 32], [99, 38.5], [83, 38.5]] },
-      { name: 'Vestibule', floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', noLabel: true, poly: [[83, 21.9], [88, 21.9], [88, 25.8], [83, 25.8]] },
+      { name: 'Vestibule', floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', noLabel: true, poly: [[83, 21.9], [WELL, 21.9], [WELL, 25.8], [83, 25.8]] },
       { name: 'Office', dims: "9'6\" x 19' · deck door", floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', poly: [[73, 19.15], [83, 19.15], [83, 38.5], [73, 38.5]] },
       { name: 'Primary Bath', dims: "9'6\" x 9' · walk-in shower", floor: 'tile:#e6e3dd', wall: 'paint:#f1efe9', poly: [[73, 9.5], [83, 9.5], [83, 19.15], [73, 19.15]] },
     ],
   },
 ];
-
-// Main stair: one straight run in the middle of the house, up from the family room's back corner toward the
-// street (15 risers of 7.6"). The basement stair runs under it, down from a door in the living room.
-export const STAIRS = {
-  main: { x0: 85.6, x1: 97.2, y0: 22.2, y1: 25.6, risers: 15 },
-  basement: { xTop: 98.6, xBottom: 88.4, y0: 22.2, y1: 25.6, risers: 13 },
-};
 
 // ---------------------------------------------------------------- lot, street, neighbors, trees
 // Lot: 132 ft (east-west) x 66 ft, from the county parcel. Mequon Ave runs along the east line.
@@ -242,7 +253,7 @@ export const NEIGHBORS = [
 // Trees tagged with a garage option's letters are taken out when that garage is built.
 export const TREES = [
   ['maple', 30, -6, 46, 15], ['linden', 62, -8, 44, 14], ['maple', 92, -34, 48, 16],
-  ['spruce', -14, 34, 52], ['spruce', -18, 52, 48], ['spruce', 4, 60, 46, null, 'not:gar:A'], ['spruce', -10, 8, 44],
+  ['spruce', -14, 34, 52], ['spruce', -18, 52, 48], ['spruce', 4, 60, 46, null, 'not:gar:A&not:gar:J&not:gar:K&not:gar:L'], ['spruce', -10, 8, 44],
   ['purple', 31, 27, 17, 8, 'gar:0'],
   ['locust', 46, 62.5, 30, 8], ['linden', 20, 78, 44, 14], ['maple', 78, 84, 44, 13],
   ['shrubTree', 112, 57, 13, 6.5], ['shrubTree', 122, 60, 11, 5],

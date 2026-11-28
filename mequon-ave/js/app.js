@@ -209,6 +209,11 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   if (r.dataset.sel === 'mlaundry' && r.value !== '0' && (state.mudv === '0' || state.mudv === 'A')) state.mudv = 'N';
   if (r.dataset.sel === 'garage' && 'EF'.includes(r.value)) { state.mudv = 'H'; state.link = '0'; }
   if (r.dataset.sel === 'garage' && state.mudv === 'H' && !'BCDEF'.includes(r.value)) state.mudv = 'N';
+  // the east-facing corner garages: no gable-and-wing roof on the compact ones, no hallway, a breezeway only from the south-west ones
+  if ('GIJL'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
+  if ('GHI'.includes(state.garage)) state.link = '0'; // a breezeway would cross their backing pad
+  if ('JKL'.includes(state.garage) && state.link !== '0') state.link = 'walk';
+  if ('GHIJKL'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
   applyReno();
   if (state.mode === 'orbit' && (r.dataset.sel === 'layout' || r.dataset.sel === 'mlaundry')) { state.view = 'f1'; applyView(); flyTo(PRESETS[r.dataset.sel === 'layout' ? 'living' : 'mudroom']); }
   else if (state.mode === 'orbit' && r.value !== '0') { state.view = 'ext'; applyView(); flyTo(r.dataset.sel === 'lane' || r.dataset.sel === 'surf' || (r.dataset.sel === 'drive' && state.garage === '0') ? PRESETS.drive : PRESETS.yard); }

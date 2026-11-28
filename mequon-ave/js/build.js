@@ -1,7 +1,7 @@
 // Builds the Mequon Ave house (walls, openings, floors, stairs, railings, roofs, trim) from data.js.
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { LEVELS, STAIRS, toFt, F2, H, RY, ROOFT, PX, WING, CORE, REAR, PORCH, DECK, ENTRY, ceilAt } from './data.js';
+import { LEVELS, STAIRS, toFt, F2, H, RY, ROOFT, PX, WING, CORE, REAR, PORCH, DECK, ENTRY, ceilAt, CLOSET, WELL, ENTRY_Y } from './data.js';
 import { Batcher, Kit, V, pip, centroid, addSolid, addFloorPoly, addFloorRect, material as matFor, PHYS, ORIGIN } from './geom.js';
 
 // Operable doors (hinged leaves and sliders). Each has t (0 closed .. 1 open) and apply().
@@ -708,34 +708,43 @@ function buildStairs(bats) {
     bats.f1.aabox('wood:#5c3b26', M.x0 - 0.25, 0, z - 0.25, M.x0 + 0.25, 3.7, z + 0.25); bats.f1.aabox('wood:#5c3b26', M.x0 - 0.31, 3.7, z - 0.31, M.x0 + 0.31, 3.85, z + 0.31);
     addSolid(V(M.x0 - 0.25, 0, z - 0.25), V(0.5, 0, 0), V(0, 0, 0.5), 0, 3.85, 'f1');
     // above the stair, the family room ceiling's edge is boxed in
-    bats.f1.aabox(wk, 88, H.ceil1 - 0.9, z - 0.17, xEnd, H.ceil1, z + 0.17);
+    bats.f1.aabox(wk, WELL, H.ceil1 - 0.9, z - 0.17, xEnd, H.ceil1, z + 0.17);
   }
   railing(bats.f1, [M.x0 + 0.5, M.y1 - 0.12], [M.x1 - 0.3, M.y1 - 0.12], r + 0.2, H.f2 - 0.2, 'wood:#5c3b26', 'f1', 'hand');
-  // basement stair: under the main stair, down from the door in the living room, heading west
-  const B = STAIRS.basement, nb = B.risers, rb = -H.basement / nb, db = (B.xTop - B.xBottom) / (nb - 1);
-  for (let j = 1; j < nb; j++) {
-    const xb = B.xTop - (j - 1) * db, xa = xb - db, top = -j * rb;
-    bats.b.aabox({ def: 'col:#8d8980', pv: 'col:#9d9990' }, xa, top - 0.6, B.y0, xb, top, B.y1);
-    addFloorRect(xa, B.y0, xb, B.y1, top, 'b');
+  // the closet under the stair's upper half (off the living room): a low back wall, then the stair's underside
+  {
+    const C = CLOSET, slope = r / d, top = (x) => Math.min(H.ceil1 - 0.6, C.back + (x - C.x0 - 0.1) * slope);
+    bats.f1.face('white', [V(C.x0 + 0.1, top(C.x0 + 0.1), M.y0), V(C.x1, top(C.x1), M.y0), V(C.x1, top(C.x1), M.y1), V(C.x0 + 0.1, top(C.x0 + 0.1), M.y1)], V(0, -1, 0));
+    bats.f1.aabox('white', C.x0 - 0.17, 0, M.y0, C.x0 + 0.1, C.back + 0.05, M.y1);
+    bats.f1.aabox('wood:#b98d5f', C.x0 + 0.3, 5.4, M.y0 + 0.02, C.x1 - 1.6, 5.5, M.y0 + 1.1);   // one shelf where there is headroom
+    bats.f1.aabox('steel', C.x1 - 2.6, 6.0, M.y1 - 0.9, C.x1 - 2.54, 6.06, M.y1 - 0.02);
   }
-  railing(bats.b, [B.xTop - 0.4, B.y0 + 0.12], [B.xBottom + 0.3, B.y0 + 0.12], -rb, H.basement + rb, 'wood:#5c3b26', 'b', 'hand');
-  // walls of the stairwell below the 1st floor
-  for (const z of [B.y0 - 0.2, B.y1 + 0.2]) { bats.b.aabox('white', B.xBottom + 4, -5.5, z - 0.12, 99, -0.9, z + 0.12); addSolid(V(B.xBottom + 4, 0, z - 0.12), V(99 - B.xBottom - 4, 0, 0), V(0, 0, 0.24), -5.5, -0.9, 'b'); }
+  // basement stair: down from the back entry (its door faces the back door), north along the west wall
+  const B = STAIRS.basement, nb = B.risers, rb = (ENTRY - H.basement) / nb, db = (B.yTop - B.yBottom) / (nb - 1);
+  for (let j = 1; j < nb; j++) {
+    const yb = B.yTop - (j - 1) * db, ya = yb - db, top = ENTRY - j * rb;
+    bats.b.aabox({ def: 'col:#8d8980', pv: 'col:#9d9990' }, B.x0, top - 0.6, ya, B.x1, top, yb);
+    addFloorRect(B.x0, ya, B.x1, yb, top, 'b');
+  }
+  bats.b.aabox('col:#8d8980', B.x0, ENTRY - 0.6, B.yTop, B.x1, ENTRY, ENTRY_Y + 0.2); addFloorRect(B.x0, B.yTop, B.x1, ENTRY_Y + 0.2, ENTRY, 'b');
+  railing(bats.b, [B.x1 - 0.12, B.yTop - 0.4], [B.x1 - 0.12, B.yBottom + 0.3], ENTRY - rb, H.basement + rb, 'wood:#5c3b26', 'b', 'hand');
+  // the stair well's walls between the 1st floor and the basement ceiling
+  bats.b.aabox('white', B.x1 + 0.1, -0.9, B.yBottom + 2.4, B.x1 + 0.34, 0, ENTRY_Y);
   // back entry: three steps up to the kitchen door
   {
-    const y0 = 31.3, y1 = 34.7, rr = -ENTRY / 3;
+    const y0 = ENTRY_Y + 0.2, y1 = 38.0, rr = -ENTRY / 3;
     for (let i = 0; i < 2; i++) {
       const xb = 83 - 0.17 - i * 0.95, xa = xb - 0.95, top = -(i + 1) * rr;
       bats.f1.aabox({ def: 'trim', pv: 'wood:#7a4f2e' }, xa, ENTRY, y0, xb, top, y1);
       addFloorRect(xa, y0, xb, y1, top, 'f1');
     }
-    railing(bats.f1, [80.95, y0 - 0.1], [82.8, y0 - 0.1], ENTRY + 0.4, 0, 'wood:#5c3b26', 'f1', 'hand');
+    railing(bats.f1, [80.95, y0 + 0.08], [82.8, y0 + 0.08], ENTRY + 0.4, 0, 'wood:#5c3b26', 'f1', 'hand');
   }
 }
 
 function buildRailings(bats) {
   // vestibule side of the stairwell
-  railing(bats.f2, [88, 22.15], [88, 25.6], H.f2, H.f2, WOODRAIL, 'f2', 'square');
+  railing(bats.f2, [WELL, 22.15], [WELL, 25.6], H.f2, H.f2, WOODRAIL, 'f2', 'square');
 }
 
 // ------------------------------------------------------------------ roofs

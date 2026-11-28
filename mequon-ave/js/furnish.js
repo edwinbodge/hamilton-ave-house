@@ -1929,7 +1929,7 @@ export function buildFixtures(bats) {
   for (const [x, y] of [[87, 12.2], [96, 12.2], [87, 19.4], [96, 19.4]]) can('f1', x, y, C1);
   // ---- bath (photo 12): tub/shower alcove in the SW corner (cream subway tile, a marble-trimmed stub wall, striped
   // curtain), navy vanity with a white top and a round mirror beside it, toilet on the north wall
-  put('f1', 75.8, 18.32, 180, (k) => {
+  put('f1', 75.8, 21.32, 180, (k) => {
     const T = 'subway:#efe9dc';
     k.box(T, -2.5, 1.5, 0, 2.5, 7.2, 0.04); k.box(T, 2.46, 1.5, 0, 2.5, 7.2, 2.6);
     k.box('plaster', -2.85, 0, 0, -2.5, C1, 2.75); k.box(T, -2.5, 1.5, 0, -2.46, 7.2, 2.6); k.box(QUARTZ, -2.87, 0, 2.75, -2.48, C1, 2.8);
@@ -1937,31 +1937,31 @@ export function buildFixtures(bats) {
     tub(k, 2.5, 5.0, { curtain: true });
     k.solid(-2.85, 0, -2.5, 2.8, 0, C1);
   }, 'tub');
-  put('f1', 80.75, 18.32, 180, (k) => { vanity(k, 4.0, 1, { ...NAVY, top: QUARTZ, faucet: 'chrome', mirror: false, d: 1.5 }); discZ(k, 'chrome', 0, 5.4, 1.34, 0, 0.05, 28); discZ(k, 'mirror', 0, 5.4, 1.28, 0.05, 0.07, 28); }, 'vanity');
+  put('f1', 80.75, 21.32, 180, (k) => { vanity(k, 4.0, 1, { ...NAVY, top: QUARTZ, faucet: 'chrome', mirror: false, d: 1.5 }); discZ(k, 'chrome', 0, 5.4, 1.34, 0, 0.05, 28); discZ(k, 'mirror', 0, 5.4, 1.28, 0.05, 0.07, 28); }, 'vanity');
   put('f1', 79.4, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
-  can('f1', 78.5, 13.6, C1); can('f1', 75.8, 17.0, C1);
+  can('f1', 78.5, 14.6, C1); can('f1', 75.8, 20.0, C1);
   // ---- laundry (photos 10-11): top-load washer + dryer under the west window with a ledge behind them (they go when
   // the mudroom addition opens that wall; a stacked pair on the north wall takes their place, where the first 2.5 ft
   // of the east-wall cabinets were); cream cabinets + quartz on the east wall, a base run and a shelf on the south wall
-  rput('off:mud', 73.25, 24.2, 90, (k) => {
+  rput('off:mud', 73.25, 24.0, 90, (k) => {
     washerDryer(k);
-    k.box('trim', -2.8, 3.62, 0, 2.8, 3.7, 0.6); k.box('trim', -2.8, 0, 0, 2.8, 3.62, 0.12);
+    k.box('trim', -2.3, 3.62, 0, 2.3, 3.7, 0.6); k.box('trim', -2.3, 0, 0, 2.3, 3.62, 0.12);
     for (const x of [1.6, 2.1]) { k.cyl('frosted', x, 0.3, 0.17, 0.17, 3.7, 4.15, 10); k.cyl('steel', x, 0.3, 0.12, 0.12, 4.15, 4.2, 8); }
   }, 'washer + dryer');
-  rput('on:mud&mlin', 81.3, 18.68, 0, (k) => stackedLaundry(k), 'stacked washer + dryer');
-  rput('mlout', 81.3, 18.68, 0, (k) => shelving(k, 2.4, 1.5, 6.5), 'pantry shelves'); // machines moved out to the mudroom
+  rput('on:mud&mlin', 81.3, 21.68, 0, (k) => stackedLaundry(k), 'stacked washer + dryer');
+  rput('mlout', 81.3, 21.68, 0, (k) => shelving(k, 2.4, 1.5, 6.5), 'pantry shelves'); // machines moved out to the mudroom
   const laundryCab = (k, len) => { baseCab(k, 0, len, CREAM); k.box(QUARTZ, 0, 2.92, 0, len, 3.05, 2.06); upperCab(k, 0, len, { ...CREAM, y0: 4.8, y1: 7.9 }); k.solid(0, 0, len, 2.06, 0, 3.05); };
-  run('f1', [82.82, 18.9], [82.82, 21.4], [-1, 0], laundryCab, 'laundry cabinets', 'off:mud');
-  run('f1', [82.82, 21.4], [82.82, 24.5], [-1, 0], laundryCab, 'laundry cabinets');
-  run('f1', [78.5, 30.52], [74.0, 30.52], [0, -1], (k, len) => {
+  run('f1', [82.82, 21.7], [82.82, 24.1], [-1, 0], laundryCab, 'laundry cabinets', 'off:mud');
+  run('f1', [82.82, 24.1], [82.82, 26.2], [-1, 0], laundryCab, 'laundry cabinets');
+  run('f1', [82.6, 33.52], [77.0, 33.52], [0, -1], (k, len) => {
     baseCab(k, 0, len, CREAM); k.box(QUARTZ, 0, 2.92, 0, len, 3.05, 2.06); k.solid(0, 0, len, 2.06, 0, 3.05);
     k.box(wood('#4a3224'), 0.15, 5.0, 0, len - 0.15, 5.14, 0.8);
     for (const [x, c] of [[0.9, '#e9e5dc'], [1.5, '#c9b08a'], [3.2, '#8f9a8a']]) k.cyl('col:' + c, x, 0.4, 0.18, 0.2, 5.14, 5.7, 10);
   }, 'laundry cabinets');
-  can('f1', 78, 22, C1); can('f1', 78, 27.2, C1);
+  can('f1', 78, 24, C1); can('f1', 80, 30, C1);
   // ---- back entry (floor at grade, three steps below the kitchen): bench + hooks on the laundry wall
-  put('f1', 76.9, 30.88, 0, (k) => benchHooks(k, 4.0), 'bench', null, ENTRY);
-  put('f1', 77, 34.8, 0, (k) => flushDome(k, C1 - ENTRY), 'flushDome', { ceil: C1 - ENTRY }, ENTRY);
+  put('f1', 73.3, 35.9, 90, (k) => benchHooks(k, 3.6), 'bench', null, ENTRY);
+  put('f1', 77.5, 36, 0, (k) => flushDome(k, C1 - ENTRY), 'flushDome', { ceil: C1 - ENTRY }, ENTRY);
 
   // ================================================================ 2nd floor (8 ft flat ceilings, lower under the roof slopes)
   // ---- primary bath (photo 17): tiled shower alcove on the north wall, toilet in the NW corner, 6 ft walnut double
@@ -2002,11 +2002,11 @@ export function buildFurniture(bats) {
   // Four layouts (lay:0 as listed, lay:T1-T3 with a TV on the north wall). The room is 14'6" x 16'; the west wall is all
   // openings and the front door is in the south wall, so the seating either floats or sits on the east (street) wall.
   const lv = (lay) => { const tag = `lay:${lay}&furn`; return (x, y, rot, fn, label) => { const [lx, lz] = P('f1', x, y); return item(new Kit(renoBat(tag, 'f1'), tag).at(lx, lz, 0, rot), fn, null, label); }; };
-  const WHITE_SOFA = (h) => sofa(h, 7.2, { color: '#f1eee6', cushion: '#f5f2eb', pillows: ['#cbb9a2', '#56606e'] });
+  const WHITE_SOFA = (h) => sofa(h, 7.4, { color: '#f1eee6', cushion: '#f5f2eb', pillows: ['#cbb9a2', '#56606e'] });
   const tvWall = (L, x) => { L(x, 16.2, 0, (k) => wallTV(k, 65), 'TV'); L(x, 16.2, 0, (k) => mediaConsole(k, 6), 'media console'); };
   { const L = lv('0');
     L(106.4, 24, 0, (k) => rug(k, 8, 10, '#b9a595', '#7a5d52'));
-    L(113.25, 24, -90, (k) => swap(k, { glb: 'Sofa08', w: 7.2, d: 3.2, back: true }, WHITE_SOFA));
+    L(113.25, 24, -90, (k) => swap(k, { glb: 'Sofa08', w: 7.4, d: 3.2, back: true }, WHITE_SOFA));
     for (const y of [21.6, 26.4]) L(102.3, y, 90, (k) => swap(k, { glb: 'Chair12', w: 2.6 }, (h) => barrelChair(h)), 'armchair');
     L(107.1, 24, 90, (k) => swap(k, { glb: 'Table38', w: 4.2, d: 2.0 }, (h) => coffeeTable(h, 4.2, 2.0, '#33261f')));
     L(101.9, 24, 0, (k) => stoolTable(k), 'sideTable');
@@ -2017,17 +2017,17 @@ export function buildFurniture(bats) {
     // runs behind it from the door to the kitchen. Two chairs on the street wall.
     const L = lv('T1'); tvWall(L, 106.3);
     L(106.3, 22.2, 0, (k) => rug(k, 10, 8, '#b9a595', '#7a5d52'));
-    L(106.3, 27.7, 180, (k) => swap(k, { glb: 'Sofa08', w: 7.2, d: 3.2, back: true }, WHITE_SOFA));
+    L(106.3, 27.7, 180, (k) => swap(k, { glb: 'Sofa08', w: 7.4, d: 3.2, back: true }, WHITE_SOFA));
     L(106.3, 21.6, 0, (k) => swap(k, { glb: 'Table38', w: 4.2, d: 2.0 }, (h) => coffeeTable(h, 4.2, 2.0, '#33261f')));
     for (const [y, r] of [[19.4, face(-1, 0.25)], [22.8, face(-1, -0.25)]]) L(111.7, y, r, (k) => swap(k, { glb: 'Chair12', w: 2.6 }, (h) => barrelChair(h)), 'armchair');
     L(111.9, 21.1, 0, (k) => stoolTable(k), 'sideTable');
     L(101.9, 26.3, 0, (k) => stoolTable(k), 'sideTable');
     L(110.9, 26.6, 180, (k) => pharmacyLamp(k), 'floorLamp'); }
-  { // T2: an L sectional in the south-east corner: one leg under the street windows, the other facing the TV
+  { // T2: the owners' white Burrow sectional (103" x 73") in the south-east corner: the long side under the street windows, the chaise facing the TV
     const L = lv('T2'); tvWall(L, 106.3);
     L(106.2, 22.4, 0, (k) => rug(k, 9, 8.5, '#b9a595', '#7a5d52'));
-    L(113.2, 18.9, -90, (k) => sectional(k, 8.8, 8.4, { color: '#e9e4d9', cushion: '#f0ece3', pillows: ['#cbb9a2', '#56606e'] }), 'sectional');
-    L(106.6, 22.2, 0, (k) => ottoman(k, 3.6, 2.6, '#8a6a4c'), 'ottoman');
+    L(113.2, 19.1, -90, (k) => sectional(k, 8.58, 6.08, { color: '#efece5', cushion: '#f5f3ee', pillows: ['#cbb9a2', '#56606e'] }), 'sectional'); // the owners' Burrow: 103" long, 73" chaise, white
+    L(107.4, 21.6, 0, (k) => ottoman(k, 3.2, 2.4, '#8a6a4c'), 'ottoman');
     L(101.6, 22.0, face(1, 0.2), (k) => swap(k, { glb: 'Chair12', w: 2.6 }, (h) => barrelChair(h)), 'armchair');
     L(103.9, 26.6, 0, (k) => stoolTable(k), 'sideTable');
     L(103.6, 27.6, 180, (k) => pharmacyLamp(k), 'floorLamp'); }
@@ -2035,7 +2035,7 @@ export function buildFurniture(bats) {
     // moved to the south side facing it. The sofa watches at an angle: better for talking than for movies.
     const L = lv('T3'); tvWall(L, 105.6);
     L(106.4, 23.2, 0, (k) => rug(k, 8, 10, '#b9a595', '#7a5d52'));
-    L(113.25, 23, -90, (k) => swap(k, { glb: 'Sofa08', w: 7.2, d: 3.2, back: true }, WHITE_SOFA));
+    L(113.25, 23, -90, (k) => swap(k, { glb: 'Sofa08', w: 7.4, d: 3.2, back: true }, WHITE_SOFA));
     for (const [x, y, r] of [[102.6, 26.6, face(0.3, -1)], [106.3, 27.6, face(0, -1)]]) L(x, y, r, (k) => swap(k, { glb: 'Chair12', w: 2.6 }, (h) => barrelChair(h)), 'armchair');
     L(106.6, 22.6, 90, (k) => swap(k, { glb: 'Table38', w: 4.2, d: 2.0 }, (h) => coffeeTable(h, 4.2, 2.0, '#33261f')));
     L(104.4, 27.3, 0, (k) => stoolTable(k), 'sideTable');
@@ -2066,9 +2066,9 @@ export function buildFurniture(bats) {
   place('f1', 86.95, 11.05, 0, (k) => oliveTree(k, 6.2, '#b5754f', true), 'plant');
   place('f1', 97.85, 9.75, 0, (k) => blanketLadder(k), 'blanket ladder');
   // ---- bath, laundry, back entry: bath mat, a small print over the laundry machines' wall, boot tray by the back door
-  place('f1', 76.2, 14.6, 0, (k) => rug(k, 3.2, 2.0, '#e9e3d6', '#d9d1c0'));
-  place('f1', 77.2, 18.68, 0, (k) => framedArt(k, 1.6, 1.3, 5.0, { frame: '#1d1d1f', paper: '#3a3a3a', mat: 0.2, bands: [['#6b6a60', 0, 0.45], ['#a9a798', 0.45, 1]] }), 'art');
-  place('f1', 73.3, 34.0, 90, (k) => { k.box('col:#2b2b2c', -1.2, 0, 0, 1.2, 0.08, 1.1); for (const [x, c] of [[-0.75, '#5a4632'], [-0.3, '#5a4632'], [0.45, '#2f3d2f'], [0.9, '#2f3d2f']]) { k.soft('col:' + c, x - 0.17, 0.08, 0.15, x + 0.17, 0.5, 0.95, 0.1); k.soft('col:' + c, x - 0.16, 0.3, 0.15, x + 0.16, 1.2, 0.5, 0.1); } }, 'boot tray', ENTRY);
+  place('f1', 76.2, 17.4, 0, (k) => rug(k, 3.2, 2.0, '#e9e3d6', '#d9d1c0'));
+  place('f1', 77.2, 21.68, 0, (k) => framedArt(k, 1.6, 1.3, 5.0, { frame: '#1d1d1f', paper: '#3a3a3a', mat: 0.2, bands: [['#6b6a60', 0, 0.45], ['#a9a798', 0.45, 1]] }), 'art');
+  place('f1', 80.2, 37.9, 180, (k) => { k.box('col:#2b2b2c', -1.2, 0, 0, 1.2, 0.08, 1.1); for (const [x, c] of [[-0.75, '#5a4632'], [-0.3, '#5a4632'], [0.45, '#2f3d2f'], [0.9, '#2f3d2f']]) { k.soft('col:' + c, x - 0.17, 0.08, 0.15, x + 0.17, 0.5, 0.95, 0.1); k.soft('col:' + c, x - 0.16, 0.3, 0.15, x + 0.16, 1.2, 0.5, 0.1); } }, 'boot tray', ENTRY);
 
   // ================================================================ 2nd floor
   // ---- bedroom 2 (front, photo 18): queen bed with a low cream headboard on the north knee wall, gray duvet, black
