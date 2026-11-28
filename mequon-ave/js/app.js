@@ -9,6 +9,7 @@ import { CONTROLS, PRESETS as STYLE_PRESETS, DEFAULT_PRESET, applyStyle } from '
 import { EXT_CONTROLS, EXT_PRESETS, applyExterior } from './exterior.js';
 import { RENO_LABELS, RENO_ROOMS } from './reno.js';
 import { buildSite } from './site.js';
+import { drape, elev } from './terrain.js';
 import { PHYS, pip, V, addSolid, addFloorPoly, applyFinish, ORIGIN, setModels } from './geom.js';
 import { LOT, LATITUDE, X_AZ, toFt, LEVELS, H } from './data.js';
 import { initEditor } from './edit.js';
@@ -52,6 +53,8 @@ const { house, groups, furn, labels, renos } = buildHouse();
 scene.add(house);
 const site = buildSite();
 scene.add(site);
+// the ground is not level: drape the site (lawn, drive, trees, yard pieces) over the lidar heights
+drape(site); for (const g of renos) if (g.userData.level === 'site') drape(g);
 const trees = site.getObjectByName('trees');
 const MULCH = []; site.traverse((o) => { if (o.isMesh && o.name === 'mulch') MULCH.push(o); });
 // floor views: trees between the camera and the house get a see-through tunnel cut in them (a cone along the
@@ -367,11 +370,14 @@ function roomAtCam() {
   if (r && r.pts && !r.void) camRoomVal = { r, f };
   return camRoomVal;
 }
+const GY = H.grade;
 function floorAt(x, z, maxY) {
   let best = -Infinity;
   for (const f of PHYS.floors) {
-    if (f.y > maxY || f.y <= best || !activeTag(f.tag)) continue;
-    if (pip(f.pts, x, z) && !f.holes.some((h) => pip(h, x, z))) best = f.y;
+    // ground-level floors (lawn, street, drive, pavers) follow the terrain; a garage's own slab (tag 'gar:X') does not
+    const y = f.y > GY - 0.35 && f.y < GY + 0.1 && !/^gar:[A-Z]$/.test(f.tag) ? f.y + elev(x, z) : f.y;
+    if (y > maxY || y <= best || !activeTag(f.tag)) continue;
+    if (pip(f.pts, x, z) && !f.holes.some((h) => pip(h, x, z))) best = y;
   }
   return best;
 }

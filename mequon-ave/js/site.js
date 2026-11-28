@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LEVELS, LOT, STREET, STREETS, NEIGHBORS, TREES, GROUND, X_AZ, ARBORVITAE, OLD_GARAGE, H, toFt } from './data.js';
 import { Batcher, Kit, V, addFloorPoly, addSolid, pip } from './geom.js';
+import { TERRAIN_BOX } from './terrain.js';
 
 const G = H.grade; // ground elevation
 let SOLID_TAG = 'site'; // physics tag for trees planted while a plan's set is being built
@@ -695,7 +696,19 @@ export function buildSite() {
   const holes = [bLevel.footprint[0].map(([x, y]) => toFt(bLevel.map(x, y)))];
   const W = 420;
   const near = [[-W, -W], [sx0, -W], [sx0, W], [-W, W]], far = [[sx1, -W], [W, -W], [W, W], [sx1, W]];
-  bat.poly('grass', near, G, holes); bat.poly('grass', far, G);
+  // the lawn is a grid (3 ft cells over the surveyed area, coarser beyond) so it can be draped over the lidar heights:
+  // see terrain.js. Cells inside the basement outline and under the street are left out.
+  {
+    const TB = TERRAIN_BOX, xl = new Set([-W, -220, -110, -60, -40, 170, sx0, sx1, 200, 300, W]), yl = new Set([-W, -220, -110, -50, -25, 95, 130, 250, W]);
+    for (let x = TB.x0; x <= TB.x1 + 1e-6; x += 3) xl.add(x); for (let y = TB.y0; y <= TB.y1 + 1e-6; y += 3) yl.add(y);
+    for (const [x, y] of holes[0]) { xl.add(x); yl.add(y); }
+    const xa = [...xl].sort((a, b) => a - b), ya = [...yl].sort((a, b) => a - b);
+    for (let i = 0; i < xa.length - 1; i++) for (let j = 0; j < ya.length - 1; j++) {
+      const x0 = xa[i], x1 = xa[i + 1], y0 = ya[j], y1 = ya[j + 1], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      if (x1 - x0 < 0.01 || y1 - y0 < 0.01 || (cx > sx0 && cx < sx1) || pip(holes[0], cx, cy)) continue;
+      bat.face('grass', [V(x0, G - 0.05, y0), V(x0, G - 0.05, y1), V(x1, G - 0.05, y1), V(x1, G - 0.05, y0)], V(0, 1, 0)); // a hair low, so paving draped on a different mesh never dips under it
+    }
+  }
   addFloorPoly(near, holes, G, 'site'); addFloorPoly(far, [], G, 'site');
   bat.poly('asphalt', [[sx0, -W], [sx1, -W], [sx1, W], [sx0, W]], G - 0.3);
   for (const xc of [sx0, sx1]) bat.aabox('col:#c4c1b8', xc - (xc === sx0 ? 1.2 : 0), G - 0.3, -W, xc + (xc === sx0 ? 0 : 1.2), G + 0.02, W);

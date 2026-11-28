@@ -18,6 +18,7 @@ import {
   powerRack, liftBench, dumbbellRack, pelotonBike, rubberFloor, shelving, adirondack, patioChair, exteriorLantern, car, sideTable,
   stackedLaundry, laundrySink, discZ, sectional, ottoman, officeDesk, officeChair, tub, toilet, vanity,
 } from './furnish.js';
+import { elev } from './terrain.js';
 import { Plants, shrub, shadeTree, arborvitae, rounded, ribbon, DRIVE, GROUND_Y as G } from './site.js';
 
 const fab = (c) => 'fab:' + c;
@@ -183,7 +184,11 @@ const garageGeom = (id) => {
   const g = GAR[id], S = g.face === 'S';
   const Lw = S ? g.x1 - g.x0 : g.y1 - g.y0, D = S ? g.y1 - g.y0 : g.x1 - g.x0;
   const M = S ? (u, v) => [g.x0 + u, g.y0 + v] : (u, v) => [g.x0 + v, g.y1 - u];
-  const GF = H.grade + 0.12, UF = GF + (g.uf || 9.8);
+  // detached garages sit at the ground's level along their door wall (the highest point there), so the apron runs
+  // straight in; where the ground falls away behind, the foundation shows
+  let dz = 0;
+  if (g.x1 < 63) { dz = -99; for (let t = 0; t <= 1; t += 0.1) dz = Math.max(dz, elev(...M(Lw * t, D + 0.5))); }
+  const GF = H.grade + 0.12 + dz, UF = GF + (g.uf || 9.8);
   return { g, S, Lw, D, M, rot: S ? 0 : 90, dU: S ? [1, 0] : [0, -1], dV: S ? [0, 1] : [1, 0], GF, UF, kn: g.kn || 3.6, pg: g.pg || 10 / 12, door: g.south ? M(0, D - 4.6) : M(Lw, D - 4.6), bridge: M(Lw, D / 2 - 0.2) };
 };
 function buildGarage(id) {
@@ -250,7 +255,7 @@ function buildGarage(id) {
   // partition between the cars and the gym room
   W(L1, rooms1, cw, 0, cw, D, [[NDOOR - 1.4, NDOOR + 1.6, 'o', { head: 7.0, cased: true }]], { kind: 'i' });
   }
-  b1.prism({ top: 'floor:concrete', side: 'foundation' }, rect, H.grade - 0.3, GF);
+  b1.prism({ top: 'floor:concrete', side: 'foundation' }, rect, GF - 5.5, GF);
   addFloorPoly(rect, [], GF, tag);
   // ---- stair: a U in the gym room's back corner. Up 6 toward the back wall, a landing, 8 more back toward the middle.
   const r = (UF - GF) / 15, tw = 0.8, sA = Lw - 7.4, sB = Lw - 4.0, sC = Lw - 3.7, sD = Lw - 0.3, lv0 = 0.3, lv1 = 3.8, sTop = lv1 + 7 * tw, yL = GF + 7 * r;
