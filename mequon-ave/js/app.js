@@ -193,7 +193,7 @@ $('#suggested').addEventListener('change', (e) => {
   // the plan's garage doors are dark (they recede, so the gable reads first); off puts the listed white back
   state.ext.garageDoor = e.target.checked ? '#3a3835' : EXT_PRESETS.listed.values.garageDoor; applyExterior(state.ext); renderExt();
   applyReno();
-  if (e.target.checked && state.mode === 'orbit') { state.view = 'ext'; applyView(); flyTo(PRESETS.yard); }
+  // (choosing options never moves the camera or switches the view: the owner asked for the view to stay put)
 });
 // garage / breezeway / yard plan pickers
 document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('change', () => {
@@ -225,8 +225,7 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   if (!state.office) state.office = '0';
   if (!state.upuse) state.upuse = 'R'; if (!state.ubath) state.ubath = '1'; if (!state.mwide) state.mwide = '1';
   applyReno();
-  if (state.mode === 'orbit' && (r.dataset.sel === 'layout' || r.dataset.sel === 'mlaundry')) { state.view = 'f1'; applyView(); flyTo(PRESETS[r.dataset.sel === 'layout' ? 'living' : 'mudroom']); }
-  else if (state.mode === 'orbit' && r.value !== '0') { state.view = 'ext'; applyView(); flyTo(r.dataset.sel === 'lane' || r.dataset.sel === 'surf' || (r.dataset.sel === 'drive' && state.garage === '0') ? PRESETS.drive : PRESETS.yard); }
+  // (same here: the view stays where it is)
 }));
 function syncExtToFacade() {}
 
