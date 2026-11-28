@@ -11,13 +11,14 @@ const lerp = THREE.MathUtils.lerp;
 
 // Tone mapping: ACES filmic plus a mild saturation lift. ACES washes light, warm colors (cream
 // paint, honey oak) toward white; HDR listing photos keep them, so the grade puts some back.
-const GRADE_SAT = 1.12;
+const GRADE_SAT = 1.1, GRADE_CONTRAST = 0.32; // (the contrast is a gentle S-curve: deeper shade, brighter sunlit faces)
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
   'vec3 CustomToneMapping( vec3 color ) { return color; }',
   `vec3 CustomToneMapping( vec3 color ) {
     vec3 c = ACESFilmicToneMapping( color );
     float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-    return clamp( mix( vec3( l ), c, ${GRADE_SAT.toFixed(3)} ), 0.0, 1.0 );
+    c = clamp( mix( vec3( l ), c, ${GRADE_SAT.toFixed(3)} ), 0.0, 1.0 );
+    return mix( c, c * c * ( 3.0 - 2.0 * c ), ${GRADE_CONTRAST.toFixed(3)} );
   }`);
 const C = (c) => new THREE.Color(c);
 
@@ -78,7 +79,7 @@ export class Look {
     this.sky.userData.noAO = true; this.sky.name = 'sky';
     scene.add(this.sky);
     scene.background = null;
-    scene.fog = new THREE.Fog('#d4e2ee', 380, 1500);
+    scene.fog = new THREE.Fog('#d4e2ee', 240, 1100); // a little haze: distant houses and trees soften
 
     // environment maps: an outdoor sky probe (rebuilt as the sun moves) and a neutral room probe
     this.pmrem = new THREE.PMREMGenerator(renderer);
@@ -110,9 +111,11 @@ export class Look {
     const day = THREE.MathUtils.smoothstep(elevation, -0.04, 0.2);
     const low = 1 - THREE.MathUtils.smoothstep(elevation, 0.05, 0.6); // warm, dimmer light near the horizon
     const twi = Math.sqrt(THREE.MathUtils.smoothstep(elevation, -0.24, -0.01)); // civil + nautical twilight: the blue hour
-    this.day = day; this.twi = twi;
-    sun.intensity = TUNE.sun * day * (1 - 0.45 * low);
-    sun.color.set('#fff6e8').lerp(C('#ffc58a'), low * 0.85);
+    this.day = day; this.twi = twi; this.low = low * day;
+    // late-day sun stays strong and goes amber; the sky light (applyMix) drops and cools, so shadows are long, soft-edged
+    // and blue against warm sunlit faces: the golden-hour look
+    sun.intensity = TUNE.sun * day * (1 + 0.1 * low * (1 - low) * 4 - 0.35 * low * low);
+    sun.color.set('#fff6e8').lerp(C('#ffae62'), low);
     const u = this.skyMat.uniforms;
     u.zenith.value.set('#070b14').lerp(C('#3b5cb0'), twi).lerp(C('#4d86c8'), day);
     u.horizon.value.set('#141a26').lerp(C('#b49ab8'), twi).lerp(C('#d4e2ee'), day).lerp(C('#f1d2b0'), low * day * 0.55);
@@ -163,12 +166,14 @@ export class Look {
     const exp = this.walking ? lerp(T.exposureOut, T.exposureIn, k) : lerp(T.exposureOut, T.exposureView, k / 0.55);
     // at night interiors are lit by their fixtures; keep the exposure from collapsing
     // night: the eye adapts more indoors (fixtures on) than out, where only lit windows should read
-    this.renderer.toneMappingExposure = exp * lerp(lerp(1.15, 2.2, k), 1, day);
+    // (a camera opens up as the sun gets low: without this an evening scene just looks dim)
+    this.renderer.toneMappingExposure = exp * lerp(lerp(1.15, 2.2, k), 1, day) * (1 + 0.42 * (this.low || 0) * (1 - k));
     this.skyMat.uniforms.expo.value = Math.min(2, this.renderer.toneMappingExposure / T.exposureOut);
-    this.hemi.color.set(T.hemiOut.sky).lerp(C(T.hemiIn.sky), k);
+    const lowOut = (this.low || 0) * (1 - k);
+    this.hemi.color.set(T.hemiOut.sky).lerp(C('#bccbe6'), lowOut * 0.8).lerp(C(T.hemiIn.sky), k);
     this.hemi.groundColor.set(T.hemiOut.ground).lerp(C(T.hemiIn.ground), k);
     const twi = this.twi ?? 1;
-    this.hemi.intensity = lerp(T.hemiOut.i, T.hemiIn.i, k) * Math.max(lerp(lerp(0.015, 0.25, k), 1, day), lerp(0.18, 0.4, k) * twi * twi);
+    this.hemi.intensity = (1 - 0.45 * lowOut) * lerp(T.hemiOut.i, T.hemiIn.i, k) * Math.max(lerp(lerp(0.015, 0.25, k), 1, day), lerp(0.18, 0.4, k) * twi * twi);
     this.fill.intensity = T.fill * lerp(lerp(0.05, 0.6, k), 1, day);
     const env = lerp(T.envOut, T.envIn, k) * Math.max(lerp(lerp(0.02, 0.15, k), 1, day), 0.2 * twi * twi);
     // environment strength: each material's base (geom.js may set userData.envBase) times the mix;
