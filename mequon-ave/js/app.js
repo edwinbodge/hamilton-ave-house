@@ -215,8 +215,8 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   // the east-facing corner garages: no gable-and-wing roof on the compact ones, no hallway, a breezeway only from the south-west ones
   if ('GIJL'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
   if ('GHI'.includes(state.garage)) state.link = '0'; // a breezeway would cross their backing pad
-  if ('JKL'.includes(state.garage) && state.link !== '0') state.link = 'walk';
-  if ('GHIJKL'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
+  if ('JKLM'.includes(state.garage) && state.link !== '0') state.link = 'walk';
+  if ('GHIJKLM'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
   applyReno();
   if (state.mode === 'orbit' && (r.dataset.sel === 'layout' || r.dataset.sel === 'mlaundry')) { state.view = 'f1'; applyView(); flyTo(PRESETS[r.dataset.sel === 'layout' ? 'living' : 'mudroom']); }
   else if (state.mode === 'orbit' && r.value !== '0') { state.view = 'ext'; applyView(); flyTo(r.dataset.sel === 'lane' || r.dataset.sel === 'surf' || (r.dataset.sel === 'drive' && state.garage === '0') ? PRESETS.drive : PRESETS.yard); }
@@ -375,7 +375,7 @@ function floorAt(x, z, maxY) {
   let best = -Infinity;
   for (const f of PHYS.floors) {
     // ground-level floors (lawn, street, drive, pavers) follow the terrain; a garage's own slab (tag 'gar:X') does not
-    const y = f.y > GY - 0.35 && f.y < GY + 0.1 && !/^gar:[A-Z]$/.test(f.tag) ? f.y + elev(x, z) : f.y;
+    const y = f.fn ? f.y + f.fn(x, z) : f.y > GY - 0.35 && f.y < GY + 0.1 && !/^gar:[A-Z]$/.test(f.tag) ? f.y + elev(x, z) : f.y;
     if (y > maxY || y <= best || !activeTag(f.tag)) continue;
     if (pip(f.pts, x, z) && !f.holes.some((h) => pip(h, x, z))) best = y;
   }

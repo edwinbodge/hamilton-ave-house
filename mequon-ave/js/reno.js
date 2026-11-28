@@ -11,7 +11,7 @@
 //   on:front                        front yard: deeper planted beds, picket fence, paver walk, an ornamental tree
 import * as THREE from 'three';
 import { H, ROOFT, ENTRY, DECK, LOT, SHAFT, BATH_Y } from './data.js';
-import { Kit, V, addFloorPoly, addFloorRect, addSolid, swap, item } from './geom.js';
+import { Kit, V, addFloorPoly, addFloorRect, addSolid, swap, item, Batcher, PHYS } from './geom.js';
 import { LV, CTX, renoBat, renoGroup, roleRoom, buildWall, buildLabels, railing, roofMass, gableFill, gablePeak, dentilBand } from './build.js';
 import {
   sofa, armchair, coffeeTable, floorLamp, plant, rug, runKit, recessed, flushDome, bed, nightstand, wallTV, mediaConsole, diningTable,
@@ -175,24 +175,30 @@ export const GAR = {
   G: { x0: 3.5, x1: 27.5, y0: 3.5, y1: 27.5, face: 'E', label: 'G · two-car, north-west corner', dims: "24' x 24'", compact: true, south: true, uf: 9, kn: 3, pg: 7 / 12 },
   H: { x0: 3.5, x1: 27.5, y0: 3.5, y1: 33.5, face: 'E', label: 'H · two-and-a-half-car, north-west corner', dims: "30' x 24'", south: true, uf: 9, kn: 3, pg: 7 / 12 },
   I: { x0: 3.5, x1: 25.5, y0: 3.5, y1: 36.17, face: 'E', label: 'I · three-car, north-west corner', dims: "32'8\" x 22'", compact: true, south: true, uf: 9, kn: 3, pg: 8 / 12 },
-  J: { x0: 3.5, x1: 27.5, y0: 38.5, y1: 62.5, face: 'E', label: 'J · two-car, south-west corner', dims: "24' x 24'", compact: true, uf: 9, kn: 3, pg: 7 / 12 },
-  K: { x0: 3.5, x1: 27.5, y0: 32.5, y1: 62.5, face: 'E', label: 'K · two-and-a-half-car, south-west corner', dims: "30' x 24'", uf: 9, kn: 3, pg: 7 / 12 },
-  L: { x0: 3.5, x1: 25.5, y0: 29.83, y1: 62.5, face: 'E', label: 'L · three-car, south-west corner', dims: "32'8\" x 22'", compact: true, uf: 9, kn: 3, pg: 8 / 12 },
+  J: { x0: 3.5, x1: 27.5, y0: 38.5, y1: 62.5, face: 'E', label: 'J · two-car, south-west corner', dims: "24' x 24'", compact: true, uf: 9, kn: 3, pg: 7 / 12, pad: true },
+  K: { x0: 3.5, x1: 27.5, y0: 32.5, y1: 62.5, face: 'E', label: 'K · two-and-a-half-car, south-west corner', dims: "30' x 24'", uf: 9, kn: 3, pg: 7 / 12, pad: true },
+  L: { x0: 3.5, x1: 25.5, y0: 29.83, y1: 62.5, face: 'E', label: 'L · three-car, south-west corner', dims: "32'8\" x 22'", compact: true, uf: 9, kn: 3, pg: 8 / 12, pad: true },
+  // M: K mirrored: the two cars on the north (higher) side, the stair / bike / toy strip on the low south side with its
+  // floor two steps down, so less fill goes under the building
+  M: { x0: 3.5, x1: 27.5, y0: 32.5, y1: 62.5, face: 'E', label: 'M · like K, cars on the north side, gym stepped down', dims: "30' x 24'", mirror: true, south: true, step: 1.4, pad: true, uf: 9, kn: 3, pg: 7 / 12 },
 };
 const NDOOR = 11.2; // the door toward the house on the north route: this far from the garage's back wall (y = 14.7)
 const garageGeom = (id) => {
   const g = GAR[id], S = g.face === 'S';
   const Lw = S ? g.x1 - g.x0 : g.y1 - g.y0, D = S ? g.y1 - g.y0 : g.x1 - g.x0;
-  const M = S ? (u, v) => [g.x0 + u, g.y0 + v] : (u, v) => [g.x0 + v, g.y1 - u];
+  const M = S ? (u, v) => [g.x0 + u, g.y0 + v] : g.mirror ? (u, v) => [g.x0 + v, g.y0 + u] : (u, v) => [g.x0 + v, g.y1 - u];
   // detached garages sit at the ground's level along their door wall (the highest point there), so the apron runs
   // straight in; where the ground falls away behind, the foundation shows
   let dz = 0;
-  if (g.x1 < 63) { dz = -99; for (let t = 0; t <= 1; t += 0.1) dz = Math.max(dz, elev(...M(Lw * t, D + 0.5))); }
+  if (g.pad) { // a filled, level pad in front of the doors: as high as the highest ground under it, so it is all fill and no cut
+    const uE = g.step ? (Lw >= 40 ? 22.5 : 21) : Lw; dz = -99;
+    for (let t = 0; t <= 1.001; t += 0.1) for (let d = 0; d <= 14; d += 3.5) dz = Math.max(dz, elev(...M(uE * t, D + d)));
+  } else if (g.x1 < 63) { dz = -99; for (let t = 0; t <= 1; t += 0.1) dz = Math.max(dz, elev(...M(Lw * t, D + 0.5))); }
   const GF = H.grade + 0.12 + dz, UF = GF + (g.uf || 9.8);
-  return { g, S, Lw, D, M, rot: S ? 0 : 90, dU: S ? [1, 0] : [0, -1], dV: S ? [0, 1] : [1, 0], GF, UF, kn: g.kn || 3.6, pg: g.pg || 10 / 12, door: g.south ? M(0, D - 4.6) : M(Lw, D - 4.6), bridge: M(Lw, D / 2 - 0.2) };
+  return { g, S, Lw, D, M, rot: S ? 0 : 90, dz, mir: !!g.mirror, dU: S ? [1, 0] : g.mirror ? [0, 1] : [0, -1], dV: S ? [0, 1] : [1, 0], GF, UF, kn: g.kn || 3.6, pg: g.pg || 10 / 12, door: g.south ? M(0, D - 4.6) : M(Lw, D - 4.6), bridge: M(Lw, D / 2 - 0.2) };
 };
 function buildGarage(id) {
-  const { g, Lw, D, M, rot, dU, dV, GF, UF, kn, pg } = garageGeom(id), tag = 'gar:' + id;
+  const { g, Lw, D, M, rot, dU, dV, GF, UF, kn, pg, dz, mir } = garageGeom(id), tag = 'gar:' + id, sd = g.step || 0, rs_ = mir ? -1 : 1;
   const K = UF + kn, cg = 7, OV = 1.0, o = M(0, 0);
   const compact = !!g.compact, nc = compact && Lw > 30 ? 3 : 2;   // compact: all car bays, a straight stair on the house-side wall
   const cw = compact ? Lw : Lw >= 40 ? 22.5 : 21, dw = Lw >= 40 ? 9.5 : 9;      // car zone width, overhead door width
@@ -203,7 +209,7 @@ function buildGarage(id) {
   const tG = `${tag}&gr:G`, tS = `${tag}&gr:S`;
   const b1 = renoBat(tag, 'f1'), b2 = renoBat(tag, 'f2');
   const b2G = renoBat(tG, 'f2'), b2S = renoBat(tS, 'f2'), brG = renoBat(tG, 'roof'), brS = renoBat(tS, 'roof');
-  const k1 = new Kit(b1, tag).at(o[0], o[1], 0, rot), krG = new Kit(brG, tG).at(o[0], o[1], 0, rot), krS = new Kit(brS, tS).at(o[0], o[1], 0, rot);
+  const k1 = new Kit(b1, tag).at(o[0], o[1], 0, rot).mir(mir), krG = new Kit(brG, tG).at(o[0], o[1], 0, rot).mir(mir), krS = new Kit(brS, tS).at(o[0], o[1], 0, rot).mir(mir);
   const P4 = (u0, v0, u1, v1) => [M(u0, v0), M(u1, v0), M(u1, v1), M(u0, v1)];
   const rect = P4(0, 0, Lw, D);
   const neg = ([a, b]) => [-a, -b];
@@ -239,7 +245,7 @@ function buildGarage(id) {
   W(L1, rooms1, 0, D, cw, D, [[m0, m0 + dw, 'g', ohd], [m0 + dw + 1, m0 + 2 * dw + 1, 'g', ohd]], { rs: `${tag}&not:gd:W` });
   W(L1, rooms1, 0, D, cw, D, [[cw / 2 - dd / 2, cw / 2 + dd / 2, 'g', ohd]], { rs: `${tag}&gd:W` });
   }
-  if (compact) { /* no entry strip */ } else if (narrow) W(L1, rooms1, cw, D, Lw, D, [[1.2, 4.0, 'x', walk(into(0, -1))], [5.2, 7.8, 'w', win]]);
+  if (compact) { /* no entry strip */ } else if (narrow) W(L1, rooms1, cw, D, Lw, D, [[1.2, 4.0, 'x', { ...walk(into(0, -1)), ...(sd ? { drop: -sd } : {}) }], [5.2, 7.8, 'w', win]]);
   else {
     W(L1, rooms1, cw, D, Lw, D, [[2, 4.6, 'w', win], [gcn - cw - 1.4, gcn - cw + 1.4, 'x', walk(into(0, -1))], [Lw - cw - 4.6, Lw - cw - 2, 'w', win]], { rs: `${tag}&gd:2` });
     W(L1, rooms1, cw, D, Lw, D, [[gcn - cw - dw / 2, gcn - cw + dw / 2, 'g', ohd]], { rs: `${tag}&not:gd:2` });
@@ -255,8 +261,19 @@ function buildGarage(id) {
   // partition between the cars and the gym room
   W(L1, rooms1, cw, 0, cw, D, [[NDOOR - 1.4, NDOOR + 1.6, 'o', { head: 7.0, cased: true }]], { kind: 'i' });
   }
+  if (sd) { // split level: the strip's slab is two steps below the cars', a concrete curb under its walls
+    b1.prism({ top: 'floor:concrete', side: 'foundation' }, P4(0, 0, cw, D), GF - 5.5, GF); addFloorPoly(P4(0, 0, cw, D), [], GF, tag);
+    b1.prism({ top: 'floor:concrete', side: 'foundation' }, P4(cw, 0, Lw, D), GF - 5.5, GF - sd); addFloorPoly(P4(cw, 0, Lw, D), [], GF - sd, tag);
+    const CB = 'foundation';
+    k1.box(CB, cw, GF - sd, -0.25, Lw + 0.25, GF, 0.25); k1.box(CB, Lw - 0.25, GF - sd, 0, Lw + 0.25, GF, D); k1.box(CB, cw, GF - sd, D - 0.25, cw + 1.2, GF, D + 0.25); k1.box(CB, cw + 4.0, GF - sd, D - 0.25, Lw + 0.25, GF, D + 0.25);
+    k1.box(CB, cw - 0.17, GF - sd, 0, cw + 0.17, GF, D);
+    // a step at the opening from the cars, and one at the stair foot
+    k1.box(CB, cw + 0.17, GF - sd, NDOOR - 1.4, cw + 1.2, GF - sd / 2, NDOOR + 1.6); addFloorRect(...((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])])(M(cw + 0.17, NDOOR - 1.4), M(cw + 1.2, NDOOR + 1.6)), GF - sd / 2, tag);
+    for (const [v0, top] of [[8.6, GF], [9.4, GF - sd / 2]]) { k1.box(wood('#8a6a48'), Lw - 7.4, top - 0.14, v0, Lw - 4.0, top, v0 + 0.88); k1.box('white', Lw - 7.4, GF - sd, v0 + 0.74, Lw - 4.0, top - 0.14, v0 + 0.8); addFloorRect(...((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])])(M(Lw - 7.4, v0), M(Lw - 4.0, v0 + 0.8)), top, tag); }
+  } else {
   b1.prism({ top: 'floor:concrete', side: 'foundation' }, rect, GF - 5.5, GF);
   addFloorPoly(rect, [], GF, tag);
+  }
   // ---- stair: a U in the gym room's back corner. Up 6 toward the back wall, a landing, 8 more back toward the middle.
   const r = (UF - GF) / 15, tw = 0.8, sA = Lw - 7.4, sB = Lw - 4.0, sC = Lw - 3.7, sD = Lw - 0.3, lv0 = 0.3, lv1 = 3.8, sTop = lv1 + 7 * tw, yL = GF + 7 * r;
   const aabb = (u0, v0, u1, v1) => { const a = M(u0, v0), b = M(u1, v1); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
@@ -315,9 +332,14 @@ function buildGarage(id) {
   // ---- gable versions: gr:G = the house's steep gable with a small cross gable over the rec room's desk;
   // gr:H = the same roof with a tall center gable that comes up to the main ridge, like the house's street gable
   for (const [tG, uc, cg] of [[`${tag}&gr:G`, bu / 2, 7], [`${tag}&gr:H`, Lw / 2, D / 2]]) {
-    const b2G = renoBat(tG, 'f2'), brG = renoBat(tG, 'roof'), krG = new Kit(brG, tG).at(o[0], o[1], 0, rot), big = cg > 10;
+    const b2G = renoBat(tG, 'f2'), brG = renoBat(tG, 'roof'), krG = new Kit(brG, tG).at(o[0], o[1], 0, rot).mir(mir), big = cg > 10, dbl = big && g.face === 'E'; // dbl: the same gable on the back, for a view out the rear
     const rs = tG, hm = kn + pg * (D / 2 - 2), vf = Math.max(vb + 0.02, D - (8 - kn) / pg);
-    W(L2, rooms2, Lw, 0, 0, 0, [], { rs });
+    if (dbl) {
+      W(L2, rooms2, Lw, 0, uc + cg, 0, [], { rs });
+      W(L2, rooms2, uc + cg, 0, uc, 0, [[cg - 5.75, cg - 3.15, 'w', win], [cg - 2.8, cg - 0.2, 'w', win]], { slope: [K, K + pg * cg], rs });
+      W(L2, rooms2, uc, 0, uc - cg, 0, [[0.2, 2.8, 'w', win], [3.15, 5.75, 'w', win]], { slope: [K + pg * cg, K], rs });
+      W(L2, rooms2, uc - cg, 0, 0, 0, [], { rs });
+    } else W(L2, rooms2, Lw, 0, 0, 0, [], { rs });
     W(L2, rooms2, 0, D, uc - cg, D, [], { rs });
     W(L2, rooms2, uc - cg, D, uc, D, big ? [[cg - 5.75, cg - 3.15, 'w', win], [cg - 2.8, cg - 0.2, 'w', win]] : [[cg - 3.1, cg - 0.6, 'w', win]], { slope: [K, K + pg * cg], rs });
     W(L2, rooms2, uc, D, uc + cg, D, big ? [[0.2, 2.8, 'w', win], [3.15, 5.75, 'w', win]] : [[0.6, 3.1, 'w', win]], { slope: [K + pg * cg, K], rs });
@@ -332,7 +354,7 @@ function buildGarage(id) {
     W(L2, rooms2, bu, vb, bu, vf, [], { kind: 'i', top: 8, rs });
     W(L2, rooms2, bu, vf, bu, D, [], { kind: 'i', slope: [UF + Math.min(8, kn + pg * (D - vf)), K], rs });
     // ceiling: flat at 8 ft, following the roof down to the knee walls, higher under the cross gable
-    const gc = (u, v) => Math.min(8, Math.max(kn + pg * Math.min(v, D - v), Math.abs(u - uc) < cg && v > D / 2 ? kn + pg * (cg - Math.abs(u - uc)) : 0));
+    const gc = (u, v) => Math.min(8, Math.max(kn + pg * Math.min(v, D - v), Math.abs(u - uc) < cg && (dbl || v > D / 2) ? kn + pg * (cg - Math.abs(u - uc)) : 0));
     for (let v = 0; v < D - 1e-6; v += 0.5) {
       let run = null;
       const flush = () => { if (run) { brG.face('ceiling', [krG.P(run[0], UF + 8, v), krG.P(run[1], UF + 8, v), krG.P(run[1], UF + 8, v + 0.5), krG.P(run[0], UF + 8, v + 0.5)], V(0, -1, 0)); run = null; } };
@@ -347,16 +369,22 @@ function buildGarage(id) {
     const E = K + ROOFT;
     // main roof: the south slope is cut away under the cross gable (along its two valleys) so no eave runs across its windows
     const plN = { o: M(0, 0), up: dV, h0: E, p: pg }, plS = { o: M(0, D), up: neg(dV), h0: E, p: pg };
-    const nf = roofMass(brG, [M(-OV, -OV), M(Lw + OV, -OV), M(Lw + OV, D / 2), M(-OV, D / 2)], [plN], { skip: [2] });
+    const tri = uc - cg <= 0.1;
+    let nf;
+    if (dbl) {
+      nf = roofMass(brG, [...(tri ? [] : [M(-OV, -OV)]), M(uc - cg - OV, -OV), M(uc, D / 2), M(-OV, D / 2)], [plN], { skip: tri ? [0, 1] : [1, 2] });
+      roofMass(brG, [...(tri ? [] : [M(uc + cg + OV, -OV)]), M(Lw + OV, -OV), M(Lw + OV, D / 2), M(uc, D / 2)], [plN], { skip: tri ? [1, 2] : [2, 3] });
+    } else nf = roofMass(brG, [M(-OV, -OV), M(Lw + OV, -OV), M(Lw + OV, D / 2), M(-OV, D / 2)], [plN], { skip: [2] });
     const sf = roofMass(brG, big ? [M(-OV, D / 2), M(uc, D / 2), M(uc - cg - OV, D + OV), ...(uc - cg > 0.1 ? [M(-OV, D + OV)] : [])] : [M(-OV, D / 2), M(uc, D / 2), M(uc, D - cg), M(uc - cg - OV, D + OV), M(-OV, D + OV)], [plS], { skip: big ? [0, 1] : [0, 1, 2] });
     roofMass(brG, big ? [M(uc, D / 2), M(Lw + OV, D / 2), ...(uc - cg > 0.1 ? [M(Lw + OV, D + OV)] : []), M(uc + cg + OV, D + OV)] : [M(uc, D / 2), M(Lw + OV, D / 2), M(Lw + OV, D + OV), M(uc + cg + OV, D + OV), M(uc, D - cg)], [plS], { skip: big ? (uc - cg > 0.1 ? [0, 3] : [0, 2]) : [0, 3, 4] });
     krG.box('shingle', -OV, E + pg * (D / 2) - 0.06, D / 2 - 0.3, Lw + OV, E + pg * (D / 2) + 0.08, D / 2 + 0.3);
-    const main = (x, y) => Math.min(nf(x, y), sf(x, y));
-    roofMass(brG, [M(uc - cg - OV, D / 2), M(uc + cg + OV, D / 2), M(uc + cg + OV, D + OV), M(uc - cg - OV, D + OV)], [{ o: M(uc - cg, 0), up: dU, h0: E, p: pg }, { o: M(uc + cg, 0), up: neg(dU), h0: E, p: pg }], { skip: [0] });
+    const vOf = (x, y) => (x - o[0]) * dV[0] + (y - o[1]) * dV[1], main = (x, y) => E + pg * Math.min(vOf(x, y), D - vOf(x, y)); void nf; void sf;
+    roofMass(brG, [M(uc - cg - OV, dbl ? -OV : D / 2), M(uc + cg + OV, dbl ? -OV : D / 2), M(uc + cg + OV, D + OV), M(uc - cg - OV, D + OV)], [{ o: M(uc - cg, 0), up: dU, h0: E, p: pg }, { o: M(uc + cg, 0), up: neg(dU), h0: E, p: pg }], { skip: dbl ? [] : [0] });
     for (const u of [0, Lw]) gableFill(brG, M(u, D / 2 - 2), M(u, D / 2 + 2), () => UF + hm, (x, y) => main(x, y) - ROOFT - 0.02, 'siding', 8, 'white');
     for (const [u, v] of [[0, 0], [Lw, 0], [Lw, D], [0, D]]) { const [x, z] = M(u, v); b2G.aabox('extTrim', x - 0.3, UF, z - 0.3, x + 0.3, K, z + 0.3); }
     if (uc - cg > 0.1) for (const [a, b] of [[M(0, D), M(uc - cg, D)], [M(uc + cg, D), M(Lw, D)]]) dentilBand(b2G, a, b, K - 0.5, dV, { dent: false, cap: false });
-    dentilBand(b2G, M(Lw, 0), M(0, 0), K - 0.5, neg(dV), { dent: false, cap: false });
+    if (!dbl) dentilBand(b2G, M(Lw, 0), M(0, 0), K - 0.5, neg(dV), { dent: false, cap: false });
+    else { if (!tri) for (const [a, b] of [[M(Lw, 0), M(uc + cg, 0)], [M(uc - cg, 0), M(0, 0)]]) dentilBand(b2G, a, b, K - 0.5, neg(dV), { dent: false, cap: false }); gablePeak(brG, M(uc + cg, 0), M(uc - cg, 0), neg(dV), K, pg, UF + 7.4, big); }
     gablePeak(brG, M(0, 0), M(0, D), neg(dU), K, pg, UF + 7.4);
     gablePeak(brG, M(Lw, D), M(Lw, 0), dU, K, pg, UF + 7.4);
     gablePeak(brG, M(uc - cg, D), M(uc + cg, D), dV, K, pg, big ? UF + 7.4 : UF + 6.55, big);
@@ -386,7 +414,7 @@ function buildGarage(id) {
   // into it. 7'2" side walls, flat ceiling at 9'6". P = shingles; F = standing-seam metal + a timber truss
   // in the peak.
   if (!compact) {
-    const tX = `${tag}&grPFB`, tM = `${tX}&not:gr:P`, rs = tX, b2X = renoBat(tX, 'f2'), brX = renoBat(tX, 'roof'), krX = new Kit(brX, tX).at(o[0], o[1], 0, rot);
+    const tX = `${tag}&grPFB`, tM = `${tX}&not:gr:P`, rs = tX, b2X = renoBat(tX, 'f2'), brX = renoBat(tX, 'roof'), krX = new Kit(brX, tX).at(o[0], o[1], 0, rot).mir(mir);
     const kx = 7.2, pa = 12 / 12, pw = 7 / 12, cap = 9.5, rc = cw / 2, KX = UF + kx, pkA = KX + pa * rc, uV = cw - (pw / pa) * (D / 2), vx = (pw / pa) * OV, FO = 1.6, TIM = wood('#b9814f');
     const hA = (u) => kx + pa * Math.min(u, cw - u), hB = (v) => kx + pw * Math.min(v, D - v), hR = (u, v) => (u <= rc ? hA(u) : Math.max(hA(u), hB(v)));
     const tallW = { g: 'dh', red: true, apron: true, sill: 2.2, head: 7.0 }, hm = kx + pw * (D / 2 - 2), vf = D - (cap - kx) / pw;
@@ -443,8 +471,8 @@ function buildGarage(id) {
   { const t = `${tag}&not:gd:W`, [x, z] = M(cw / 2, D); exteriorLantern(new Kit(renoBat(t, 'f1'), t).at(x + dV[0] * 0.27, z + dV[1] * 0.27, GF, rot), 6.6); }
   // ---- inside
   const F1b = renoBat(tag + '&furn', 'f1'), F2b = renoBat(tag + '&furn', 'f2'), ftag = tag + '&furn';
-  const at1 = (u, v, r2 = 0) => { const [x, z] = M(u, v); return new Kit(F1b, ftag).at(x, z, GF, rot + r2); };
-  const at2 = (u, v, r2 = 0) => { const [x, z] = M(u, v); return new Kit(F2b, ftag).at(x, z, UF, rot + r2); };
+  const at1 = (u, v, r2 = 0) => { const [x, z] = M(u, v); return new Kit(F1b, ftag).at(x, z, GF, rot + rs_ * r2); };
+  const at2 = (u, v, r2 = 0) => { const [x, z] = M(u, v); return new Kit(F2b, ftag).at(x, z, UF, rot + rs_ * r2); };
   // two cars on the far side, storage shelves on their back wall
   carU.forEach((u, i) => item(at1(u, D - 9.6), (k) => { car(k, ['#5a6b5a', '#2b2f36', '#7c3f33'][i]); k.solid(-3.05, -7.8, 3.05, 7.8, 0, 4.6); }, null, 'car'));
   item(at1(cw / 2 - 5, 0.45), (k) => shelving(k, 7, 1.6, 6.5));
@@ -456,7 +484,7 @@ function buildGarage(id) {
   if (!narrow) item(at1(gx, 6.5), (k) => liftBench(k));
   if (!narrow) item(at1(cw + 0.5, 4.2, 90), (k) => dumbbellRack(k, 5));
   if (!narrow) item(at1(gcn + 1.5, D - 4.2, 180), (k) => pelotonBike(k));
-  if (joined) { const k = new Kit(b1, tag).at(...M(Lw - 0.28, NDOOR + 2.1), GF, rot - 90); lockers(k, 6.8, 4); } // no hallway: the cubbies and bench go just inside the garage door
+  if (joined) { const k = new Kit(b1, tag).at(...M(Lw - 0.28, NDOOR + 2.1), GF, rot - rs_ * 90); lockers(k, 6.8, 4); } // no hallway: the cubbies and bench go just inside the garage door
   else for (const dv of [0, 1.3, 2.6]) { const k = at1(Lw - 0.5, NDOOR + 3.6 + dv, -90); k.box('col:#2f3d52', -0.08, 2.2, 0, 0.08, 5.6, 0.12); for (const y of [2.5, 5.0]) k.cyl('black', 0, 1.2, 1.1, 1.1, y - 0.06, y + 0.06, 16); k.box('col:' + ['#b33a2f', '#2f6f8b', '#d9a441'][Math.round(dv / 1.3)], -0.05, 3.4, 0.6, 0.05, 4.2, 1.8); }
   if (!narrow) item(at1(cw + 0.45, D - 6.8, 90), (k) => shelving(k, 7, 1.6, 6.5), null, 'toy shelves');
   if (!narrow) item(at1(cw + 4.2, D - 3.2, 20), (k) => { // a wagon, a ball bin, a ride-on
@@ -495,10 +523,22 @@ function buildGarage(id) {
     let apron;
     if (S) { const xa = g.x0 + u0, xb = g.x0 + u1; apron = rounded([[R0, 38.75], [R0, DRIVE.south], [xa, DRIVE.south], [xa, 43], [xa, g.y1], [xb, g.y1], [Math.min(xb + 3.3, R0 - 0.1), 38.75, 5]]); }
     else if (g.y1 < 38) { const xe = Math.min(g.x1 + 26, R0 - 0.1); apron = rounded([[R0, 38.75], [R0, DRIVE.south], [g.x1, DRIVE.south], [g.x1, g.y0 + 0.6], [xe, g.y0 + 0.6, 5], [xe, 38.75, 5]]); } // a 26 ft backing pad in front of the doors, down to the lane
-    else { const ya = Math.max(g.y0 + 0.6, g.y1 - u1), yb = Math.min(g.y1 - 0.6, g.y1 - u0); apron = rounded([[R0, 38.75], [R0, DRIVE.south], ...(yb > DRIVE.south + 1 ? [[44, Math.min(55.5, yb), 6]] : []), [g.x1, yb], [g.x1, ya], ...(ya < 38 ? [[44, Math.max(33.5, ya), 6]] : [])]); }
+    else { // at the end of the lane: the edges swing out to the doors in long, even S-curves
+      const uA = sd ? cw + 0.9 : u1, ya = Math.max(g.y0 + 0.6, mir ? g.y0 + u0 : g.y1 - uA), yb = Math.min(g.y1 - 0.6, mir ? g.y0 + uA : g.y1 - u0), N = 38.75, So = DRIVE.south, xd = g.x1 + 5;
+      const sweep = (y0, y1) => { const Lf = Math.max(10, Math.min(30, 2.6 * Math.abs(y1 - y0))), n = Math.max(2, Math.ceil(Lf / 1.5)); return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, e = t * t * t * (t * (6 * t - 15) + 10); return [xd + Lf * (1 - t), y0 + (y1 - y0) * e]; }); };
+      apron = [[R0, N], [R0, So], ...sweep(So, yb), [g.x1, yb], [g.x1, ya], ...sweep(N, ya).reverse()];
+    }
+    if (g.pad) { // filled and level in front of the doors, easing down to the lane's own grade over about 20 ft
+      const lev = dz, hf = (x, z) => { const w = Math.max(0, Math.min(1, (g.x1 + 34 - x) / 20)), e = w * w * (3 - 2 * w); return Math.max(e * lev + (1 - e) * elev(x, z), elev(x, z)); };
+      const dense = []; apron.forEach((a2, i) => { const b2 = apron[(i + 1) % apron.length], n = Math.max(1, Math.ceil(Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) / 2.5)); for (let k = 0; k < n; k++) dense.push([a2[0] + ((b2[0] - a2[0]) * k) / n, a2[1] + ((b2[1] - a2[1]) * k) / n]); });
+      const pb = new Batcher(), grp = new THREE.Group(); grp.userData.elevFn = hf;
+      pb.prism({ top: 'drive', side: 'foundation' }, dense, G + 0.04 - 4.5, G + 0.04); pb.build(grp); renoGroup(dt, 'site').add(grp);
+      PHYS.floors.push({ pts: apron, holes: [], y: G + 0.04, tag: dt, fn: hf });
+    } else {
     db.poly('drive', apron, G + 0.04);
     addFloorPoly(apron, [], G + 0.04, dt);
-    if (lay === 'full' || compact) continue;
+    }
+    if ((lay === 'full' && !sd) || compact) continue;
     const c = M(gcn, D), pd = 9, hw = (Lw - cw) / 2 - 1.6;
     const patio = [[-hw, 0.1], [hw, 0.1], [hw, pd], [-hw, pd]].map(([a, v]) => [c[0] + dU[0] * a + dV[0] * v, c[1] + dU[1] * a + dV[1] * v]);
     db.poly('pavers', patio, G + 0.05); addFloorPoly(patio, [], G + 0.05, dt);
@@ -663,7 +703,7 @@ function breezeway(tag, x0, x1, zc, leg) {
 // Routes: rtM = the middle one (garage side door near the drive -> the mudroom's west door, or pavers on to mudN's south
 // door), rtN = along the north side in line with the house's north wall (garages B, C, D: door at y = 13.5).
 function buildLinks() {
-  for (const id of ['A', 'B', 'C', 'D', 'J', 'K', 'L']) {
+  for (const id of ['A', 'B', 'C', 'D', 'J', 'K', 'L', 'M']) {
     const gg = garageGeom(id), g = GAR[id], tm = `gar:${id}&rtM`, E = g.face === 'E';
     const [dx, dz] = gg.door, zc = E ? 23.6 : dz, x0 = E ? dx - 2.5 : dx + 0.3, x1 = MUD.x0 - 0.3;
     breezeway(tm, x0, x1, zc, E ? gg.door : null);
@@ -793,7 +833,7 @@ ZONES.G = { fire: [50, 59.3, 5.4], fire2: [13, 57.5, 5.4], play: [14, 51, 20, 15
 // J, K, L (south-west, facing east): the whole north half between garage and house stays yard
 ZONES.J = { fire: [47, 12.5, 7.2], fire2: [13.5, 13, 6.5], play: [18, 15, 22, 15, 0], play2: [45, 12, 22, 15, 0], perg: [50, 28, 13, 10], beds: [[30, 4.2, 0], [40, 4.2, 0]] };
 const YARD_SETS = [['0', 'gar:0', '0'], ['A', 'gar:A', 'A'], ['B', 'gar:B&not:ncourt', 'B'], ['B', 'gar:B&ncourt', 'Bn'], ['C', 'gar:C&not:ncourt', 'C'], ['C', 'gar:C&ncourt', 'Cn'], ['D', 'gar:D', 'D'], ['E', 'gar:E', 'E'], ['F', 'gar:F', 'E'],
-  ['G', 'gar:G', 'G'], ['H', 'gar:H', 'G'], ['I', 'gar:I', 'G'], ['J', 'gar:J', 'J'], ['K', 'gar:K', 'J'], ['L', 'gar:L', 'J']];
+  ['G', 'gar:G', 'G'], ['H', 'gar:H', 'G'], ['I', 'gar:I', 'G'], ['J', 'gar:J', 'J'], ['K', 'gar:K', 'J'], ['L', 'gar:L', 'J'], ['M', 'gar:M', 'J']];
 function buildYards() {
   for (const [gid, gt, zk] of YARD_SETS) {
     const z = ZONES[zk];

@@ -253,7 +253,7 @@ export const NEIGHBORS = [
 // Trees tagged with a garage option's letters are taken out when that garage is built.
 export const TREES = [
   ['maple', 30, -6, 46, 15], ['linden', 62, -8, 44, 14], ['maple', 92, -34, 48, 16],
-  ['spruce', -14, 34, 52], ['spruce', -18, 52, 48], ['spruce', 4, 60, 46, null, 'not:gar:A&not:gar:J&not:gar:K&not:gar:L'], ['spruce', -10, 8, 44],
+  ['spruce', -14, 34, 52], ['spruce', -18, 52, 48], ['spruce', 4, 60, 46, null, 'not:gar:A&not:gar:J&not:gar:K&not:gar:L&not:gar:M'], ['spruce', -10, 8, 44],
   ['purple', 31, 27, 17, 8, 'gar:0'],
   ['locust', 46, 62.5, 30, 8], ['linden', 20, 78, 44, 14], ['maple', 78, 84, 44, 13],
   ['shrubTree', 112, 57, 13, 6.5], ['shrubTree', 122, 60, 11, 5],

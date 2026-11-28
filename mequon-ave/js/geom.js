@@ -365,14 +365,15 @@ async function loadModels(onProgress) {
 // positioned at (x, z) on the floor at height y and rotated `rot` degrees about y.
 // rot 0 faces +z (plan down / east), 90 faces +x (plan right / north), 180 faces -z, -90 faces -x.
 export class Kit {
-  constructor(bat, tag) { this.bat = bat; this.tag = tag; this.at(0, 0, 0, 0); }
+  constructor(bat, tag) { this.bat = bat; this.tag = tag; this.mx = 1; this.at(0, 0, 0, 0); }
+  mir(on = true) { this.mx = on ? -1 : 1; return this; } // mirror the local x axis (a left-handed copy of a layout)
   at(x, z, y = 0, rot = 0) {
     const r = (rot * Math.PI) / 180;
     this.ox = x; this.oz = z; this.oy = y; this.c = Math.cos(r); this.s = Math.sin(r); this.rot = rot;
     return this;
   }
-  P(x, y, z) { return V(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c); }
-  ex() { return V(this.c, 0, -this.s); }
+  P(x, y, z) { x *= this.mx; return V(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c); }
+  ex() { return V(this.c * this.mx, 0, -this.s * this.mx); }
   ez() { return V(this.s, 0, this.c); }
   box(key, x0, y0, z0, x1, y1, z1) {
     if (x1 - x0 <= 0 || y1 - y0 <= 0 || z1 - z0 <= 0) return this;

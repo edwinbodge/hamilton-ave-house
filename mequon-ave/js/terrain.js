@@ -53,7 +53,7 @@ export const TERRAIN_BOX = { x0: T.x0, x1: X1, y0: T.y0, y1: Y1 };
 // they follow it; upright things (trees, fences, posts) simply ride up or down with the ground under each point.
 const seen = new WeakSet();
 const ident = (m) => { const e = m.elements; for (let i = 0; i < 16; i++) if (Math.abs(e[i] - (i % 5 === 0 ? 1 : 0)) > 1e-6) return false; return true; };
-function refine(geo) { // split big, flat, upward triangles where the ground bends under them
+function refine(geo, elev) { // split big, flat, upward triangles where the ground bends under them
   const P = geo.getAttribute('position'), N = geo.getAttribute('normal');
   if (!P || !N || P.count > 400000) return geo;
   let need = false;
@@ -103,8 +103,9 @@ function line(o) { // lot lines: resample so they follow the ground
 }
 export function drape(root) {
   root.updateWorldMatrix(true, true);
-  const walk = (o) => {
+  const walk = (o, fn) => {
     if (seen.has(o)) return; seen.add(o);
+    const elev = o.userData.elevFn || fn; // a group may bring its own heights (a filled, level pad)
     if (!ident(o.matrixWorld)) { // placed objects (labels, instanced props): ride with the ground at their own spot
       if (o.isInstancedMesh && ident(o.matrix)) {
         const m = new THREE.Matrix4();
@@ -118,13 +119,13 @@ export function drape(root) {
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.elements[13] += elev(m.elements[12], m.elements[14]); o.setMatrixAt(i, m); }
       o.instanceMatrix.needsUpdate = true;
     } else if (o.geometry && !seen.has(o.geometry)) {
-      if (o.isLine && !o.isLineSegments) line(o); else if (o.isMesh) o.geometry = refine(o.geometry);
+      if (o.isLine && !o.isLineSegments) line(o); else if (o.isMesh) o.geometry = refine(o.geometry, elev);
       const g = o.geometry, P = g.getAttribute('position'); seen.add(g);
       for (let i = 0; i < P.count; i++) P.setY(i, P.getY(i) + elev(P.getX(i), P.getZ(i)));
       P.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox();
       if (o.isLine && o.computeLineDistances) o.computeLineDistances();
     }
-    for (const c of [...o.children]) walk(c);
+    for (const c of [...o.children]) walk(c, elev);
   };
-  walk(root);
+  walk(root, elev);
 }
