@@ -579,7 +579,13 @@ function buildGarage(id) {
     else { // at the end of the lane: the edges swing out to the doors in long, even S-curves
       const uA = sd ? cw + 0.9 : u1, ya = tandem ? g.y0 + 0.1 : Math.max(g.y0 + 0.6, mir ? g.y0 + u0 : g.y1 - uA), yb = tandem ? g.y0 + 10.4 : Math.min(g.y1 - 0.6, mir ? g.y0 + uA : g.y1 - u0), N = 38.75, So = DRIVE.south, xd = g.x1 + 5;
       const sweep = (y0, y1) => { const Lf = Math.max(10, Math.min(30, 2.6 * Math.abs(y1 - y0))), n = Math.max(2, Math.ceil(Lf / 1.5)); return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, e = t * t * t * (t * (6 * t - 15) + 10); return [xd + Lf * (1 - t), y0 + (y1 - y0) * e]; }); };
-      apron = [[R0, N], [R0, So], ...sweep(So, yb), [g.x1, yb], [g.x1, ya], ...sweep(N, ya).reverse()];
+      const sS = sweep(So, yb), sN = sweep(N, ya);
+      apron = [[R0, N], [R0, So], ...sS, [g.x1, yb], [g.x1, ya], ...sN.reverse()];
+      // planting along both edges of the flare: low shrubs and hydrangeas where it swings away from the lane (they also
+      // hide the edge of the fill)
+      { const P = new Plants(); let n = 0;
+        for (const [edge, sgn] of [[sN, -1], [sS, 1]]) edge.forEach(([x, y], i) => { if (i % 3 !== 1 || x > g.x1 + 30 || Math.abs(y - (sgn < 0 ? N : So)) < 1.2) return; const yy = y + sgn * 2.4; if (yy > 63.6 || yy < g.y0 - 30) return; n++; shrub(P, x, yy, n % 3 ? 2.8 : 3.4, n % 3 ? 2.0 : 2.8, n % 3 ? 'box' : 'hydrangea', 700 + n * 7 + id.charCodeAt(0)); });
+        P.build(renoGroup(dt, 'site')); }
     }
     if (g.pad) { // filled and level in front of the doors, easing down to the lane's own grade over about 20 ft
       const lev = dz, hf = (x, z) => { const w = Math.max(0, Math.min(1, (g.x1 + 34 - x) / 20)), e = w * w * (3 - 2 * w); return Math.max(e * lev + (1 - e) * elev(x, z), elev(x, z)); };
@@ -1060,6 +1066,25 @@ function buildFront() {
   label(rs, 'Front garden', 'boxwood + hydrangea beds · picket fence · paver walk', 122, 22);
 }
 
+// Planting that comes with the corner garages (G-N): a mulched bed of hydrangeas and boxwood along the wall that faces the
+// yard, a pair of boxwoods at the door-wall corner, a stepping path from the side door to the mudroom, and (south-west
+// ones) the existing red maple kept beside the drive.
+function buildGarageLandscape() {
+  for (const id of ['G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']) {
+    const g = GAR[id], tag = `gar:${id}`, b = renoBat(tag, 'site'), P = new Plants(), nw = g.y1 < 38 && !g.tandem;
+    // the yard-facing long wall: north for the south-west garages and the tandem, south for the north-west ones
+    const yw = nw ? g.y1 : g.y0, s = nw ? 1 : -1, xa = g.x0 + 0.6, xb = g.tandem ? g.x1 - 1 : g.x1 - 7.5; // (stops short of the side door)
+    b.poly('mulch', rounded([[xa, yw + s * 0.3], [xb, yw + s * 0.3], [xb, yw + s * 3.6, 1.5], [xa, yw + s * 3.6, 1.5]]), G + 0.05);
+    for (let x = xa + 1.8, i = 0; x < xb - 1; x += 3.3, i++) shrub(P, x, yw + s * 2.0, i % 3 === 2 ? 2.4 : 3.2, i % 3 === 2 ? 2.0 : 2.9, i % 3 === 2 ? 'box' : 'hydrangea', 820 + i * 5 + id.charCodeAt(0));
+    if (!g.tandem) for (const y of [yw + s * 1.6, yw + s * 4.2]) shrub(P, g.x1 + 1.4, y, 2.2, 2.2, 'box', Math.round(y * 7));
+    // behind it, along the rear fence: three arborvitae to screen the neighbors' view of the wall
+    for (let i = 0; i < 3; i++) arborvitae(P, g.x0 - 1.9, (nw ? g.y1 + 3 : g.y0 - 3) + s * i * 3.4, 9, 400 + i);
+    P.build(renoGroup(tag, 'site'));
+    // stepping path from the side door to the mudroom's west door (when there is no breezeway)
+    if (!nw) { const t = `${tag}&on:mud&not:rtM`, dx = g.tandem ? g.x1 + 2 : g.x0 + (g.x1 - g.x0) - 4.6, y0 = g.tandem ? g.y0 + 13 : g.y0 - 0.4;
+      ribbon(renoBat(t, 'site'), 'pavers', g.tandem ? [[dx - 1.5, y0], [dx + 5, y0 - 1], [52, 51.5]] : [[dx, y0], [dx + 1.5, y0 - 5], [dx + 12, 26.5], [50, 24.6], [MUD.x0 - 0.3, 24.4]], 3.2, G + 0.055, t); }
+  }
+}
 function buildPadWalks() { // north-west garages: no breezeway (it would cross the pad); pavers from the pad's edge to the mudroom's west door
   for (const id of ['G', 'H', 'I']) { const t = `gar:${id}&on:mud`, xe = GAR[id].x1 + 26, w = [[xe - 0.2, 22.4], [MUD.x0 - 0.3, 22.4], [MUD.x0 - 0.3, 26.4], [xe - 0.2, 26.4]]; renoBat(t, 'site').poly('pavers', w, G + 0.058); addFloorPoly(w, [], G + 0.058, t); }
 }
@@ -1067,7 +1092,7 @@ export function buildRenovations() {
   for (const id of Object.keys(GAR)) buildGarage(id);
   buildMudroom('A'); buildMudroom('N');
   for (const id of ['B', 'C', 'D', 'E', 'F']) buildHall(id);
-  buildLinks(); buildPadWalks();
+  buildLinks(); buildPadWalks(); buildGarageLandscape();
   buildYards();
   buildYardsMore();
   buildFront();
