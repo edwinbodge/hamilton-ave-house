@@ -213,10 +213,11 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   if (r.dataset.sel === 'garage' && 'EF'.includes(r.value)) { state.mudv = 'H'; state.link = '0'; }
   if (r.dataset.sel === 'garage' && state.mudv === 'H' && !'BCDEF'.includes(r.value)) state.mudv = 'N';
   // the east-facing corner garages: no gable-and-wing roof on the compact ones, no hallway, a breezeway only from the south-west ones
-  if ('GIJLNOP'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
+  if ('GIJLNOPQ'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
+  if (state.garage === 'Q') state.groof = 'H'; // its stair gets its headroom from the rear gable
   if ('GHIN'.includes(state.garage)) state.link = '0'; // a breezeway would cross their backing pad
-  if ('JKLMOP'.includes(state.garage) && state.link !== '0') state.link = 'walk';
-  if ('GHIJKLMNOP'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
+  if ('JKLMOPQ'.includes(state.garage) && state.link !== '0') state.link = 'walk';
+  if ('GHIJKLMNOPQ'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
   if (!state.upuse) state.upuse = 'R'; if (!state.ubath) state.ubath = '1'; if (!state.mwide) state.mwide = '1';
   applyReno();
   if (state.mode === 'orbit' && (r.dataset.sel === 'layout' || r.dataset.sel === 'mlaundry')) { state.view = 'f1'; applyView(); flyTo(PRESETS[r.dataset.sel === 'layout' ? 'living' : 'mudroom']); }
