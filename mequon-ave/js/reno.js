@@ -166,15 +166,16 @@ export const GAR = {
   // F: the two-car version of E: 30 ft wide, so the house-side bay shrinks to a 9 ft entry / stair / bike strip
   F: { x0: 33, x1: 63, y0: 4, y1: 30, face: 'S', label: 'F · two-car, attached', dims: "30' x 26'" },
   // G-L: detached, facing east (toward the street) in a back corner, sized to the city's limits for a detached garage:
-  // 720 sq ft of footprint and about 20 ft to the ridge (9 ft lower story, 3 ft knee walls, 8/12 roof).
+  // 720 sq ft for all accessory buildings together, 20 ft to the ridge (Sec. 13-1-101(g), 13-1-240), 3 ft off lot lines, 10 ft off
+  // the house, rear yard only. 9 ft lower story, 3 ft knee walls, a 7/12 roof on the 24 ft deep ones (8/12 on the 22 ft): 19.6-19.9 ft.
   // G, H, I = north-west corner (where the old garage stands); J, K, L = south-west corner, at the end of the drive.
   // compact = car bays across the whole width, a straight stair up the north wall instead of a stair room.
   // south = the walk door is in the south wall (the north wall is on the lot line).
-  G: { x0: 3.5, x1: 27.5, y0: 3.5, y1: 27.5, face: 'E', label: 'G · two-car, north-west corner', dims: "24' x 24'", compact: true, south: true, uf: 9, kn: 3, pg: 8 / 12 },
-  H: { x0: 3.5, x1: 27.5, y0: 3.5, y1: 33.5, face: 'E', label: 'H · two-and-a-half-car, north-west corner', dims: "30' x 24'", south: true, uf: 9, kn: 3, pg: 8 / 12 },
+  G: { x0: 3.5, x1: 27.5, y0: 3.5, y1: 27.5, face: 'E', label: 'G · two-car, north-west corner', dims: "24' x 24'", compact: true, south: true, uf: 9, kn: 3, pg: 7 / 12 },
+  H: { x0: 3.5, x1: 27.5, y0: 3.5, y1: 33.5, face: 'E', label: 'H · two-and-a-half-car, north-west corner', dims: "30' x 24'", south: true, uf: 9, kn: 3, pg: 7 / 12 },
   I: { x0: 3.5, x1: 25.5, y0: 3.5, y1: 36.17, face: 'E', label: 'I · three-car, north-west corner', dims: "32'8\" x 22'", compact: true, south: true, uf: 9, kn: 3, pg: 8 / 12 },
-  J: { x0: 3.5, x1: 27.5, y0: 38.5, y1: 62.5, face: 'E', label: 'J · two-car, south-west corner', dims: "24' x 24'", compact: true, uf: 9, kn: 3, pg: 8 / 12 },
-  K: { x0: 3.5, x1: 27.5, y0: 32.5, y1: 62.5, face: 'E', label: 'K · two-and-a-half-car, south-west corner', dims: "30' x 24'", uf: 9, kn: 3, pg: 8 / 12 },
+  J: { x0: 3.5, x1: 27.5, y0: 38.5, y1: 62.5, face: 'E', label: 'J · two-car, south-west corner', dims: "24' x 24'", compact: true, uf: 9, kn: 3, pg: 7 / 12 },
+  K: { x0: 3.5, x1: 27.5, y0: 32.5, y1: 62.5, face: 'E', label: 'K · two-and-a-half-car, south-west corner', dims: "30' x 24'", uf: 9, kn: 3, pg: 7 / 12 },
   L: { x0: 3.5, x1: 25.5, y0: 29.83, y1: 62.5, face: 'E', label: 'L · three-car, south-west corner', dims: "32'8\" x 22'", compact: true, uf: 9, kn: 3, pg: 8 / 12 },
 };
 const NDOOR = 11.2; // the door toward the house on the north route: this far from the garage's back wall (y = 14.7)
