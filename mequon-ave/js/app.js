@@ -84,10 +84,10 @@ const lotLines = site.getObjectByName('lotLines');
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const state = {
-  view: 'ext', labels: true, furniture: true, mode: 'orbit', layout: '0', garage: '0', link: '0', yard: '0', drive: 'full', lane: 'solid', surf: 'concrete', mudv: '0', mlaundry: '0', gdoors: 'W', groof: 'H', upuse: 'R', ubath: '1',
-  reno: { mud: false, front: false },
+  view: 'ext', labels: true, furniture: true, mode: 'orbit', layout: 'T2', garage: 'K', link: '0', yard: 'A', drive: 'full', lane: 'solid', surf: 'concrete', mudv: 'A', mwide: '1', mlaundry: '0', gdoors: 'W', groof: 'H', upuse: 'R', ubath: '1',
+  reno: { mud: true, front: true, niche: false }, // the page opens on the suggested plan
   style: { ...STYLE_PRESETS[DEFAULT_PRESET].values },
-  ext: { ...EXT_PRESETS.listed.values },
+  ext: { ...EXT_PRESETS.listed.values, garageDoor: '#3a3835' },
 };
 const STORE = 'mequon-options';
 // renovations always start off so the house opens as it is today; the interior style is remembered
@@ -182,7 +182,7 @@ document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('ch
   applyReno();
 }));
 // one switch for the whole suggested plan
-const SUGGESTED = { reno: ['mud', 'front'], garage: 'E', link: '0', yard: 'A', mudv: 'H', mlaundry: 'N', layout: 'T2', drive: 'full', gdoors: 'W', groof: 'H' };
+const SUGGESTED = { reno: ['mud', 'front'], garage: 'K', link: '0', yard: 'A', mudv: 'A', mlaundry: '0', layout: 'T2', drive: 'full', gdoors: 'W', groof: 'H' };
 const SUGG_OFF = { garage: '0', link: '0', yard: '0', mudv: '0', mlaundry: '0', layout: '0', drive: 'full', gdoors: 'W', groof: 'H' };
 const isSuggested = () => Object.keys(state.reno).every((k) => !!state.reno[k] === SUGGESTED.reno.includes(k)) && Object.keys(SUGG_OFF).every((k) => state[k] === SUGGESTED[k]);
 $('#suggested').addEventListener('change', (e) => {
@@ -217,7 +217,7 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   if ('GHIN'.includes(state.garage)) state.link = '0'; // a breezeway would cross their backing pad
   if ('JKLMOP'.includes(state.garage) && state.link !== '0') state.link = 'walk';
   if ('GHIJKLMNOP'.includes(state.garage) && state.mudv === 'H') state.mudv = 'A';
-  if (!state.upuse) state.upuse = 'R'; if (!state.ubath) state.ubath = '1';
+  if (!state.upuse) state.upuse = 'R'; if (!state.ubath) state.ubath = '1'; if (!state.mwide) state.mwide = '1';
   applyReno();
   if (state.mode === 'orbit' && (r.dataset.sel === 'layout' || r.dataset.sel === 'mlaundry')) { state.view = 'f1'; applyView(); flyTo(PRESETS[r.dataset.sel === 'layout' ? 'living' : 'mudroom']); }
   else if (state.mode === 'orbit' && r.value !== '0') { state.view = 'ext'; applyView(); flyTo(r.dataset.sel === 'lane' || r.dataset.sel === 'surf' || (r.dataset.sel === 'drive' && state.garage === '0') ? PRESETS.drive : PRESETS.yard); }
@@ -338,13 +338,14 @@ function activeTag(tag) {
   if (tag.startsWith('on:') || tag.startsWith('off:')) { const [st, name] = tag.split(':'); return st === 'on' ? !!state.reno[name] : !state.reno[name]; }
   if (tag.startsWith('not:')) return !activeTag(tag.slice(4));
   if (tag.startsWith('lay:')) return state.layout === tag.slice(4);
-  if (/^(gar|link|yard|drv|lane|surf|ml|gd|gr|up|ub):/.test(tag)) { const [k, v] = tag.split(':'); return state[{ gar: 'garage', link: 'link', yard: 'yard', drv: 'drive', lane: 'lane', surf: 'surf', ml: 'mlaundry', gd: 'gdoors', gr: 'groof', up: 'upuse', ub: 'ubath' }[k]] === v; }
+  if (/^(gar|link|yard|drv|lane|surf|ml|gd|gr|up|ub|mw):/.test(tag)) { const [k, v] = tag.split(':'); return state[{ gar: 'garage', link: 'link', yard: 'yard', drv: 'drive', lane: 'lane', surf: 'surf', ml: 'mlaundry', gd: 'gdoors', gr: 'groof', up: 'upuse', ub: 'ubath', mw: 'mwide' }[k]] === v; }
   { // derived: mudroom shape, walkway route (see reno.js)
     const north = 'BCDEF'.includes(state.garage), mud = !!state.reno.mud, hall = mud && state.mudv === 'H' && north;
     if (tag === 'grPFB') return 'PF'.includes(state.groof);
     if (tag === 'mlout') return mud && state.mudv !== 'A' && state.mlaundry !== '0';
     if (tag === 'mlin') return !(mud && state.mudv !== 'A' && state.mlaundry !== '0');
     if (tag === 'mudA') return mud && state.mudv === 'A';
+    if (tag === 'mudAW') return mud && state.mudv === 'A' && state.mwide === '1';
     if (tag === 'mudN') return mud && state.mudv !== 'A';
     if (tag === 'mudH') return hall;
     if (tag === 'mudW') return mud && state.mudv !== 'A' && !hall;

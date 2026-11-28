@@ -732,7 +732,7 @@ function buildStairs(bats) {
   bats.b.aabox('white', B.x1 + 0.1, -0.9, B.yBottom + 2.4, B.x1 + 0.34, 0, ENTRY_Y);
   // back entry: three steps up to the kitchen door
   {
-    const y0 = ENTRY_Y + 0.2, y1 = 38.0, rr = -ENTRY / 3;
+    const y0 = ENTRY_Y + 0.2, y1 = 35.8, rr = -ENTRY / 3;
     for (let i = 0; i < 2; i++) {
       const xb = 83 - 0.17 - i * 0.95, xa = xb - 0.95, top = -(i + 1) * rr;
       bats.f1.aabox({ def: 'trim', pv: 'wood:#7a4f2e' }, xa, ENTRY, y0, xb, top, y1);

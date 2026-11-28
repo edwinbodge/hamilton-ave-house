@@ -90,12 +90,13 @@ const gr = (d) => KR + H.pitchRear * d;     // rear gable wall top
 // The basement stair is not under it: it goes down from the back entry, north along the west wall.
 export const STAIRS = {
   main: { x0: 89.9, x1: 99, y0: 22.2, y1: 25.6, risers: 14 },
-  basement: { yTop: 33.3, yBottom: 27.3, x0: 73.4, x1: 76.3, risers: 9 },
+  basement: { yTop: 31.3, yBottom: 25.3, x0: 73.4, x1: 76.3, risers: 9 }, // (its lower half runs under the laundry floor)
 };
 export const CLOSET = { x0: 93.5, x1: 98.83, back: 2.2 };
 export const WELL = 92.3;                 // 2nd floor: the stair opening starts here
-export const BATH_Y = 21.5, ENTRY_Y = 33.7; // bath | laundry wall, laundry | back entry wall (the bath is the bigger room)
-export const SHAFT = { x1: 76.6, y0: 26.5 }; // basement stair's well, in the laundry's south-west corner
+export const BATH_Y = 21.5, ENTRY_Y = 31.7; // bath | laundry wall, laundry | back entry wall (the bath is the bigger room)
+export const SHAFT = { x1: 76.6, y0: 26.5, yN: 29.3 }; // yN: the well's north end up to here can be decked over at counter height (on:niche)
+export const NICHE_H = 3.05; // basement stair's well, in the laundry's south-west corner
 
 export const LEVELS = [
   {
@@ -137,17 +138,19 @@ export const LEVELS = [
       // ---- interior
       [83, 9.5, 83, BATH_Y, 'i', [[14.2, 16.9, 'd', { hinge: 'hi', into: '-x', style: 'panel2' }]]],              // bath | family room
       [83, BATH_Y, 83, ENTRY_Y, 'i', [[26.5, 29.1, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]]],         // laundry | stair foot, kitchen
-      [83, ENTRY_Y, 83, 38.5, 'i', [[34.3, 37.1, 'd', { hinge: 'hi', into: '+x', style: 'half', color: '#5a3826', closed: true }]], { bottom: ENTRY }], // back entry | kitchen (old glazed door, three steps down)
+      [83, ENTRY_Y, 83, 38.5, 'i', [[32.4, 35.2, 'd', { hinge: 'hi', into: '+x', style: 'half', color: '#5a3826', closed: true }]], { bottom: ENTRY }], // back entry | kitchen (old glazed door, three steps down)
       [73, BATH_Y, 83, BATH_Y, 'i'],
       [73, ENTRY_Y, 83, ENTRY_Y, 'i', [[74.3, 76.5, 'd', { hinge: 'lo', into: '-y', style: 'panel2', closed: true }]], { bottom: ENTRY }], // laundry + basement stair | back entry (the basement door faces the back door)
-      [SHAFT.x1, SHAFT.y0, SHAFT.x1, ENTRY_Y, 'i'], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i'],                    // around the basement stair
-      [83, 25.8, 99, 25.8, 'i'],                                                                               // stair | kitchen (range wall)
+      [SHAFT.x1, SHAFT.yN, SHAFT.x1, ENTRY_Y, 'i'],                                                             // around the basement stair ...
+      [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'off:niche' }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'off:niche' }],
+      [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'on:niche', top: NICHE_H - 0.15 }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'on:niche', top: NICHE_H - 0.15 }], // ... cut down to counter height at its north end
+      [83, 25.8, 99, 25.8, 'i', [[83.25, 86.4, 'o', { head: 7.2, cased: true }]]],                              // stair | kitchen (range wall): an open walkway to the family room at its west end
       [92.6, 22, 99, 22, 'i'],                                                                                 // stair + closet | family room
       [CLOSET.x0, 22.2, CLOSET.x0, 25.6, 'i', [], { top: CLOSET.back }],                                       // the closet's low back wall, under the stair
       [99, 16, 99, 22, 'i', [[16.3, 21.4, 'o', { head: 7.2, cased: true }]]],                                 // family room | living room
       [99, 22, 99, 25.8, 'i', [[22.7, 25.2, 'd', { hinge: 'lo', into: '+x', style: 'panel2', closed: true }]]], // closet under the stair
       [99, 25.8, 99, 38.5, 'i', [[27.1, 38.0, 'o', { head: 7.3, cased: true }]]],                               // kitchen | living room + nook
-      [99, 32, 104.5, 32, 'i', [[99.5, 104.1, 'o', { head: 7.3 }]]],                                        // living room | nook (header under the wing wall)
+      [99, 32, 104.5, 32, 'i', [[99.0, 104.25, 'o', { head: 7.3 }]]],                                        // living room | nook (header under the wing wall)
     ],
     footprint: [[[73, 9.5], [99, 9.5], [99, 16], [113.5, 16], [113.5, 32], [104.5, 32], [104.5, 38.5], [73, 38.5]]],
     slab: [[73, 9.5], [99, 9.5], [99, 16], [113.5, 16], [113.5, 32], [104.5, 32], [104.5, 38.5], [83, 38.5], [83, ENTRY_Y], [73, ENTRY_Y]],
@@ -162,9 +165,9 @@ export const LEVELS = [
       { name: 'Stair', floor: null, wall: 'paint:#f1efe9', noLabel: true, poly: [[STAIRS.main.x0, 22], [CLOSET.x0, 22], [CLOSET.x0, 25.8], [STAIRS.main.x0, 25.8]] },
       { name: 'Closet', dims: "3'1\" x 5'6\" · under the stair", floor: 'oak', wall: 'paint:#f1efe9', poly: [[CLOSET.x0, 22], [99, 22], [99, 25.8], [CLOSET.x0, 25.8]] },
       { name: 'Bath', dims: "9'6\" x 11'6\" · tub", floor: 'tile:#b8b9b6', wall: 'paint:#f1efe9', poly: [[73, 9.5], [83, 9.5], [83, BATH_Y], [73, BATH_Y]] },
-      { name: 'Laundry', dims: "9'6\" x 11'6\" less the basement stair · pantry", floor: 'oak', wall: 'paint:#f1efe9', poly: [[73, BATH_Y], [83, BATH_Y], [83, ENTRY_Y], [SHAFT.x1, ENTRY_Y], [SHAFT.x1, SHAFT.y0], [73, SHAFT.y0]] },
+      { name: 'Laundry', dims: "9'6\" x 10' less the basement stair · pantry", floor: 'oak', wall: 'paint:#f1efe9', poly: [[73, BATH_Y], [83, BATH_Y], [83, ENTRY_Y], [SHAFT.x1, ENTRY_Y], [SHAFT.x1, SHAFT.y0], [73, SHAFT.y0]] },
       { name: 'Basement Stair', floor: null, wall: 'paint:#f1efe9', noLabel: true, poly: [[73, SHAFT.y0], [SHAFT.x1, SHAFT.y0], [SHAFT.x1, ENTRY_Y], [73, ENTRY_Y]] },
-      { name: 'Back Entry', dims: "9'6\" x 4'6\" · at grade, 3 steps up", floor: 'tile:#77736b', y: ENTRY, wall: 'paint:#f1efe9', poly: [[73, ENTRY_Y], [83, ENTRY_Y], [83, 38.5], [73, 38.5]] },
+      { name: 'Back Entry', dims: "9'6\" x 6'6\" · at grade, 3 steps up", floor: 'tile:#77736b', y: ENTRY, wall: 'paint:#f1efe9', poly: [[73, ENTRY_Y], [83, ENTRY_Y], [83, 38.5], [73, 38.5]] },
       { name: 'Front Porch', dims: "6' x 6'6\"", floor: null, wall: 'paint:#f1efe9', porch: true, noLabel: true, poly: [[104.75, 32.25], [110.5, 32.25], [110.5, 38.7], [104.75, 38.7]] },
     ],
   },

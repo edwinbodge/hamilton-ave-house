@@ -1884,16 +1884,16 @@ export function buildFixtures(bats) {
   // to east: drawer base, 30" gas range under a stained-wood hood, base, French-door fridge, narrow tall cabinet
   // (the run starts 2 ft in from the west wall so the laundry door beside it stays usable)
   run('f1', [85.0, 25.98], [96.8, 25.98], [0, 1], (k) => {
-    baseCab(k, 0, 2.3, { drawers: true, ...CREAM }); gasRange(k, 2.3, 4.8, C1, false); baseCab(k, 4.8, 7.6, CREAM);
-    for (const [a, b] of [[0, 2.3], [4.8, 7.6]]) { k.box(QUARTZ, a, 2.92, 0, b, 3.05, 2.06); k.box(ZELLIGE, a, 3.05, 0, b, 4.55, 0.03); k.solid(a, 0, b, 2.06, 0, 3.05); }
+    baseCab(k, 1.6, 2.3, CREAM); gasRange(k, 2.3, 4.8, C1, false); baseCab(k, 4.8, 7.6, CREAM); // (the run stops 3'6" short of the west wall: the walkway to the family room is there)
+    for (const [a, b] of [[1.6, 2.3], [4.8, 7.6]]) { k.box(QUARTZ, a, 2.92, 0, b, 3.05, 2.06); k.box(ZELLIGE, a, 3.05, 0, b, 4.55, 0.03); k.solid(a, 0, b, 2.06, 0, 3.05); }
     k.box(ZELLIGE, 2.3, 3.05, 0, 4.8, 5.1, 0.03);
-    upperCab(k, 0, 2.2, { ...CREAM, y1: 7.9 }); upperCab(k, 4.9, 7.6, { ...CREAM, y1: 7.9 });
+    upperCab(k, 1.6, 2.2, { ...CREAM, y1: 7.9 }); upperCab(k, 4.9, 7.6, { ...CREAM, y1: 7.9 });
     woodHood(k, 2.3, 4.8, 5.1, 7.9);
     ssFridge(k, 7.65, 10.55, { ...CREAM, y1: 7.9 });
     k.box('cab', 10.6, 0.33, 0, 11.8, 7.9, 2.1); k.box('blackMatte', 10.6, 0, 0, 11.8, 0.33, 1.85); k.box('trim', 10.55, 7.9, 0, 11.85, 8.12, 2.22); // tall cabinet
     raisedPanel(k, 10.63, 11.77, 0.42, 4.4, 2.1); raisedPanel(k, 10.63, 11.77, 4.46, 7.83, 2.1); knob(k, 10.78, 4.0, 2.19, 'brass'); knob(k, 10.78, 4.86, 2.19, 'brass');
     k.solid(10.6, 0, 11.8, 2.1, 0, 7.9);
-    k.box('col:#2a2320', 0.2, 3.05, 0.1, 1.5, 3.95, 0.16); k.box('col:#5a4a3a', 0.28, 3.13, 0.16, 1.42, 3.87, 0.17);    // small still life leaning on the splash
+        // small still life leaning on the splash
     k.cyl('col:#8f8a80', 6.7, 0.6, 0.2, 0.22, 3.05, 3.6, 10); for (const dx of [-0.08, 0.05, 0.12]) k.cyl(wood('#8a5a34'), 6.7 + dx, 0.6, 0.02, 0.03, 3.6, 4.1, 5); // utensil crock
   }, 'kitchen cabinets');
   // island: dark walnut base, quartz top, sink + brass bridge faucet and the dishwasher on the range (north) side,
@@ -1953,15 +1953,15 @@ export function buildFixtures(bats) {
   const laundryCab = (k, len) => { baseCab(k, 0, len, CREAM); k.box(QUARTZ, 0, 2.92, 0, len, 3.05, 2.06); upperCab(k, 0, len, { ...CREAM, y0: 4.8, y1: 7.9 }); k.solid(0, 0, len, 2.06, 0, 3.05); };
   run('f1', [82.82, 21.7], [82.82, 24.1], [-1, 0], laundryCab, 'laundry cabinets', 'off:mud');
   run('f1', [82.82, 24.1], [82.82, 26.2], [-1, 0], laundryCab, 'laundry cabinets');
-  run('f1', [82.6, 33.52], [77.0, 33.52], [0, -1], (k, len) => {
+  run('f1', [82.6, 31.52], [77.0, 31.52], [0, -1], (k, len) => {
     baseCab(k, 0, len, CREAM); k.box(QUARTZ, 0, 2.92, 0, len, 3.05, 2.06); k.solid(0, 0, len, 2.06, 0, 3.05);
     k.box(wood('#4a3224'), 0.15, 5.0, 0, len - 0.15, 5.14, 0.8);
     for (const [x, c] of [[0.9, '#e9e5dc'], [1.5, '#c9b08a'], [3.2, '#8f9a8a']]) k.cyl('col:' + c, x, 0.4, 0.18, 0.2, 5.14, 5.7, 10);
   }, 'laundry cabinets');
-  can('f1', 78, 24, C1); can('f1', 80, 30, C1);
+  can('f1', 78, 24, C1); can('f1', 80, 28.6, C1);
   // ---- back entry (floor at grade, three steps below the kitchen): bench + hooks on the laundry wall
   put('f1', 73.3, 35.9, 90, (k) => benchHooks(k, 3.6), 'bench', null, ENTRY);
-  put('f1', 77.5, 36, 0, (k) => flushDome(k, C1 - ENTRY), 'flushDome', { ceil: C1 - ENTRY }, ENTRY);
+  put('f1', 77.5, 35, 0, (k) => flushDome(k, C1 - ENTRY), 'flushDome', { ceil: C1 - ENTRY }, ENTRY);
 
   // ================================================================ 2nd floor (8 ft flat ceilings, lower under the roof slopes)
   // ---- primary bath (photo 17): tiled shower alcove on the north wall, toilet in the NW corner, 6 ft walnut double
