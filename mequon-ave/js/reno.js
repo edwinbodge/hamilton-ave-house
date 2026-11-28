@@ -230,7 +230,9 @@ function buildGarage(id) {
   const neg = ([a, b]) => [-a, -b];
   const L1 = { ...LV.f1, floor: GF, extBottom: 0, extTop: UF - GF, intTop: UF - GF - 0.5, ceiling: UF - GF - 0.5, sill: 3.6, head: 6.9, grille: 'dh', _foot: [], _holes: [] };
   const L2 = { ...LV.f2, floor: UF, extBottom: 0, extTop: kn, intTop: 8, ceiling: 8, sill: 1.8, head: 5.9, grille: 'dh', _foot: [], _holes: [] };
-  const recPoly = [M(0, 0), M(Lw, 0), M(Lw, vb), M(bu, vb), M(bu, D), M(0, D)], bathPoly = P4(bu, vb, Lw, D);
+  // (back-wall stair: the bath is a long galley on the house-side gable wall, over the stair's foot: uB = its inner wall, vB = its front end)
+  const uB = Lw - 5.5, vB = 14;
+  const recPoly = bst ? [M(0, 0), M(uB, 0), M(uB, vB), M(Lw, vB), M(Lw, D), M(0, D)] : [M(0, 0), M(Lw, 0), M(Lw, vb), M(bu, vb), M(bu, D), M(0, D)], bathPoly = bst ? P4(uB, 0, Lw, vB) : P4(bu, vb, Lw, D);
   const rooms1 = deep ? [
     roleRoom(L1, { name: 'Garage (new)', dims: `24' x ${Math.round(D - vG)}' · two cars`, floor: 'concrete', wall: 'paint:#e9e6df', bare: true, poly: P4(0, vG, Lw, D) }, 0, 'g' + id),
     roleRoom(L1, { name: 'Gym · stair', dims: `24' x 9'6" behind the cars`, floor: 'concrete', wall: 'paint:#e9e6df', bare: true, poly: P4(0, 0, Lw, vG) }, 1, 'g' + id),
@@ -242,8 +244,8 @@ function buildGarage(id) {
     ...(compact ? [] : [roleRoom(L1, { name: narrow ? (joined ? 'Entry · stair · bikes' : 'Gym · stair') : 'Gym · bikes · toys', dims: bst ? `9' x 20' · the stair runs along the back wall` : `${Lw - cw}' x ${D}' · stair up to the rec room`, floor: 'concrete', wall: 'paint:#e9e6df', bare: true, poly: P4(cw, 0, Lw, D) }, 1, 'g' + id)]),
   ];
   const rooms2 = [
-    roleRoom(L2, { name: 'Rec Room (new)', dims: `${Math.round(bu)}' x ${D}' · sofa + TV · desk${(compact && Lw < 30) || tandem ? '' : ' · Murphy bed'}`, floor: 'lvp:#b39468', wall: 'paint:#f1efe9', poly: recPoly }, 0, 'g' + id),
-    roleRoom(L2, { name: 'Bath (new)', dims: `8' x ${Math.round(D - vb)}' · tub + shower`, floor: 'tile:#e6e3dd', wall: 'paint:#e4e8e6', poly: bathPoly }, 1, 'g' + id),
+    roleRoom(L2, { name: 'Rec Room (new)', dims: `${Math.round(bu)}' x ${D}' · sofa + TV · desk${(compact && Lw < 30) || tandem || bst ? '' : ' · Murphy bed'}`, floor: 'lvp:#b39468', wall: 'paint:#f1efe9', poly: recPoly }, 0, 'g' + id),
+    roleRoom(L2, { name: 'Bath (new)', dims: bst ? `5' x 14' · along the north wall, over the stair foot` : `8' x ${Math.round(D - vb)}' · tub + shower`, floor: 'tile:#e6e3dd', wall: 'paint:#e4e8e6', poly: bathPoly }, 1, 'g' + id),
   ];
   const into = (du, dv) => { const x = du * dU[0] + dv * dV[0], y = du * dU[1] + dv * dV[1]; return Math.abs(x) > Math.abs(y) ? (x > 0 ? '+x' : '-x') : (y > 0 ? '+y' : '-y'); };
   const W = (L, rooms, u0, v0, u1, v1, ops = [], opts = {}) => {
@@ -405,9 +407,17 @@ function buildGarage(id) {
     W(L2, rooms2, Lw, D, Lw, D / 2 + 2, [], { slope: [K, UF + hm], rs });
     eastMid(tG, { top: hm });
     W(L2, rooms2, Lw, D / 2 - 2, Lw, 0, [], { slope: [UF + hm, K], rs });
+    if (bst) { // galley bath: its long wall follows the ceiling up from the back eave; the door is where the ceiling is flat
+      const rb = rs + '&ub:1', hg = kn + pg * Math.max(0, cg - Math.abs(uB - uc)), v0 = Math.max(0.3, (hg - kn) / pg), v8 = (8 - kn) / pg;
+      W(L2, rooms2, uB, 0, uB, v0, [], { kind: 'i', top: hg, rs: rb });
+      W(L2, rooms2, uB, v0, uB, v8, [], { kind: 'i', slope: [UF + hg, UF + 8], rs: rb });
+      W(L2, rooms2, uB, v8, uB, vB, [[1.0, 3.6, 'd', { hinge: 'lo', into: into(-1, 0), style: 'panel2' }]], { kind: 'i', top: 8, rs: rb });
+      W(L2, rooms2, uB, vB, Lw, vB, [], { kind: 'i', top: 8, rs: rb });
+    } else {
     W(L2, rooms2, bu, vb, Lw, vb, bathDoor, { kind: 'i', top: 8, rs: rs + '&ub:1' });
     W(L2, rooms2, bu, vb, bu, vf, [], { kind: 'i', top: 8, rs: rs + '&ub:1' });
     W(L2, rooms2, bu, vf, bu, D, [], { kind: 'i', slope: [UF + Math.min(8, kn + pg * (D - vf)), K], rs: rs + '&ub:1' });
+    }
     // ceiling: flat at 8 ft, following the roof down to the knee walls, higher under the cross gable
     const gc = (u, v) => Math.min(8, Math.max(kn + pg * Math.min(v, D - v), Math.abs(u - uc) < cg && (dbl || v > D / 2) ? kn + pg * (cg - Math.abs(u - uc)) : 0));
     for (let v = 0; v < D - 1e-6; v += 0.5) {
@@ -444,7 +454,7 @@ function buildGarage(id) {
     gablePeak(brG, M(Lw, D), M(Lw, 0), dU, K, pg, UF + 7.4);
     gablePeak(brG, M(uc - cg, D), M(uc + cg, D), dV, K, pg, big ? UF + 7.4 : UF + 6.55, big);
     for (const [u, v] of [[uc - 7, D / 2], [uc + 7, D / 2], [uc, D / 2 + 5], [uc, D / 2 - 5], [Lw - 4.5, D / 2 + 0.6]]) recessed(new Kit(b2G, tG).at(...M(u, v), 0, 0), UF + 8);
-    recessed(new Kit(b2G, tG).at(...M(bu + 4, vb + 3), 0, 0), UF + 8);
+    recessed(new Kit(b2G, tG).at(...(bst ? M(Lw - 3.4, 10.5) : M(bu + 4, vb + 3)), 0, 0), UF + 8);
   }
   // ---- shed-roof version: low at the back, high over the door wall, tall windows to the south
   {
@@ -589,7 +599,8 @@ function buildGarage(id) {
   item(atR(uc, D - 0.3, 180), (k) => officeDesk(k, 5.5), null, 'desk');
   item(atR(uc, D - 3.9), (k) => officeChair(k));
   // guests: a queen Murphy bed folded up into a cabinet on the bath wall (it drops 7 ft into the room)
-  if (!(compact && Lw < 30) && !tandem && !deep) item(atR(bu - 0.2, vb + 3.1, -90), (k) => {
+  if (bst) { item(atR(Lw - 5, D - 5.5), (k) => { diningTable(k, 4, 4, { color: '#6b4a33' }); k.solid(-2, -2, 2, 2, 0, 2.5); }, null, 'game table'); for (const [du, dv2, r3] of [[-2.9, 0, 90], [2.9, 0, -90], [0, 2.9, 180], [0, -2.9, 0]]) item(atR(Lw - 5 + du, D - 5.5 + dv2, r3), (k) => patioChair(k)); } // the corner the old bath had
+  if (!(compact && Lw < 30) && !tandem && !deep && !bst) item(atR(bu - 0.2, vb + 3.1, -90), (k) => {
     k.box('rcab', -2.75, 0, 0, 2.75, 7.0, 1.45); k.box('rcabDoor', -2.85, 7.0, 0, 2.85, 7.18, 1.55); k.box('blackMatte', -2.75, 0, 0, 2.75, 0.3, 1.3);
     for (const [x0, x1] of [[-2.7, -0.03], [0.03, 2.7]]) { shaker(k, x0, x1, 0.4, 6.9, 1.45); k.box('black', (x0 + x1) / 2 - 0.4, 5.6, 1.52, (x0 + x1) / 2 + 0.4, 5.66, 1.6); }
     k.solid(-2.75, 0, 2.75, 1.5, 0, 7);
@@ -610,9 +621,14 @@ function buildGarage(id) {
   item(atS(Math.min(bu - 3.2, 15), D / 2 - 4, 250), (k) => armchair(k, { color: '#8a8f86' })); item(atS(Math.min(bu - 5.6, 12.5), D / 2 - 5.5), (k) => sideTable(k));
   // bath: tub + shower along the gable wall, toilet beyond it, vanity opposite
   const atB = upK('f2', 'ub:1'), atNB = upK('f2', 'ub:0');
+  if (bst) { // in a row on the gable wall: tub under the rising ceiling, then the toilet, then the vanity by the door
+    item(atB(Lw - 0.3, 5.9, -90), (k) => tub(k, 2.6, 5, { curtain: true }), null, 'tub'); item(atB(Lw - 0.3, 9.9, -90), (k) => toilet(k), null, 'toilet');
+    item(atB(Lw - 0.3, 12.5, -90), (k) => vanity(k, 2.6, 1, { cab: 'rcab', door: 'rcabDoor', panel: 'rcabPanel', mirrorTop: 6.4 }), null, 'vanity');
+  } else {
   item(atB(Lw - 0.3, vb + (compact ? 2.8 : 3.0), -90), (k) => tub(k, 2.6, 5, { curtain: true }), null, 'tub');
   if (compact) item(atB(bu + 3.4, D - 0.3, 180), (k) => toilet(k), null, 'toilet'); else item(atB(Lw - 0.3, vb + 7.3, -90), (k) => toilet(k), null, 'toilet');
   item(atB(bu + 0.2, vb + (compact ? 2.6 : 4.3), 90), (k) => vanity(k, compact ? 3 : 4.2, 1, { cab: 'rcab', door: 'rcabDoor', panel: 'rcabPanel', mirrorTop: 6.4 }), null, 'vanity');
+  }
   // no bath (ub:0): the corner is part of the room: bookcases on the gable wall and a reading chair
   for (const dv of [2.2, 5.2]) item(atNB(Lw - 0.3, vb + dv, -90), (k) => bookcase(k, 2.8, 5.2), null, 'bookcase');
   item(atNB(bu + 3.2, Math.min(D - 3.5, vb + 5), 160), (k) => armchair(k, { color: '#b9a98f' }));
