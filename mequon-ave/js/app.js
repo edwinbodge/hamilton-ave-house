@@ -166,7 +166,7 @@ function applyReno() {
   for (const g of renoSets) g.visible = activeTag(g.userData.rs);
   document.querySelectorAll('[data-reno]').forEach((el) => { el.checked = !!state.reno[el.dataset.reno]; });
   document.querySelectorAll('[data-sel]').forEach((r) => { r.checked = r.value === state[r.dataset.sel]; });
-  $('#suggested').checked = isSuggested();
+  { const pn = planNow(); document.querySelectorAll('input[name="plan"]').forEach((el) => { el.checked = el.value === pn; }); }
   editor && editor.setPlan(false);
   applyView();
   saveOptions();
@@ -183,18 +183,20 @@ document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('ch
   if (el.dataset.reno === 'facade' || el.dataset.reno === 'classic') syncExtToFacade();
   applyReno();
 }));
-// one switch for the whole suggested plan
-const SUGGESTED = { reno: ['mud', 'front', 'niche', 'fence'], garage: 'Q', link: '0', yard: 'D', mudv: 'N', mlaundry: 'T', layout: 'T2', drive: 'far', gdoors: 'W', groof: 'H' };
+// Two recommended plans, each a whole checklist of options, plus "as listed". A = garage Q in the south-west corner at the end
+// of the drive; B = garage H in the north-west corner (where the old garage is) with the drive curving over to it.
+const PLAN_BASE = { reno: ['mud', 'front', 'niche', 'fence'], link: '0', yard: 'D', mudv: 'N', mlaundry: 'T', layout: 'T2', drive: 'far', gdoors: 'W', groof: 'H' };
+const PLANS = { A: { ...PLAN_BASE, garage: 'Q' }, B: { ...PLAN_BASE, garage: 'H' } };
 const SUGG_OFF = { garage: '0', link: '0', yard: '0', mudv: '0', mlaundry: '0', layout: '0', drive: 'far', gdoors: 'W', groof: 'H' };
-const isSuggested = () => Object.keys(state.reno).every((k) => !!state.reno[k] === SUGGESTED.reno.includes(k)) && Object.keys(SUGG_OFF).every((k) => state[k] === SUGGESTED[k]);
-$('#suggested').addEventListener('change', (e) => {
-  for (const k of Object.keys(state.reno)) state.reno[k] = e.target.checked && SUGGESTED.reno.includes(k);
-  for (const k of Object.keys(SUGG_OFF)) state[k] = e.target.checked ? SUGGESTED[k] : SUGG_OFF[k];
-  // the plan's garage doors are dark (they recede, so the gable reads first); off puts the listed white back
-  state.ext.garageDoor = e.target.checked ? '#3a3835' : EXT_PRESETS.listed.values.garageDoor; applyExterior(state.ext); renderExt();
+const planNow = () => Object.keys(PLANS).find((p) => Object.keys(state.reno).every((k) => !!state.reno[k] === PLANS[p].reno.includes(k)) && Object.keys(SUGG_OFF).every((k) => state[k] === PLANS[p][k])) || (Object.keys(state.reno).every((k) => !state.reno[k]) && Object.keys(SUGG_OFF).every((k) => state[k] === SUGG_OFF[k]) ? '0' : null);
+document.querySelectorAll('input[name="plan"]').forEach((el) => el.addEventListener('change', () => {
+  const P = PLANS[el.value];
+  for (const k of Object.keys(state.reno)) state.reno[k] = !!P && P.reno.includes(k);
+  for (const k of Object.keys(SUGG_OFF)) state[k] = P ? P[k] : SUGG_OFF[k];
+  // the plans' garage doors are dark (they recede, so the gable reads first); "as listed" puts the listed white back
+  state.ext.garageDoor = P ? '#3a3835' : EXT_PRESETS.listed.values.garageDoor; applyExterior(state.ext); renderExt();
   applyReno();
-  // (choosing options never moves the camera or switches the view: the owner asked for the view to stay put)
-});
+}));
 // garage / breezeway / yard plan pickers
 document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('change', () => {
   state[r.dataset.sel] = r.value;
