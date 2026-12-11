@@ -176,7 +176,7 @@ function applyReno() {
 }
 document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('change', () => {
   state.reno[el.dataset.reno] = el.checked;
-  if (el.dataset.reno === 'rdeck' && el.checked) { if (state.mudv === '0' || state.mudv === 'X') state.mudv = 'N'; if (state.office === '4') state.office = '0'; if (state.mudv === 'H' && !'EF'.includes(state.garage)) state.mudv = 'N'; } // the roof patio sits on the mudroom block
+  if (el.dataset.reno === 'rdeck' && el.checked) { if (state.mudv === '0' || state.mudv === 'X') state.mudv = 'N'; if (state.office === '4') state.office = '0'; if (state.mudv === 'H' && !'EFT'.includes(state.garage)) state.mudv = 'N'; } // the roof patio sits on the mudroom block
   if (el.dataset.reno === 'gymx' && el.checked) { state.mudv = 'N'; state.link = '0'; } // the gym addition hangs off the north mudroom
   if (el.dataset.reno === 'xst' && el.checked) { if (!'HR'.includes(state.garage)) state.garage = 'H'; state.groof = 'H'; state.link = '0'; if (state.mudv === 'H') state.mudv = 'N'; } // the stair bump needs the north-west corner and the rear gable
   // the two exterior looks are alternatives
@@ -193,7 +193,8 @@ document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('ch
 const PLAN_BASE = { reno: ['mud', 'front', 'niche', 'fence', 'scul'], scul: 'A', link: '0', yard: 'D', mudv: 'N', mlaundry: 'T', layout: 'T2', drive: 'far', gdoors: 'W', groof: 'H' };
 // C and D are the ambitious ones: the three-car garage E joined onto the house through the mudroom (C), or through a
 // two-story rear addition with an office and closet above the mudroom (D)
-const PLANS = { A: { ...PLAN_BASE, garage: 'Q' }, B: { ...PLAN_BASE, garage: 'H', drive: 'old' }, C: { ...PLAN_BASE, reno: [...PLAN_BASE.reno, 'rdeck'], garage: 'E', mudv: 'H' }, D: { ...PLAN_BASE, garage: 'E', mudv: 'X' } };
+const PLANS = { A: { ...PLAN_BASE, garage: 'Q' }, B: { ...PLAN_BASE, garage: 'H', drive: 'old' }, C: { ...PLAN_BASE, reno: [...PLAN_BASE.reno, 'rdeck'], garage: 'E', mudv: 'H' }, D: { ...PLAN_BASE, garage: 'E', mudv: 'X' },
+  C2: { ...PLAN_BASE, reno: [...PLAN_BASE.reno, 'rdeck'], garage: 'T', mudv: 'H' } }; // C2: plan C with the garage flipped (cars next to the house)
 const SUGG_OFF = { scul: '0', garage: '0', link: '0', yard: '0', mudv: '0', mlaundry: '0', layout: '0', drive: 'far', gdoors: 'W', groof: 'H' };
 const planNow = () => Object.keys(PLANS).find((p) => Object.keys(state.reno).every((k) => !!state.reno[k] === PLANS[p].reno.includes(k)) && Object.keys(SUGG_OFF).every((k) => state[k] === PLANS[p][k])) || (Object.keys(state.reno).every((k) => !state.reno[k]) && Object.keys(SUGG_OFF).every((k) => state[k] === SUGG_OFF[k]) ? '0' : null);
 document.querySelectorAll('input[name="plan"]').forEach((el) => el.addEventListener('change', () => {
@@ -211,22 +212,22 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   // lands on the north mudroom, the middle one on the centered mudroom or the north one's south door
   if (r.dataset.sel === 'scul' && r.value !== '0') { if (state.mudv === '0') state.mudv = 'N'; if (state.mlaundry === '0') state.mlaundry = 'T'; } // the scullery needs the mudroom as the back door, and the laundry out of the pantry
   if (r.dataset.sel === 'mudv') {
-    if (r.value === 'H') { if (!'BCDEF'.includes(state.garage)) state.garage = 'D'; state.link = '0'; }
-    else if (r.value !== 'X' && 'EF'.includes(state.garage)) state.garage = 'D'; // garage E only exists joined onto the mudroom (or the rear addition)
+    if (r.value === 'H') { if (!'BCDEFT'.includes(state.garage)) state.garage = 'D'; state.link = '0'; }
+    else if (r.value !== 'X' && 'EFT'.includes(state.garage)) state.garage = 'D'; // garage E only exists joined onto the mudroom (or the rear addition)
     if (r.value === 'X') { state.link = '0'; state.reno.gymx = false; }
     if (r.value === 'A' && state.link === 'north') state.link = 'walk';
     if (r.value === 'N' && state.link === 'walk' && 'BCD'.includes(state.garage)) state.link = 'north';
   }
   if (r.dataset.sel === 'link' && r.value !== '0') {
-    if ('EF'.includes(state.garage)) state.garage = 'D';
+    if ('EFT'.includes(state.garage)) state.garage = 'D';
     if (state.mudv === 'H' || state.mudv === 'X') state.mudv = 'N';
     if (r.value === 'north' && state.mudv === 'A') state.mudv = 'N';
   }
   if (r.dataset.sel === 'mlaundry' && r.value !== '0' && (state.mudv === '0' || state.mudv === 'A')) state.mudv = 'N';
-  if (r.dataset.sel === 'garage' && 'EF'.includes(r.value)) { if (state.mudv !== 'X') state.mudv = 'H'; state.link = '0'; }
-  if (r.dataset.sel === 'garage' && state.mudv === 'H' && !'BCDEF'.includes(r.value)) state.mudv = 'N';
+  if (r.dataset.sel === 'garage' && 'EFT'.includes(r.value)) { if (state.mudv !== 'X') state.mudv = 'H'; state.link = '0'; }
+  if (r.dataset.sel === 'garage' && state.mudv === 'H' && !'BCDEFT'.includes(r.value)) state.mudv = 'N';
   // the east-facing corner garages: no gable-and-wing roof on the compact ones, no hallway, a breezeway only from the south-west ones
-  if ('GIJLNOPQR'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
+  if ('GIJLNOPQRT'.includes(state.garage) && 'PF'.includes(state.groof)) state.groof = 'H';
   if ('QR'.includes(state.garage)) state.groof = 'H'; // its stair gets its headroom from the rear gable
   if (state.reno.xst && 'HR'.includes(state.garage)) state.groof = 'H'; // so does the stair bump
   if (state.drive === 'old' && !'GHIR'.includes(state.garage)) state.drive = 'far'; // only the north-west garages can reuse the old rear drive
@@ -358,8 +359,8 @@ function activeTag(tag) {
   if (tag.startsWith('lay:')) return state.layout === tag.slice(4);
   if (/^(gar|link|yard|drv|lane|surf|ml|gd|gr|up|ub|mw|ofc):/.test(tag)) { const [k, v] = tag.split(':'); return state[{ gar: 'garage', link: 'link', yard: 'yard', drv: 'drive', lane: 'lane', surf: 'surf', ml: 'mlaundry', gd: 'gdoors', gr: 'groof', up: 'upuse', ub: 'ubath', mw: 'mwide', ofc: 'office' }[k]] === v; }
   { // derived: mudroom shape, walkway route (see reno.js)
-    const north = 'BCDEF'.includes(state.garage), mud = !!state.reno.mud, hall = mud && state.mudv === 'H' && north, X = mud && state.mudv === 'X'; // X: the two-story rear addition
-    const rd = !!state.reno.rdeck && mud && !X && state.office !== '4' && (!hall || 'EF'.includes(state.garage)), brg = state.link === 'bridge' && north && !hall;
+    const north = 'BCDEFT'.includes(state.garage), mud = !!state.reno.mud, hall = mud && state.mudv === 'H' && north, X = mud && state.mudv === 'X'; // X: the two-story rear addition
+    const rd = !!state.reno.rdeck && mud && !X && state.office !== '4' && (!hall || 'EFT'.includes(state.garage)), brg = state.link === 'bridge' && north && !hall;
     if (tag === 'mdeck') return brg || rd; // a flat roof deck on the mudroom: for the footbridge, or as a patio (on:rdeck)
     if (tag === 'rdk') return rd && hall && !brg; // ... reached from an attached garage's rec room as well
     const sB = state.scul === 'B' && mud; // the outside basement stair (the rear addition would sit on it, so there it falls back to A)
@@ -377,7 +378,7 @@ function activeTag(tag) {
     if (tag === 'mudW') return mud && state.mudv !== 'A' && !hall && !X;
     if (tag === 'rtN') return north && !hall && state.link === 'north';
     if (tag === 'rtM') return state.garage !== '0' && !hall && (state.link === 'walk' || state.link === 'bridge' || (state.link === 'north' && state.garage === 'A'));
-    if (tag === 'ndoor' || tag === 'ncourt') return north && (hall || state.link === 'north' || (X && 'EF'.includes(state.garage)));
+    if (tag === 'ndoor' || tag === 'ncourt') return north && (hall || state.link === 'north' || (X && 'EFT'.includes(state.garage)));
     if (tag === 'brg') return state.link === 'bridge' && north && !hall; // the upper bridge needs a garage on the north side
   }
   if (tag === 'anygar') return state.garage !== '0';
