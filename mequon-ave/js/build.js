@@ -86,6 +86,7 @@ export function roleRoom(L, r, i, prefix = '') {
 function prepLevel(L) {
   L._foot = L.footprint.map((poly) => poly.map(([x, y]) => P(L, x, y)));
   L._holes = (L.slabHoles || []).map((h) => h.map(([x, y]) => P(L, x, y)));
+  L._fholes = L.finishHoles ? L.finishHoles.map((h) => h.map(([x, y]) => P(L, x, y))) : L._holes;
   L._rooms = L.rooms.map((r, i) => roleRoom(L, r, i));
   // the 2nd floor's open-to-below "rooms" take the wall finish of the room below them
   for (const r of L._rooms) if (r.void) { const below = LEVELS[1].rooms.findIndex((q) => q.name === r.void); if (below >= 0) r.wall = `W:f1-${below}`; }
@@ -614,8 +615,12 @@ function buildFloors(L, bats) {
   const bat = bats[L.id];
   for (const r of L._rooms) {
     if (!r.floorKey || r.void) continue;
-    const holes = L._holes.filter((h) => h.some(([hx, hz]) => pip(r.pts, hx, hz)));
+    const holes = L._fholes.filter((h) => h.some(([hx, hz]) => pip(r.pts, hx, hz)));
     (r.rs ? renoBat(r.rs, L.id) : bat).poly(r.floorKey, r.pts, r.y + 0.012, holes);
+    if (L.id === 'f1' && holes.length && L.finishHoles) { // the stairwell is only that long in scullery layout A: floor it back over otherwise
+      const pb = renoBat('not:sculA', 'f1'), h = holes[0], hp = [[73, h[0][1]], [h[1][0] + 0.17, h[0][1]], [h[1][0] + 0.17, h[2][1] + 0.19], [73, h[2][1] + 0.19]];
+      pb.prism({ top: 'subfloor', bottom: 'joist', side: 'joist' }, hp, -0.9, 0); pb.poly(r.floorKey, h, r.y + 0.012, []); addFloorPoly(hp, [], 0, 'not:sculA');
+    }
   }
   if (L.id === 'b') {
     for (const f of L._foot) { bat.prism({ top: 'floor:concrete', side: 'foundation' }, f, L.floor - 0.4, L.floor); addFloorPoly(f, [], L.floor, 'b'); }
@@ -720,15 +725,15 @@ function buildStairs(bats) {
     bats.f1.aabox('steel', C.x1 - 2.6, 6.0, M.y1 - 0.9, C.x1 - 2.54, 6.06, M.y1 - 0.02);
   }
   // basement stair: down from the back entry (its door faces the back door), north along the west wall
-  const bsB = renoBat('not:sculB', 'b'); // (scullery layout B moves this stair outside)
+  const bsB = renoBat('off:scul', 'b'); // (both scullery layouts rebuild this stair)
   const B = STAIRS.basement, nb = B.risers, rb = (ENTRY - H.basement) / nb, db = (B.yTop - B.yBottom) / (nb - 1);
   for (let j = 1; j < nb; j++) {
     const yb = B.yTop - (j - 1) * db, ya = yb - db, top = ENTRY - j * rb;
     bsB.aabox({ def: 'col:#8d8980', pv: 'col:#9d9990' }, B.x0, top - 0.6, ya, B.x1, top, yb);
-    addFloorRect(B.x0, ya, B.x1, yb, top, 'not:sculB');
+    addFloorRect(B.x0, ya, B.x1, yb, top, 'off:scul');
   }
-  bsB.aabox('col:#8d8980', B.x0, ENTRY - 0.6, B.yTop, B.x1, ENTRY, ENTRY_Y + 0.2); addFloorRect(B.x0, B.yTop, B.x1, ENTRY_Y + 0.2, ENTRY, 'not:sculB');
-  railing(bsB, [B.x1 - 0.12, B.yTop - 0.4], [B.x1 - 0.12, B.yBottom + 0.3], ENTRY - rb, H.basement + rb, 'wood:#5c3b26', 'not:sculB', 'hand');
+  bsB.aabox('col:#8d8980', B.x0, ENTRY - 0.6, B.yTop, B.x1, ENTRY, ENTRY_Y + 0.2); addFloorRect(B.x0, B.yTop, B.x1, ENTRY_Y + 0.2, ENTRY, 'off:scul');
+  railing(bsB, [B.x1 - 0.12, B.yTop - 0.4], [B.x1 - 0.12, B.yBottom + 0.3], ENTRY - rb, H.basement + rb, 'wood:#5c3b26', 'off:scul', 'hand');
   // the stair well's walls between the 1st floor and the basement ceiling
   bsB.aabox('white', B.x1 + 0.1, -0.9, B.yBottom + 2.4, B.x1 + 0.34, 0, ENTRY_Y);
   // back entry: three steps up to the kitchen door
@@ -758,7 +763,7 @@ export function rplane(bat, poly, { o, up, h0, p, eaves = [], rakes = [], ridges
   const uv = poly.map(([x, y]) => [((x * -uy + y * ux) / PX), (((x - o[0]) * ux + (y - o[1]) * uy) / PX) * k]);
   const nUp = V(-ux * p, 1, -uy * p).normalize();
   bat.face(key, pts, nUp, uv);
-  bat.face('soffit', pts.map((q) => q.clone().add(V(0, -ROOFT, 0))), nUp.clone().negate());
+  bat.face('soffit', pts.map((q) => q.clone().add(V(0, -ROOFT + 0.15, 0))), nUp.clone().negate()); // (a hair above the sloped ceilings, which sit at roof - ROOFT)
   const c = pts.reduce((s, q) => s.add(q), V(0, 0, 0)).multiplyScalar(1 / pts.length);
   const edge = (i) => [pts[i], pts[(i + 1) % pts.length]];
   const outOf = (a, b) => { const m = a.clone().add(b).multiplyScalar(0.5); const dd = V(b.z - a.z, 0, -(b.x - a.x)).normalize(); return dd.dot(m.clone().sub(c)) < 0 ? dd.negate() : dd; };
@@ -808,15 +813,33 @@ function onEdge(hull, q) {
   }
   return false;
 }
-// opts: key (roofing), trim (false = no fascia / rakes: a saddle buried in another roof), skip (hull edge indices left bare), gutter
+// A roof mass as data, so that overlapping masses can be trimmed against each other (roofMass opts.cut)
+export const massOf = (hull, planes) => ({ hull, Ls: planes.map(planeLin) });
+const polyArea = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(a) / 2; };
+// the parts of the convex polygon `poly` (on the plane f) that are NOT buried under the mass m: convex pieces
+function unburied(poly, f, m) {
+  const cx = m.hull.reduce((s, q) => s + q[0], 0) / m.hull.length, cy = m.hull.reduce((s, q) => s + q[1], 0) / m.hull.length;
+  const hs = m.hull.map((a, i) => { const b = m.hull[(i + 1) % m.hull.length]; let g = [b[1] - a[1], -(b[0] - a[0]), 0]; g[2] = -(g[0] * a[0] + g[1] * a[1]); if (evalLin(g, [cx, cy]) > 0) g = g.map((v) => -v); return g; });
+  for (const g of m.Ls) { const d = difLin(f, g); d[2] += 0.02; hs.push(d); } // buried: inside the hull and lower than every one of its planes
+  const out = []; let cur = poly;
+  for (const g of hs) {
+    const o = clipPoly(cur, g.map((v) => -v)); if (o.length >= 3 && polyArea(o) > 0.01) out.push(o);
+    cur = clipPoly(cur, g); if (cur.length < 3 || polyArea(cur) < 0.01) return [poly];
+  }
+  return out;
+}
+// opts: cut (other masses: the parts of this roof buried under them are left out, so nothing pokes into the rooms), key (roofing), trim (false = no fascia / rakes: a saddle buried in another roof), skip (hull edge indices left bare), gutter
 export function roofMass(bat, hull, planes, opts = {}) {
-  const { key = 'shingle', trim = true, skip = [], gutter = true } = typeof opts === 'string' ? { key: opts } : opts;
+  const { key = 'shingle', trim = true, skip = [], gutter = true, cut = [] } = typeof opts === 'string' ? { key: opts } : opts;
   const Ls = planes.map(planeLin);
   const hullEdge = (q, q2) => { const m = [(q[0] + q2[0]) / 2, (q[1] + q2[1]) / 2]; for (let i = 0; i < hull.length; i++) { const seg = [hull[i], hull[(i + 1) % hull.length]]; if (onEdge(seg, q) && onEdge(seg, q2) && onEdge(seg, m)) return i; } return -1; };
   planes.forEach((pl, i) => {
     let poly = hull;
     Ls.forEach((g, j) => { if (j !== i) poly = clipPoly(poly, difLin(Ls[i], g)); });
     if (poly.length < 3) return;
+    let parts = [poly];
+    for (const m of cut) parts = parts.flatMap((pp) => unburied(pp, Ls[i], m));
+    for (const poly of parts) {
     const eaves = [], ridges = [], rakes = [];
     poly.forEach((q, k) => {
       const q2 = poly[(k + 1) % poly.length], a = evalLin(Ls[i], q), b = evalLin(Ls[i], q2);
@@ -825,6 +848,7 @@ export function roofMass(bat, hull, planes, opts = {}) {
       else if (Ls.some((g, j) => j !== i && Math.abs(evalLin(g, q) - a) < 0.03 && Math.abs(evalLin(g, q2) - b) < 0.03)) ridges.push(k);
     });
     rplane(bat, poly, { ...pl, eaves, ridges, rakes, key, gutter });
+    }
   });
   return (x, y) => Math.min(...Ls.map((f) => evalLin(f, [x, y])));
 }
@@ -846,15 +870,20 @@ const OV = 1.1; // eave / rake overhang
 function buildRoofs(bats) {
   const bat = bats.roof, p = H.pitch, E = H.f2 + H.knee + ROOFT, ER = H.f2 + H.kneeRear + ROOFT, pr = H.pitchRear;
   // front wing: steep gable facing the street; its ridge runs back into the core's ridge
-  ROOF.wing = roofMass(bat, [[CORE.ridge, WING.y0 - OV], [WING.x1 + OV, WING.y0 - OV], [WING.x1 + OV, WING.y1 + OV], [CORE.ridge, WING.y1 + OV]],
-    [{ o: [0, WING.y0], up: [0, 1], h0: E, p }, { o: [0, WING.y1], up: [0, -1], h0: E, p }], { skip: [3] });
-  // core: steep cross gable, ridge north-south
-  ROOF.core = roofMass(bat, [[CORE.x0, CORE.y0 - OV], [CORE.x1 + OV, CORE.y0 - OV], [CORE.x1 + OV, CORE.y1 + OV], [CORE.x0, CORE.y1 + OV]],
-    [{ o: [CORE.x0, 0], up: [1, 0], h0: E, p }, { o: [CORE.x1, 0], up: [-1, 0], h0: E, p }], { skip: [3] });
-  // rear part: low gable facing the back yard; a saddle carries its ridge into the core roof
+  // (the three masses are trimmed against each other: only the upper surface is built, so no roof plane runs through a room)
+  const wingHull = [[CORE.ridge, WING.y0 - OV], [WING.x1 + OV, WING.y0 - OV], [WING.x1 + OV, WING.y1 + OV], [CORE.ridge, WING.y1 + OV]];
+  const wingP = [{ o: [0, WING.y0], up: [0, 1], h0: E, p }, { o: [0, WING.y1], up: [0, -1], h0: E, p }];
+  const coreHull = [[CORE.x0, CORE.y0 - OV], [CORE.x1 + OV, CORE.y0 - OV], [CORE.x1 + OV, CORE.y1 + OV], [CORE.x0, CORE.y1 + OV]];
+  const coreP = [{ o: [CORE.x0, 0], up: [1, 0], h0: E, p }, { o: [CORE.x1, 0], up: [-1, 0], h0: E, p }];
   const rp = [{ o: [0, REAR.y0], up: [0, 1], h0: ER, p: pr }, { o: [0, REAR.y1], up: [0, -1], h0: ER, p: pr }];
+  const sadHull = [[REAR.x1 + 0.3, REAR.y0 + 0.4], [CORE.ridge, REAR.y0 + 0.4], [CORE.ridge, REAR.y1 - 0.4], [REAR.x1 + 0.3, REAR.y1 - 0.4]];
+  const mW = massOf(wingHull, wingP), mC = massOf(coreHull, coreP), mS = massOf(sadHull, rp);
+  ROOF.wing = roofMass(bat, wingHull, wingP, { skip: [3], cut: [mC] });
+  // core: steep cross gable, ridge north-south
+  ROOF.core = roofMass(bat, coreHull, coreP, { skip: [3], cut: [mW, mS] });
+  // rear part: low gable facing the back yard; a saddle carries its ridge into the core roof
   ROOF.rear = roofMass(bat, [[REAR.x0 - OV, REAR.y0 - OV], [REAR.x1 + 0.3, REAR.y0 - OV], [REAR.x1 + 0.3, REAR.y1 + OV], [REAR.x0 - OV, REAR.y1 + OV]], rp, { skip: [1] });
-  roofMass(bat, [[REAR.x1 + 0.3, REAR.y0 + 0.4], [CORE.ridge, REAR.y0 + 0.4], [CORE.ridge, REAR.y1 - 0.4], [REAR.x1 + 0.3, REAR.y1 - 0.4]], rp, { trim: false });
+  roofMass(bat, sadHull, rp, { trim: false, cut: [mC] });
   // the attic triangles of the three gable ends above the middle wall pieces (the walls carry the rest)
   const under = (f) => (x, y) => f(x, y) - ROOFT - 0.02;
   for (const y of [CORE.y0, CORE.y1]) gableFill(bat, [CORE.x0 + GAB, y], [CORE.x1 - GAB, y], () => H.f2 + H.knee + p * GAB, under(ROOF.core), 'siding', 8, 'white');

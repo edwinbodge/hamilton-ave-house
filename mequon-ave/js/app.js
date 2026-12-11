@@ -164,7 +164,7 @@ function applyReno() {
   state.reno.mud = state.mudv !== '0';
   if (state.mudv === '0' || !state.scul) state.scul = '0'; // the scullery pantry takes the back door, so it needs a mudroom
   state.reno.scul = state.scul !== '0';
-  if (state.scul === 'B') state.reno.niche = false; // (layout B has no stairwell to shelve over)
+  if (state.scul !== '0') state.reno.niche = false; // (both scullery layouts rebuild the stairwell the shelf sits over)
   applyFinish('drive', { concrete: 'paving', asphalt: 'asphalt', cobble: 'cobble' }[state.surf]);
   for (const g of renoSets) g.visible = activeTag(g.userData.rs);
   document.querySelectorAll('[data-reno]').forEach((el) => { el.checked = !!state.reno[el.dataset.reno]; });
@@ -177,7 +177,6 @@ function applyReno() {
 document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('change', () => {
   state.reno[el.dataset.reno] = el.checked;
   if (el.dataset.reno === 'rdeck' && el.checked) { if (state.mudv === '0' || state.mudv === 'X') state.mudv = 'N'; if (state.office === '4') state.office = '0'; if (state.mudv === 'H' && !'EF'.includes(state.garage)) state.mudv = 'N'; } // the roof patio sits on the mudroom block
-  if (el.dataset.reno === 'niche' && el.checked && state.scul === 'B') state.scul = 'A';
   if (el.dataset.reno === 'gymx' && el.checked) { state.mudv = 'N'; state.link = '0'; } // the gym addition hangs off the north mudroom
   if (el.dataset.reno === 'xst' && el.checked) { if (!'HR'.includes(state.garage)) state.garage = 'H'; state.groof = 'H'; state.link = '0'; if (state.mudv === 'H') state.mudv = 'N'; } // the stair bump needs the north-west corner and the rear gable
   // the two exterior looks are alternatives

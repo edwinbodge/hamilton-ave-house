@@ -10,7 +10,7 @@
 //   yard:A | yard:B | yard:C        yard plans: fire pit (Solo Stove + Adirondack chairs), play area, pergola, garden beds
 //   on:front                        front yard: deeper planted beds, picket fence, paver walk, an ornamental tree
 import * as THREE from 'three';
-import { H, ROOFT, ENTRY, DECK, LOT, SHAFT, BATH_Y, NICHE_H, REAR, ENTRY_Y, SCUL_Y, BSTAIR } from './data.js';
+import { H, ROOFT, ENTRY, DECK, LOT, SHAFT, BATH_Y, NICHE_H, REAR, ENTRY_Y, SCUL_Y, BSTAIR, WELL_N, STAIRS } from './data.js';
 import { Kit, V, addFloorPoly, addFloorRect, addSolid, swap, item, Batcher, PHYS, pip } from './geom.js';
 import { LV, CTX, renoBat, renoGroup, roleRoom, buildWall, buildLabels, railing, roofMass, gableFill, gablePeak, dentilBand } from './build.js';
 import {
@@ -1430,14 +1430,21 @@ function buildScullery() {
   item(new Kit(renoBat('on:scul&furn', 'f1'), 'on:scul&furn').at(79.9, 31.6, 0, 90), (k) => rug(k, 6.5, 2.2, '#b99a86', '#7c4a3c'));
   recessed(new Kit(renoBat('on:scul', 'f1'), 'on:scul').at(79.8, 34.6, 0, 0), H.ceil1 - 0.02);
   const label = (rs, dims, poly, id, name = 'Scullery Pantry (new)', o = {}) => { const room = roleRoom(LM, { name, dims, floor: 'oak', wall: 'paint:#f1efe9', poly, ...o }, 0, id); RENO_ROOMS.push({ rs, level: 'f1', room }); RENO_LABELS.push(...buildLabels(LM, renoGroup(rs, 'f1'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f1'), l))); return room; };
-  // ---- A: the stair stays, behind a door
-  { const rs = 'sculA', b = renoBat(rs, 'f1');
-    const room = label(rs, "8'6\" x 15'6\" · coffee bar + pantry cabinets · door to the basement", [[73, BATH_Y], [X1, BATH_Y], [X1, S1], [sx, S1], [sx, SHAFT.y0], [73, SHAFT.y0]], 'sculA');
-    const over = [[sx, ENTRY_Y], [X1, ENTRY_Y], [X1, S1], [73, S1], [73, SCUL_Y], [sx, SCUL_Y]];
+  // ---- A: the basement door stays where it is; the stair is rebuilt from the kitchen's level, running further north
+  { const rs = 'sculA', b = renoBat(rs, 'f1'), bb = renoBat(rs, 'b'), B = STAIRS.basement;
+    const room = label(rs, "8'6\" x 15'6\" · coffee bar + pantry cabinets · door to the basement", [[73, BATH_Y], [X1, BATH_Y], [X1, S1], [73, S1], [73, ENTRY_Y], [sx, ENTRY_Y], [sx, WELL_N], [73, WELL_N]], 'sculA');
+    const over = [[73, ENTRY_Y], [X1, ENTRY_Y], [X1, S1], [73, S1]];
     b.prism({ top: room.floorKey || 'floor:oak', bottom: 'joist', side: 'white' }, over, -0.6, 0); addFloorPoly(over, [], 0, rs);
-    for (let i = 0; i < 2; i++) { const z1 = SCUL_Y - i * 0.9, z0 = z1 - 0.9, top = -(i + 1) * 0.6; b.aabox({ def: 'trim', pv: wood('#7a4f2e') }, 73.3, ENTRY, z0, sx - 0.17, top, z1); addFloorRect(73.3, z0, sx - 0.17, z1, top, rs); }
-    railing(b, [sx - 0.3, ENTRY_Y + 0.6], [sx - 0.3, SCUL_Y], ENTRY + 0.5, 0, wood('#5c3b26'), rs, 'hand');
-    at(rs, sx + 0.17, 33.6, 90, (k) => shallowTall(k, 33.6 - (SHAFT.yN + 0.4)), 'pantry cabinets'); // along the stair wall (they stop short of the basement door)
+    // twelve risers, turning back on itself so the whole descent is inside the open well (full headroom): five treads
+    // north along the west wall, three winders across the north end, three treads back south, then the basement floor
+    const n = 12, r = -H.basement / n, tw = 8 / 12, yT = ENTRY_Y - 0.17, xa = 73.3, xm = 75.3, xb = sx - 0.25, yW = yT - 5 * tw, yN = WELL_N + 0.17, yM = (yW + yN) / 2;
+    const tread = (j, x0, z0, x1, z1) => { const top = -j * r; bb.aabox({ def: 'col:#8d8980', pv: 'col:#9d9990' }, x0, top - 0.5, z0, x1, top, z1); addFloorRect(x0, z0, x1, z1, top, rs); };
+    for (let j = 1; j <= 5; j++) tread(j, xa, yT - j * tw, xm, yT - (j - 1) * tw);
+    tread(6, xa, yM, xm, yW); tread(7, xa, yN, xb, yM); tread(8, xm, yM, xb, yW);
+    for (let j = 9; j <= 11; j++) tread(j, xm, yW + (j - 9) * tw, xb, yW + (j - 8) * tw);
+    bb.aabox('white', xm - 0.06, -5 * r - 0.5, yW, xm + 0.06, 3.0, yT); addSolid(V(xm - 0.06, 0, yW), V(0.12, 0, 0), V(0, 0, yT - yW), H.basement, 3.0, rs); // the wall between the two flights
+    railing(bb, [xa + 0.12, yT - 0.3], [xa + 0.12, yW], -r, -5 * r, wood('#5c3b26'), rs, 'hand');
+    at(rs, sx + 0.17, ENTRY_Y - 0.2, 90, (k) => shallowTall(k, ENTRY_Y - 0.2 - 28.6), 'pantry cabinets'); // along the stairwell's wall
     at(rs, X1 - 0.2, S1 - 0.2, 180, (k) => shallowTall(k, 2.1), 'pantry cabinets');
   }
   // ---- B: the old stair comes out; a new one runs west to east along the south wall, entered by an outside door
