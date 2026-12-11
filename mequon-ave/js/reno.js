@@ -10,7 +10,7 @@
 //   yard:A | yard:B | yard:C        yard plans: fire pit (Solo Stove + Adirondack chairs), play area, pergola, garden beds
 //   on:front                        front yard: deeper planted beds, picket fence, paver walk, an ornamental tree
 import * as THREE from 'three';
-import { H, ROOFT, ENTRY, DECK, LOT, SHAFT, BATH_Y, NICHE_H, REAR, ENTRY_Y, SCUL_Y } from './data.js';
+import { H, ROOFT, ENTRY, DECK, LOT, SHAFT, BATH_Y, NICHE_H, REAR, ENTRY_Y, SCUL_Y, AREAWAY } from './data.js';
 import { Kit, V, addFloorPoly, addFloorRect, addSolid, swap, item, Batcher, PHYS, pip } from './geom.js';
 import { LV, CTX, renoBat, renoGroup, roleRoom, buildWall, buildLabels, railing, roofMass, gableFill, gablePeak, dentilBand } from './build.js';
 import {
@@ -787,7 +787,7 @@ const MUD_IN = [22.9, 25.7]; // the way into the house: only where the laundry w
 const HALL = { y0: REAR.y0, y1: REAR.y0 + 8, zc: REAR.y0 + 4, door: 3.5 + NDOOR }; // door: where the garage's house-side door lands (y = 14.7)
 function buildMudroom(v, wide = false) {
   const N = v === 'N', rs = N ? 'mudN' : wide ? 'mudAW' : 'mudA&not:mudAW', m = N ? MUDN : wide ? MUDW : MUD, b = renoBat(rs, 'f1'), br = renoBat(`${N ? 'mudW&not:ofc:4' : rs}&not:mdeck`, 'roof'), bd = renoBat(`${rs}&mdeck`, 'roof');
-  const [o0, o1] = MUD_IN, sdx = N ? 0.6 : 0, dy1 = N ? 27.4 : m.y1;
+  const [o0, o1] = MUD_IN, sdx = N ? 0.6 : 0, dy1 = m.y1; // (the roof deck covers the whole block)
   const rect = [[m.x0, m.y0], [m.x1, m.y0], [m.x1, m.y1], [m.x0, m.y1]];
   const LM = { ...LV.f1, floor: ENTRY, extBottom: H.grade - ENTRY, extTop: m.plate - ENTRY, intTop: m.plate - ENTRY, ceiling: m.plate - ENTRY - 0.1, sill: 3.2, head: 6.9, grille: 'dh', _foot: [], _holes: [] };
   const room = roleRoom(LM, { name: 'Mudroom (new)', dims: N ? "8'6\" x 18' · cubbies + bench · 3 steps up to the pantry" : wide ? "15'6\" x 12' · lockers + bench · 3 steps up to the laundry" : "10'6\" x 12' · lockers + bench · 3 steps up to the laundry", floor: null, wall: 'paint:#eeece6', poly: rect }, 0, 'mud' + v);
@@ -1401,43 +1401,75 @@ function buildAddition() {
   for (const [r, name] of [[closet, 'wicX'], [office, 'ofcX']]) RENO_ROOMS.push({ rs, level: 'f2', room: r });
   RENO_LABELS.push(...buildLabels(L, renoGroup(rs, 'f2'), [closet, office]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f2'), l)));
 }
-// Scullery pantry (on:scul): once the mudroom is the back door, the old back entry is floored over at the kitchen's
-// level and joined to the pantry: one walk-through room behind the kitchen with a second sink, a second fridge and
-// open shelving. The basement stair gains three steps and a landing in the entry's west strip, so it now starts in
-// the scullery's south-west corner. Walls: data.js (on:scul).
+// Scullery pantry (state.scul A | B): once the mudroom is the back door, the old back entry is floored over at the
+// kitchen's level and joined to the pantry: one walk-through room behind the kitchen. A coffee bar in the north-east
+// corner, floor-to-ceiling pantry cabinets, no plumbing.
+//   A: the basement stair stays; it gains three steps and a landing in the entry's west strip, behind a door.
+//   B: the basement stair moves outside (a covered stairwell against the back wall, running west to east down to a new
+//      door in the foundation), so the whole 8'6" x 15'6" is pantry, with a long counter on the west wall.
+// Walls: data.js (on:scul, sculA, sculB).
+function shallowTall(k, len, d = 1.2, top = H.ceil1 - 0.02) { // back at z = 0: floor-to-ceiling pantry cabinets, 14" deep
+  k.box('rcab', 0, 0.3, 0, len, top, d); k.box('blackMatte', 0, 0, 0, len, 0.3, d - 0.15);
+  const n = Math.max(1, Math.round(len / 1.3)), w = len / n;
+  for (let i = 0; i < n; i++) { const a = i * w + 0.02, c = (i + 1) * w - 0.02; shaker(k, a, c, 3.55, top - 0.03, d); shaker(k, a, c, 0.35, 3.5, d); pull(k, i % 2 ? a + 0.15 : c - 0.15, 3.1, d, true); pull(k, i % 2 ? a + 0.15 : c - 0.15, 4.0, d, true); }
+  k.solid(0, 0, len, d, 0, top);
+}
 function buildScullery() {
-  const rs = 'on:scul', b = renoBat(rs, 'f1'), X1 = REAR.x1, S1 = REAR.y1, sx = SHAFT.x1;
-  const poly = [[73, BATH_Y], [X1, BATH_Y], [X1, S1], [73, S1], [73, SCUL_Y], [sx, SCUL_Y], [sx, SHAFT.y0], [73, SHAFT.y0]];
-  const LM = { ...LV.f1, _foot: [], _holes: [] };
-  const room = roleRoom(LM, { name: 'Scullery Pantry (new)', dims: "8'6\" x 15'6\" · sink + second fridge · walk-through", floor: 'oak', wall: 'paint:#f1efe9', poly }, 0, 'scul');
-  const over = [[sx, ENTRY_Y], [X1, ENTRY_Y], [X1, S1], [73, S1], [73, SCUL_Y], [sx, SCUL_Y]];
-  b.prism({ top: room.floorKey || 'floor:oak', bottom: 'joist', side: 'white' }, over, -0.6, 0); addFloorPoly(over, [], 0, rs);
-  for (let i = 0; i < 2; i++) { const z1 = SCUL_Y - i * 0.9, z0 = z1 - 0.9, top = -(i + 1) * 0.6; b.aabox({ def: 'trim', pv: wood('#7a4f2e') }, 73.3, ENTRY, z0, sx - 0.17, top, z1); addFloorRect(73.3, z0, sx - 0.17, z1, top, rs); }
-  railing(b, [sx - 0.3, ENTRY_Y + 0.6], [sx - 0.3, SCUL_Y], ENTRY + 0.5, 0, wood('#5c3b26'), rs, 'hand');
-  railing(b, [73.2, SCUL_Y + 0.05], [sx - 3.3, SCUL_Y + 0.05], 0, 0, { rail: wood('#5c3b26'), bal: 'white' }, rs, 'square', false, 3.0);
-  // south wall: a short sink run (it stops 21 in short of the stair wall, which is the way onto the stair's landing)
-  item(new Kit(b, rs).at(X1 - 0.2, S1 - 0.2, 0, 180), (k) => {
-    const len = 2.5; baseRun(k, 0, len); counterTop(k, 0, len); upperRun(k, 0, len);
-    k.box('steel', 0.45, 3.0, 0.45, 2.05, 3.09, 1.7); k.box('col:#3a3d40', 0.55, 2.75, 0.55, 1.95, 3.091, 1.6); k.cyl('black', 1.25, 0.28, 0.05, 0.04, 3.08, 4.0, 8); k.box('black', 1.21, 3.92, 0.28, 1.29, 4.0, 0.9);
+  const X1 = REAR.x1, S1 = REAR.y1, sx = SHAFT.x1, LM = { ...LV.f1, _foot: [], _holes: [] };
+  const at = (rs, x, z, rot, fn, label) => item(new Kit(renoBat(rs, 'f1'), rs).at(x, z, 0, rot), fn, null, label);
+  // ---- both layouts: the coffee bar (north wall + a return down the kitchen wall)
+  at('on:scul', 77.0, BATH_Y + 0.2, 0, (k) => {
+    const len = X1 - 0.2 - 77.0; baseRun(k, 0, len, { drawers: true }); counterTop(k, 0, len); shelf(k, 0.2, len - 0.2, 4.9); shelf(k, 0.2, len - 0.2, 6.2);
+    k.box('steel', 1.2, 3.08, 0.35, 2.3, 4.25, 1.55); k.box('col:#1f2124', 1.3, 3.5, 1.55, 2.2, 4.1, 1.6); k.cyl('steel', 1.75, 1.7, 0.05, 0.05, 3.6, 3.9, 8); // espresso machine
+    k.box('col:#2a2c2f', 2.7, 3.08, 0.5, 3.3, 4.0, 1.2);                                                                                                  // grinder
+    for (const [x, c] of [[0.5, '#e9e5dc'], [0.9, '#c9b08a'], [1.3, '#8f9a8a'], [2.6, '#e9e5dc'], [3.0, '#6f7f8c'], [3.4, '#b9783f']]) k.cyl('col:' + c, x, 0.45, 0.14, 0.16, 5.05, 5.4, 10);
+    for (const x of [0.6, 1.2, 1.8, 3.2]) k.cyl('col:#f4f2ec', x, 0.45, 0.17, 0.19, 6.35, 6.9, 10);
     k.solid(0, 0, len, 2.1, 0, 3.08);
-  }, null, 'scullery sink');
-  // west wall, between the mudroom steps and the stair: a second fridge
-  item(new Kit(b, rs).at(73.17, SHAFT.y0 - 0.2, 0, 90), (k) => {
-    const w = 2.2; k.box('steel', 0, 0.06, 0, w, 6.6, 2.2); k.box('black', 0.05, 0, 0.3, w - 0.05, 0.06, 2.1); k.box('col:#7d8184', 0.02, 2.2, 2.2, w - 0.02, 2.23, 2.21); k.box('chrome', w - 0.3, 2.8, 2.26, w - 0.24, 5.4, 2.33); k.box('chrome', 0.5, 1.9, 2.26, w - 0.5, 1.96, 2.33);
-    k.solid(0, 0, w, 2.2, 0, 6.6);
-  }, null, 'second fridge');
-  // the stair wall: five open shelves, floor to ceiling
-  item(new Kit(b, rs).at(sx + 0.17, 32.8, 0, 90), (k) => { // (they stop 2 ft short of the wall's end: that is the way round to the stair's landing)
-    const len = 32.8 - (SHAFT.yN + 0.4);
-    for (const y of [1.3, 2.7, 4.1, 5.5, 6.9]) shelf(k, 0, len, y);
-    let r = 7; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647), cols = ['#e9e5dc', '#c9b08a', '#8f9a8a', '#b9783f', '#f4f2ec', '#6f7f8c'];
-    for (const y of [1.45, 2.85, 4.25, 5.65]) for (let x = 0.3; x < len - 0.4; x += 0.55 + rnd() * 0.3) { const h = 0.45 + rnd() * 0.5; k.cyl('col:' + cols[Math.floor(rnd() * cols.length)], x, 0.45, 0.17, 0.19, y, y + h, 10); }
-    k.solid(0, 0, len, 0.9, 0, 7.1);
-  }, null, 'pantry shelves');
-  item(new Kit(renoBat(rs + '&furn', 'f1'), rs + '&furn').at(79.9, 33.4, 0, 90), (k) => rug(k, 5.5, 2.2, '#b99a86', '#7c4a3c'));
-  recessed(new Kit(b, rs).at(79.8, 34.6, 0, 0), H.ceil1 - 0.02);
-  RENO_ROOMS.push({ rs, level: 'f1', room });
-  RENO_LABELS.push(...buildLabels(LM, renoGroup(rs, 'f1'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f1'), l)));
+  }, 'coffee bar');
+  at('on:scul', X1 - 0.2, BATH_Y + 2.3, -90, (k) => { const len = 2.1; baseRun(k, 0, len); counterTop(k, 0, len); upperRun(k, 0, len); k.solid(0, 0, len, 2.1, 0, 3.08); }, 'counter');
+  item(new Kit(renoBat('on:scul&furn', 'f1'), 'on:scul&furn').at(79.9, 31.6, 0, 90), (k) => rug(k, 6.5, 2.2, '#b99a86', '#7c4a3c'));
+  recessed(new Kit(renoBat('on:scul', 'f1'), 'on:scul').at(79.8, 34.6, 0, 0), H.ceil1 - 0.02);
+  const label = (rs, dims, poly, id) => { const room = roleRoom(LM, { name: 'Scullery Pantry (new)', dims, floor: 'oak', wall: 'paint:#f1efe9', poly }, 0, id); RENO_ROOMS.push({ rs, level: 'f1', room }); RENO_LABELS.push(...buildLabels(LM, renoGroup(rs, 'f1'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f1'), l))); return room; };
+  // ---- A: the stair stays, behind a door
+  { const rs = 'sculA', b = renoBat(rs, 'f1');
+    const room = label(rs, "8'6\" x 15'6\" · coffee bar + pantry cabinets · door to the basement", [[73, BATH_Y], [X1, BATH_Y], [X1, S1], [sx, S1], [sx, SHAFT.y0], [73, SHAFT.y0]], 'sculA');
+    const over = [[sx, ENTRY_Y], [X1, ENTRY_Y], [X1, S1], [73, S1], [73, SCUL_Y], [sx, SCUL_Y]];
+    b.prism({ top: room.floorKey || 'floor:oak', bottom: 'joist', side: 'white' }, over, -0.6, 0); addFloorPoly(over, [], 0, rs);
+    for (let i = 0; i < 2; i++) { const z1 = SCUL_Y - i * 0.9, z0 = z1 - 0.9, top = -(i + 1) * 0.6; b.aabox({ def: 'trim', pv: wood('#7a4f2e') }, 73.3, ENTRY, z0, sx - 0.17, top, z1); addFloorRect(73.3, z0, sx - 0.17, z1, top, rs); }
+    railing(b, [sx - 0.3, ENTRY_Y + 0.6], [sx - 0.3, SCUL_Y], ENTRY + 0.5, 0, wood('#5c3b26'), rs, 'hand');
+    at(rs, sx + 0.17, 33.6, 90, (k) => shallowTall(k, 33.6 - (SHAFT.yN + 0.4)), 'pantry cabinets'); // along the stair wall (they stop short of the basement door)
+    at(rs, X1 - 0.2, S1 - 0.2, 180, (k) => shallowTall(k, 2.1), 'pantry cabinets');
+  }
+  // ---- B: the stair goes outside; the room is all pantry
+  { const rs = 'sculB', b = renoBat(rs, 'f1'), bb = renoBat(rs, 'b'), br = renoBat(rs, 'roof'), A = AREAWAY, gr = H.grade, RC = 'col:#4f5257';
+    const room = label(rs, "8'6\" x 15'6\" · coffee bar, 7 ft counter, pantry cabinets · basement stair moved outside", [[73, BATH_Y], [X1, BATH_Y], [X1, S1], [73, S1]], 'sculB');
+    const over = [[73, SHAFT.y0], [sx, SHAFT.y0], [sx, ENTRY_Y], [X1, ENTRY_Y], [X1, S1], [73, S1]];
+    b.prism({ top: room.floorKey || 'floor:oak', bottom: 'joist', side: 'white' }, over, -0.6, 0); addFloorPoly(over, [], 0, rs);
+    at(rs, 73.17, 33.3, 90, (k) => { const len = 33.3 - 26.0; baseRun(k, 0, len); counterTop(k, 0, len); upperRun(k, 0, len); k.solid(0, 0, len, 2.1, 0, 3.08); }, 'counter');
+    at(rs, X1 - 0.2, S1 - 0.2, 180, (k) => tallPantry(k, 0, 3.9), 'pantry cabinets');
+    at(rs, X1 - 0.2, 29.25, -90, (k) => shallowTall(k, 2.8), 'pantry cabinets');
+    // the outside stair: a landing at grade inside the door (west end), eight risers down east to the new basement door
+    const n = 8, r = (A.top - H.basement) / n, tw = (A.foot - A.land) / (n - 1), hAt = (x) => 4.6 - Math.max(0, x - A.land) * (3.4 / (A.x1 - A.land));
+    bb.aabox('foundation', A.x0 - 0.35, H.basement, A.y0, A.land, A.top, A.y1); addFloorRect(A.x0 - 0.4, A.y0, A.land, A.y1, A.top, rs);
+    for (let i = 1; i < n; i++) { const xa = A.land + (i - 1) * tw, top = A.top - i * r; bb.aabox({ def: 'foundation', pv: 'col:#9d9990' }, xa, H.basement, A.y0, xa + tw, top, A.y1); addFloorRect(xa, A.y0, xa + tw, A.y1, top, rs); }
+    bb.aabox('foundation', A.foot, H.basement - 0.4, A.y0, A.x1, H.basement, A.y1); addFloorRect(A.foot, A.y0, A.x1 + 0.6, A.y1, H.basement, rs); // a level foot before the door, for headroom under its lintel
+    for (const [z0, z1] of [[A.y0 - 0.35, A.y0], [A.y1, A.y1 + 0.35]]) {
+      bb.aabox('foundation', A.land, H.basement, z0, A.x1, gr, z1); addSolid(V(A.x0 - 0.35, 0, z0), V(A.x1 - A.x0 + 0.35, 0, 0), V(0, 0, z1 - z0), H.basement, 4.6, rs);
+      b.aabox('siding', A.x0 - 0.35, gr, z0, A.land, 4.6, z1); b.aabox('siding', A.land, gr, z0, A.x1, hAt(A.x1), z1);
+      for (const [z, nz] of [[z0, -1], [z1, 1]]) b.face('siding', nz < 0 ? [V(A.land, hAt(A.x1), z), V(A.land, 4.6, z), V(A.x1, hAt(A.x1) + 0.01, z), V(A.x1, hAt(A.x1), z)] : [V(A.land, hAt(A.x1), z), V(A.x1, hAt(A.x1), z), V(A.x1, hAt(A.x1) + 0.01, z), V(A.land, 4.6, z)], V(0, 0, nz));
+    }
+    railing(bb, [A.land, A.y0 + 0.15], [A.foot, A.y0 + 0.15], A.top, H.basement + r, wood('#5c3b26'), rs, 'hand');
+    // west end: the door (standing open), a header and two jambs
+    for (const [z0, z1, y0] of [[A.y0 - 0.35, A.y0 + 0.4, gr], [A.y1 - 0.4, A.y1 + 0.35, gr], [A.y0 + 0.4, A.y1 - 0.4, A.top + 6.6]]) b.aabox('siding', A.x0 - 0.35, y0, z0, A.x0, 4.6, z1);
+    b.aabox('extTrim', A.x0 - 0.4, A.top, A.y0 + 0.3, A.x0 + 0.05, A.top + 6.7, A.y0 + 0.4); b.aabox('extTrim', A.x0 - 0.4, A.top, A.y1 - 0.4, A.x0 + 0.05, A.top + 6.7, A.y1 - 0.3); b.aabox('extTrim', A.x0 - 0.4, A.top + 6.6, A.y0 + 0.3, A.x0 + 0.05, A.top + 6.9, A.y1 - 0.3);
+    b.aabox('col:' + RED, A.x0 - 0.35 - 2.75, A.top + 0.05, A.y0 + 0.28, A.x0 - 0.35, A.top + 6.55, A.y0 + 0.4);
+    b.aabox('floor:paving', A.x0 - 3.6, gr - 0.2, A.y0, A.x0 - 0.35, A.top - 0.05, A.y1); addFloorRect(A.x0 - 3.6, A.y0, A.x0 - 0.35, A.y1, A.top - 0.05, rs);
+    exteriorLantern(new Kit(b, rs).at(A.x0 - 0.37, A.y1 + 0.05, 0, -90), 4.0);
+    // roof: flat over the landing, then following the stair down to just under the back window
+    br.aabox(RC, A.x0 - 0.8, 4.6, A.y0 - 0.7, A.land, 4.85, A.y1 + 0.7);
+    br.box(RC, V(A.land, 4.6, A.y0 - 0.7), V(A.x1 - A.land, hAt(A.x1) - 4.6, 0), V(0, 0.25, 0), V(0, 0, A.y1 - A.y0 + 1.4));
+    br.aabox('extTrim', A.x0 - 0.85, 4.35, A.y0 - 0.75, A.x0 - 0.75, 4.9, A.y1 + 0.75);
+  }
 }
 // Office option 5: a wall across the room 8 ft from its south end, with a door at the east side: a walk-in closet behind
 // it, the office (and the way to the primary bath) in front.

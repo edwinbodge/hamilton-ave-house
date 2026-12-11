@@ -720,16 +720,17 @@ function buildStairs(bats) {
     bats.f1.aabox('steel', C.x1 - 2.6, 6.0, M.y1 - 0.9, C.x1 - 2.54, 6.06, M.y1 - 0.02);
   }
   // basement stair: down from the back entry (its door faces the back door), north along the west wall
+  const bsB = renoBat('not:sculB', 'b'); // (scullery layout B moves this stair outside)
   const B = STAIRS.basement, nb = B.risers, rb = (ENTRY - H.basement) / nb, db = (B.yTop - B.yBottom) / (nb - 1);
   for (let j = 1; j < nb; j++) {
     const yb = B.yTop - (j - 1) * db, ya = yb - db, top = ENTRY - j * rb;
-    bats.b.aabox({ def: 'col:#8d8980', pv: 'col:#9d9990' }, B.x0, top - 0.6, ya, B.x1, top, yb);
-    addFloorRect(B.x0, ya, B.x1, yb, top, 'b');
+    bsB.aabox({ def: 'col:#8d8980', pv: 'col:#9d9990' }, B.x0, top - 0.6, ya, B.x1, top, yb);
+    addFloorRect(B.x0, ya, B.x1, yb, top, 'not:sculB');
   }
-  bats.b.aabox('col:#8d8980', B.x0, ENTRY - 0.6, B.yTop, B.x1, ENTRY, ENTRY_Y + 0.2); addFloorRect(B.x0, B.yTop, B.x1, ENTRY_Y + 0.2, ENTRY, 'b');
-  railing(bats.b, [B.x1 - 0.12, B.yTop - 0.4], [B.x1 - 0.12, B.yBottom + 0.3], ENTRY - rb, H.basement + rb, 'wood:#5c3b26', 'b', 'hand');
+  bsB.aabox('col:#8d8980', B.x0, ENTRY - 0.6, B.yTop, B.x1, ENTRY, ENTRY_Y + 0.2); addFloorRect(B.x0, B.yTop, B.x1, ENTRY_Y + 0.2, ENTRY, 'not:sculB');
+  railing(bsB, [B.x1 - 0.12, B.yTop - 0.4], [B.x1 - 0.12, B.yBottom + 0.3], ENTRY - rb, H.basement + rb, 'wood:#5c3b26', 'not:sculB', 'hand');
   // the stair well's walls between the 1st floor and the basement ceiling
-  bats.b.aabox('white', B.x1 + 0.1, -0.9, B.yBottom + 2.4, B.x1 + 0.34, 0, ENTRY_Y);
+  bsB.aabox('white', B.x1 + 0.1, -0.9, B.yBottom + 2.4, B.x1 + 0.34, 0, ENTRY_Y);
   // back entry: three steps up to the kitchen door
   {
     const y0 = ENTRY_Y + 0.17, y1 = CORE.y1 - 0.17, rr = -ENTRY / 3; // (the steps are as wide as the entry)

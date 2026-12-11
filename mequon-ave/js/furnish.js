@@ -1960,10 +1960,10 @@ export function buildFixtures(bats) {
     for (const x of [2.0, 2.5]) { k.cyl('frosted', x, 0.3, 0.17, 0.17, 3.7, 4.15, 10); k.cyl('steel', x, 0.3, 0.12, 0.12, 4.15, 4.2, 8); }
   }, 'washer + dryer');
   rput('on:mud&mlin', 81.3, 21.68, 0, (k) => stackedLaundry(k), 'stacked washer + dryer');
-  rput('mlout', 81.3, 21.68, 0, (k) => shelving(k, 2.4, 1.5, 6.5), 'pantry shelves'); // machines moved out to the mudroom
+  rput('mlout&off:scul', 81.3, 21.68, 0, (k) => shelving(k, 2.4, 1.5, 6.5), 'pantry shelves'); // machines moved out to the mudroom
   const laundryCab = (k, len) => { baseCab(k, 0, len, CREAM); k.box(QUARTZ, 0, 2.92, 0, len, 3.05, 2.06); upperCab(k, 0, len, { ...CREAM, y0: 4.8, y1: 7.9 }); k.solid(0, 0, len, 2.06, 0, 3.05); };
   run('f1', [82.82, 21.7], [82.82, 24.1], [-1, 0], laundryCab, 'laundry cabinets', 'off:mud');
-  run('f1', [82.82, 24.1], [82.82, 26.2], [-1, 0], laundryCab, 'laundry cabinets');
+  run('f1', [82.82, 24.1], [82.82, 26.2], [-1, 0], laundryCab, 'laundry cabinets', 'off:scul'); // (the scullery's coffee bar takes this corner)
   run('f1', [82.6, 31.52], [77.75, 31.52], [0, -1], (k, len) => {
     baseCab(k, 0, len, CREAM); k.box(QUARTZ, 0, 2.92, 0, len, 3.05, 2.06); k.solid(0, 0, len, 2.06, 0, 3.05);
     k.box(wood('#4a3224'), 0.15, 5.0, 0, len - 0.15, 5.14, 0.8);

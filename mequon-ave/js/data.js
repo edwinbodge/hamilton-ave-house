@@ -103,6 +103,7 @@ export const STAIRS = {
 export const CLOSET = { x0: 91.3, x1: 96.63, front: 96.8, back: 2.2 };
 export const WELL = 87.2;                 // 2nd floor: the stair opening starts here (the wall between the hall and the vestibule)
 export const HALL2 = 102;                 // 2nd floor: bedroom 1's west wall (the cross hall is x XW-102)
+export const AREAWAY = { x0: 64.0, x1: 73, y0: 33.8, y1: 37.4, land: 66.2, foot: 71.8, top: -2.3 }; // scullery layout B: the basement stair moved outside, in a covered stairwell against the back wall
 export const SCUL_Y = 34.7; // scullery pantry (on:scul): the basement stair's new top landing starts here
 export const BATH_Y = 21.9, ENTRY_Y = 31.9; // bath | laundry wall, laundry | back entry wall
 export const BATH2_Y = 20.4;              // 2nd floor: primary bath | walk-in closet
@@ -121,7 +122,8 @@ export const LEVELS = [
       [113.5, 16, 113.5, 32, 'e', [[22.6, 25.4, 'w', { g: 'cs', block: true }]]],
       [113.5, 32, XW, 32, 'e'], [XW, 32, XW, S, 'e'],
       [XW, S, 73, S, 'e', [[85.4, 88.6, 'w', { g: 'cs', block: true }], [74.7, 77.5, 'v', { sill: 6.4, head: 7.3 }]]],
-      [73, S, 73, N, 'e', [[26.8, 29.8, 'w', { g: 'cs', block: true }], [15.8, 18.2, 'w', { g: 'cs', block: true }]]],
+      [73, S, 73, N, 'e', [[26.8, 29.8, 'w', { g: 'cs', block: true }], [15.8, 18.2, 'w', { g: 'cs', block: true }]], { rs: 'not:sculB' }],
+      [73, S, 73, N, 'e', [[34.3, 37.0, 'x', { hinge: 'lo', into: '+x', style: 'half', color: '#6e2a2a' }], [26.8, 29.8, 'w', { g: 'cs', block: true }], [15.8, 18.2, 'w', { g: 'cs', block: true }]], { rs: 'sculB' }], // (scullery layout B: the basement door, at the foot of the outside stair)
       // partition under the kitchen / stair wall, with the furnace + water heater behind it
       [XR, YB, XW, YB, 'i', [[82.8, 85.8, 'o', { head: 6.6 }]]],
     ],
@@ -154,14 +156,15 @@ export const LEVELS = [
       [XR, N, XR, BATH_Y, 'i', [[16.1, 18.6, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]]],               // bath | family room
       [XR, BATH_Y, XR, ENTRY_Y, 'i', [[26.5, 29.0, 'd', { hinge: 'hi', into: '-x', style: 'panel2' }]], { rs: 'off:scul' }],         // pantry + laundry | stair foot, kitchen
       [XR, BATH_Y, XR, S, 'i', [[26.5, 29.0, 'o', { head: 7.0, cased: true }], [32.3, 35.3, 'o', { head: 7.0, cased: true }]], { rs: 'on:scul' }], // (scullery pantry: two cased openings, in one and out the other)
-      [SHAFT.x1, ENTRY_Y, SHAFT.x1, SCUL_Y, 'i', [], { rs: 'on:scul', bottom: ENTRY }],                         // (... and the stair wall carried south beside the three new steps)
+      [SHAFT.x1, ENTRY_Y, SHAFT.x1, SCUL_Y, 'i', [], { rs: 'sculA', bottom: ENTRY }],
+      [SHAFT.x1, SCUL_Y, SHAFT.x1, S, 'i', [[35.0, 37.3, 'd', { hinge: 'lo', into: '+x', style: 'panel2', closed: true }]], { rs: 'sculA' }], // the basement door, at the stair's new landing                         // (... and the stair wall carried south beside the three new steps)
       [XR, ENTRY_Y, XR, S, 'i', [[33.3, 36.2, 'd', { hinge: 'hi', into: '+x', style: 'half', color: '#5a3826', closed: true }]], { bottom: ENTRY, rs: 'off:scul' }], // back entry | kitchen (old glazed door, three steps down)
       [73, BATH_Y, XR, BATH_Y, 'i'],
       [73, CHASE.y1, CHASE.x1, CHASE.y1, 'i'], [CHASE.x1, N, CHASE.x1, CHASE.y1, 'i', [[10.9, 13.3, 'd', { hinge: 'lo', into: '+x', style: 'panel2', closed: true }]]], // the bath's closet
       [STORE.x0, N, STORE.x0, STORE.y1, 'i'],                                                                   // side of the open storage recess
       [73, ENTRY_Y, XR, ENTRY_Y, 'i', [[74.3, 76.5, 'd', { hinge: 'lo', into: '-y', style: 'panel2', closed: true }]], { bottom: ENTRY, rs: 'off:scul' }], // laundry + basement stair | back entry (the basement door faces the back door)
-      [SHAFT.x1, SHAFT.yN, SHAFT.x1, ENTRY_Y, 'i'],                                                             // around the basement stair ...
-      [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'off:niche' }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'off:niche' }],
+      [SHAFT.x1, SHAFT.yN, SHAFT.x1, ENTRY_Y, 'i', [], { rs: 'not:sculB' }],                                                             // around the basement stair ...
+      [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'off:niche&not:sculB' }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'off:niche&not:sculB' }],
       [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'on:niche', top: NICHE_H - 0.15 }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'on:niche', top: NICHE_H - 0.15 }], // ... cut down to counter height at its north end
       [STAIRS.main.x0, YB, CLOSET.front, YB, 'i'],                                                             // stair | kitchen (range wall); west of the stair's foot it is open to the family room
       [CLOSET.front, YB, CLOSET.front, YB + 2.6, 'i'],                                                         // the short wall the fridge stands against, at the east end of the range wall
