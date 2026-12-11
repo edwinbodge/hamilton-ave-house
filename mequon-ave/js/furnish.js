@@ -2034,11 +2034,11 @@ export function buildFurniture(bats) {
     L(111.9, 21.1, 0, (k) => stoolTable(k), 'sideTable');
     L(101.9, 26.3, 0, (k) => stoolTable(k), 'sideTable');
     L(110.9, 26.6, 180, (k) => pharmacyLamp(k), 'floorLamp'); }
-  { // T2: the owners' white Burrow sectional (103" x 73") in the south-east corner: the long side under the street windows, the chaise facing the TV
+  { // T2: the owners' beige Burrow sectional (103" x 73") in the south-east corner: the long side under the street windows, the chaise facing the TV
     const L = lv('T2'); tvWall(L, 106.3);
     L(106.2, 22.4, 0, (k) => rug(k, 9, 8.5, '#b9a595', '#7a5d52'));
-    L(113.2, 19.1, -90, (k) => sectional(k, 8.5625, 6.0625, { d: 3.1, seat: 1.427, back: 2.625, leg: 0.427, arm: 0.5, color: '#efece5', cushion: '#f5f3ee', pillows: ['#cbb9a2', '#56606e'] }), 'sectional'); // the owners' Burrow Union 4-seat sectional, to Burrow's published size: 102.75" L x 72.75" D x 31.5" H, seat 17.125" high and 27" deep, 5.125" legs (body depth and arm width are not published: assumed 37" and 6"), white
-    L(107.4, 21.6, 0, (k) => ottoman(k, 3.2, 2.4, '#8a6a4c'), 'ottoman');
+    L(112.7, 19.1, -90, (k) => sectional(k, 8.5625, 6.0625, { d: 3.1, seat: 1.427, back: 2.625, leg: 0.427, arm: 0.5, color: '#cdbc9d', cushion: '#d4c4a7', pillows: ['#cbb9a2', '#56606e'] }), 'sectional'); // the owners' Burrow Union 4-seat sectional, to Burrow's published size: 102.75" L x 72.75" D x 31.5" H, seat 17.125" high and 27" deep, 5.125" legs (body depth and arm width are not published: assumed 37" and 6"), beige, 6" off the street wall
+    L(106.9, 21.6, 0, (k) => ottoman(k, 3.2, 2.4, '#8a6a4c'), 'ottoman');
     L(101.6, 22.0, face(1, 0.2), (k) => swap(k, { glb: 'Chair12', w: 2.6 }, (h) => barrelChair(h)), 'armchair');
     L(103.9, 26.6, 0, (k) => stoolTable(k), 'sideTable');
     L(103.6, 27.6, 180, (k) => pharmacyLamp(k), 'floorLamp'); }
