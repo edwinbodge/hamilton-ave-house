@@ -105,7 +105,8 @@ export const WELL = 87.2;                 // 2nd floor: the stair opening starts
 export const HALL2 = 102;                 // 2nd floor: bedroom 1's west wall (the cross hall is x XW-102)
 export const BATH_Y = 21.9, ENTRY_Y = 31.9; // bath | laundry wall, laundry | back entry wall
 export const BATH2_Y = 20.4;              // 2nd floor: primary bath | walk-in closet
-export const CHASE = { x1: 75.15, y1: 14.0 }; // boxed-in corner of the 1st-floor bath (north-west), on the builder's plan
+export const CHASE = { x1: 75.15, y1: 14.0 }; // 1st-floor bath, north-west corner: a closet whose door faces east (owner, 2026-12)
+export const STORE = { x0: 78.15, y1: 12.5 }; // ... and in its north-east corner an open storage recess of about the same size, facing south
 export const SHAFT = { x1: 77.45, y0: 28.1, yN: 29.6 }; // basement stair's well; yN: its north end up to here can be decked over at counter height (on:niche)
 export const NICHE_H = 3.05;
 
@@ -152,18 +153,18 @@ export const LEVELS = [
       [XR, BATH_Y, XR, ENTRY_Y, 'i', [[26.5, 29.0, 'd', { hinge: 'hi', into: '-x', style: 'panel2' }]]],         // pantry + laundry | stair foot, kitchen
       [XR, ENTRY_Y, XR, S, 'i', [[33.3, 36.2, 'd', { hinge: 'hi', into: '+x', style: 'half', color: '#5a3826', closed: true }]], { bottom: ENTRY }], // back entry | kitchen (old glazed door, three steps down)
       [73, BATH_Y, XR, BATH_Y, 'i'],
-      [73, CHASE.y1, CHASE.x1, CHASE.y1, 'i'], [CHASE.x1, N, CHASE.x1, CHASE.y1, 'i'],                           // boxed-in corner of the bath
+      [73, CHASE.y1, CHASE.x1, CHASE.y1, 'i'], [CHASE.x1, N, CHASE.x1, CHASE.y1, 'i', [[10.9, 13.3, 'd', { hinge: 'lo', into: '+x', style: 'panel2', closed: true }]]], // the bath's closet
+      [STORE.x0, N, STORE.x0, STORE.y1, 'i'],                                                                   // side of the open storage recess
       [73, ENTRY_Y, XR, ENTRY_Y, 'i', [[74.3, 76.5, 'd', { hinge: 'lo', into: '-y', style: 'panel2', closed: true }]], { bottom: ENTRY }], // laundry + basement stair | back entry (the basement door faces the back door)
       [SHAFT.x1, SHAFT.yN, SHAFT.x1, ENTRY_Y, 'i'],                                                             // around the basement stair ...
       [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'off:niche' }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'off:niche' }],
       [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'on:niche', top: NICHE_H - 0.15 }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'on:niche', top: NICHE_H - 0.15 }], // ... cut down to counter height at its north end
       [STAIRS.main.x0, YB, CLOSET.front, YB, 'i'],                                                             // stair | kitchen (range wall); west of the stair's foot it is open to the family room
-      [CLOSET.front, YB, CLOSET.front, YB + 2.4, 'i'],                                                         // the stub wall that ends the range wall's cabinets
+      [CLOSET.front, YB, CLOSET.front, YB + 2.6, 'i'],                                                         // the short wall the fridge stands against, at the east end of the range wall
       [WELL + 0.3, YA, CLOSET.front, YA, 'i'],                                                                 // stair + closet | family room
       [CLOSET.x0, YA + 0.17, CLOSET.x0, YB - 0.17, 'i', [], { top: CLOSET.back }],                             // the closet's low back wall, under the stair
       [CLOSET.front, YA, CLOSET.front, YB, 'i', [[21.4, 23.9, 'd', { hinge: 'lo', into: '+x', style: 'panel2', closed: true }]]], // closet under the stair
-      [XW, 16, XW, YA, 'i', [[16.3, YA - 0.3, 'o', { head: 7.2, cased: true }]]],                              // family room | living room
-      [XW, YB + 2.4, XW, PORCH.nookY, 'i', [[YB + 2.7, PORCH.nookY - 0.3, 'o', { head: 7.3, cased: true }]]],  // kitchen | living room + nook
+      // (the living room is open to the family room and the kitchen: no headers or posts on the x = XW line)
       [XW, 32, PORCH.nookX, 32, 'i', [[XW, PORCH.nookX - 0.25, 'o', { head: 7.3 }]]],                          // living room | nook (header under the wing wall)
     ],
     footprint: [[[73, N], [XW, N], [XW, 16], [113.5, 16], [113.5, 32], [PORCH.nookX, 32], [PORCH.nookX, PORCH.nookY], [XW, PORCH.nookY], [XW, S], [73, S]]],
@@ -178,7 +179,8 @@ export const LEVELS = [
       { name: 'Family Room', dims: "15'6\" x 10'", floor: 'oak', wall: 'paint:#f1efe9', poly: [[XR, N], [XW, N], [XW, YB], [CLOSET.front, YB], [CLOSET.front, YA], [STAIRS.main.x0, YA], [STAIRS.main.x0, YB], [XR, YB]] },
       { name: 'Stair', floor: null, wall: 'paint:#f1efe9', noLabel: true, poly: [[STAIRS.main.x0, YA], [CLOSET.x0, YA], [CLOSET.x0, YB], [STAIRS.main.x0, YB]] },
       { name: 'Closet', dims: "3'1\" x 5'6\" · under the stair", floor: 'oak', wall: 'paint:#f1efe9', poly: [[CLOSET.x0, YA], [CLOSET.front, YA], [CLOSET.front, YB], [CLOSET.x0, YB]] },
-      { name: 'Bath', dims: "8'6\" x 11' · tub", floor: 'tile:#b8b9b6', wall: 'paint:#f1efe9', poly: [[CHASE.x1, N], [XR, N], [XR, BATH_Y], [73, BATH_Y], [73, CHASE.y1], [CHASE.x1, CHASE.y1]] },
+      { name: 'Bath Closet', floor: 'tile:#b8b9b6', wall: 'paint:#f1efe9', noLabel: true, poly: [[73, N], [CHASE.x1, N], [CHASE.x1, CHASE.y1], [73, CHASE.y1]] },
+      { name: 'Bath', dims: "8'6\" x 11' · tub · closet", floor: 'tile:#b8b9b6', wall: 'paint:#f1efe9', poly: [[CHASE.x1, N], [XR, N], [XR, BATH_Y], [73, BATH_Y], [73, CHASE.y1], [CHASE.x1, CHASE.y1]] },
       { name: 'Pantry & Laundry', dims: "8'6\" x 6' + a 4' x 3'6\" pantry alcove", floor: 'oak', wall: 'paint:#f1efe9', poly: [[73, BATH_Y], [XR, BATH_Y], [XR, ENTRY_Y], [SHAFT.x1, ENTRY_Y], [SHAFT.x1, SHAFT.y0], [73, SHAFT.y0]] },
       { name: 'Basement Stair', floor: null, wall: 'paint:#f1efe9', noLabel: true, poly: [[73, SHAFT.y0], [SHAFT.x1, SHAFT.y0], [SHAFT.x1, ENTRY_Y], [73, ENTRY_Y]] },
       { name: 'Back Entry', dims: "8'6\" x 5'6\" · at grade, 3 steps up", floor: 'tile:#77736b', y: ENTRY, wall: 'paint:#f1efe9', poly: [[73, ENTRY_Y], [XR, ENTRY_Y], [XR, S], [73, S]] },

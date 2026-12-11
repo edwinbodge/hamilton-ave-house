@@ -1004,7 +1004,7 @@ function baseCab(k, x0, x1, o = {}) {
   }
 }
 function upperCab(k, x0, x1, o = {}) {
-  const d = 1.05, y0 = o.y0 || 4.55, y1 = o.y1 || 7.0, C = o.cab || OAKCAB, D = o.door || OAKDOOR, PN = o.panel || OAKPANEL;
+  const d = o.d || 1.05, y0 = o.y0 || 4.55, y1 = o.y1 || 7.0, C = o.cab || OAKCAB, D = o.door || OAKDOOR, PN = o.panel || OAKPANEL;
   k.box(C, x0, y0, 0, x1, y1, d);
   k.box('trim', x0 - 0.05, y1, 0, x1 + 0.05, y1 + 0.22, d + 0.12);
   const w = x1 - x0, n = Math.max(1, Math.round(w / 1.4)), cw = w / n;
@@ -1102,7 +1102,8 @@ function pedestalSink(k) {
   k.box('wood:#7c2a1e', -0.9, 3.6, 0, 0.9, 5.7, 0.08); k.box('mirror', -0.75, 3.75, 0.08, 0.75, 5.55, 0.1);
   k.solid(-0.9, 0, 0.9, 1.7, 0, 2.85);
 }
-function washerDryer(k) { // white top-load washer + matching dryer (27" W x 28" D x 43" to the console top each), back at z = 0
+function washerDryer(k0, s = 1) { // white top-load washer + matching dryer (27" W x 28" D x 43" to the console top each; s widens them), back at z = 0
+  const k = { soft: (key, x0, y0, z0, x1, y1, z1, ...r) => k0.soft(key, x0 * s, y0, z0, x1 * s, y1, z1, ...r), box: (key, x0, y0, z0, x1, y1, z1, ...r) => k0.box(key, x0 * s, y0, z0, x1 * s, y1, z1, ...r), cyl: (key, x, ...r) => k0.cyl(key, x * s, ...r), solid: (x0, z0, x1, z1, ...r) => k0.solid(x0 * s, z0, x1 * s, z1, ...r) };
   for (const [x, washer] of [[-1.17, true], [1.17, false]]) {
     k.soft('porcelain', x - 1.12, 0.05, 0.25, x + 1.12, 3.0, 2.6, 0.06);
     k.box('col:#c9ccce', x - 1.08, 0, 0.35, x + 1.08, 0.12, 2.45);                       // toe kick
@@ -1890,21 +1891,18 @@ export function buildFixtures(bats) {
   const whiteFan = (x, y) => { const c = cap2(x, y); put('f2', x, y, 0, (k) => ceilingFan(k, c, { body: 'col:#f1f0ec', blade: 'col:#f1f0ec', drop: 0.4, blades: 3, disc: true }), 'ceilingFan', { ceil: c }); };
 
   // ================================================================ 1st floor (8.5 ft ceilings)
-  // ---- kitchen (photos 06-09): cream shaker with brass knobs, white quartz, zellige splash. Range wall (north), west
-  // to east: drawer base, 30" gas range under a stained-wood hood, base, French-door fridge, narrow tall cabinet
-  // (the run starts 2 ft in from the west wall so the laundry door beside it stays usable)
-  run('f1', [85.0, 25.98], [96.8, 25.98], [0, 1], (k) => {
-    baseCab(k, 1.6, 2.3, CREAM); gasRange(k, 2.3, 4.8, C1, false); baseCab(k, 4.8, 7.6, CREAM); // (the run stops 3'6" short of the west wall: the walkway to the family room is there)
-    for (const [a, b] of [[1.6, 2.3], [4.8, 7.6]]) { k.box(QUARTZ, a, 2.92, 0, b, 3.05, 2.06); k.box(ZELLIGE, a, 3.05, 0, b, 4.55, 0.03); k.solid(a, 0, b, 2.06, 0, 3.05); }
-    k.box(ZELLIGE, 2.3, 3.05, 0, 4.8, 5.1, 0.03);
-    upperCab(k, 1.6, 2.2, { ...CREAM, y1: 7.9 }); upperCab(k, 4.9, 7.6, { ...CREAM, y1: 7.9 });
-    woodHood(k, 2.3, 4.8, 5.1, 7.9);
-    ssFridge(k, 7.65, 10.55, { ...CREAM, y1: 7.9 });
-    k.box('cab', 10.6, 0.33, 0, 11.8, 7.9, 2.1); k.box('blackMatte', 10.6, 0, 0, 11.8, 0.33, 1.85); k.box('trim', 10.55, 7.9, 0, 11.85, 8.12, 2.22); // tall cabinet
-    raisedPanel(k, 10.63, 11.77, 0.42, 4.4, 2.1); raisedPanel(k, 10.63, 11.77, 4.46, 7.83, 2.1); knob(k, 10.78, 4.0, 2.19, 'brass'); knob(k, 10.78, 4.86, 2.19, 'brass');
-    k.solid(10.6, 0, 11.8, 2.1, 0, 7.9);
-        // small still life leaning on the splash
-    k.cyl('col:#8f8a80', 6.7, 0.6, 0.2, 0.22, 3.05, 3.6, 10); for (const dx of [-0.08, 0.05, 0.12]) k.cyl(wood('#8a5a34'), 6.7 + dx, 0.6, 0.02, 0.03, 3.6, 4.1, 5); // utensil crock
+  // ---- kitchen (photos 06-09): cream shaker with brass knobs, white quartz, zellige splash. Range wall (north), as the
+  // owners describe it, east to west: French-door fridge against the short end wall with cabinets above it as deep as
+  // the fridge, a two-door set of cabinets, the 30" gas range under a stained-wood hood, another two-door set. The run
+  // stops about 6" short of the wall's west end.
+  run('f1', [85.3, 25.98], [96.93, 25.98], [0, 1], (k, len) => {
+    const c = (len - 5.5) / 2, r0 = c, r1 = c + 2.5, f0 = len - 3.0;
+    baseCab(k, 0, c, CREAM); gasRange(k, r0, r1, C1, false); baseCab(k, r1, f0, CREAM);
+    for (const [a, b] of [[0, c], [r1, f0]]) { k.box(QUARTZ, a, 2.92, 0, b, 3.05, 2.06); k.box(ZELLIGE, a, 3.05, 0, b, 4.55, 0.03); k.solid(a, 0, b, 2.06, 0, 3.05); upperCab(k, a + 0.05, b - 0.05, { ...CREAM, y1: 7.9 }); }
+    k.box(ZELLIGE, r0, 3.05, 0, r1, 5.1, 0.03);
+    woodHood(k, r0, r1, 5.1, 7.9);
+    ssFridge(k, f0 + 0.05, len, { ...CREAM, y1: 7.9, d: 2.5 });
+    k.cyl('col:#8f8a80', r1 + 1.9, 0.6, 0.2, 0.22, 3.05, 3.6, 10); for (const dx of [-0.08, 0.05, 0.12]) k.cyl(wood('#8a5a34'), r1 + 1.9 + dx, 0.6, 0.02, 0.03, 3.6, 4.1, 5); // utensil crock
   }, 'kitchen cabinets');
   // island: dark walnut base, quartz top, sink + brass bridge faucet and the dishwasher on the range (north) side,
   // overhang for three stools on the south side
@@ -1919,8 +1917,8 @@ export function buildFixtures(bats) {
     for (let i = 0; i < 4; i++) { const a = -3.4 + i * 1.7 + 0.04, b = a + 1.62; k.box(I.door, a, 0.4, zb - 0.06, b, 2.88, zb); k.box(I.panel, a + 0.2, 0.6, zb - 0.085, b - 0.2, 2.68, zb - 0.06); }
     k.box(QUARTZ, -3.5, 2.92, -1.75, 3.5, 3.07, 1.75);
     k.box('col:#dcd9d2', -1.25, 3.071, 0.3, 0.85, 3.077, 1.42);                                                       // undermount sink
-    for (const x of [-0.5, 0.1]) k.cyl('brass', x, 1.56, 0.04, 0.04, 3.07, 3.38, 8); k.box('brass', -0.5, 3.34, 1.54, 0.1, 3.38, 1.58);
-    k.cyl('brass', -0.2, 1.56, 0.03, 0.03, 3.38, 4.35, 8); rod(k, 'brass', [-0.2, 4.35, 1.56], [-0.2, 4.5, 1.3], 0.03); rod(k, 'brass', [-0.2, 4.5, 1.3], [-0.2, 4.2, 1.05], 0.03);
+    for (const x of [-0.5, 0.1]) k.cyl('brass', x, 0.16, 0.04, 0.04, 3.07, 3.38, 8); k.box('brass', -0.5, 3.34, 0.14, 0.1, 3.38, 0.18); // bridge faucet on the stools' side of the sink
+    k.cyl('brass', -0.2, 0.16, 0.03, 0.03, 3.38, 4.35, 8); rod(k, 'brass', [-0.2, 4.35, 0.16], [-0.2, 4.5, 0.42], 0.03); rod(k, 'brass', [-0.2, 4.5, 0.42], [-0.2, 4.2, 0.67], 0.03);
     k.cyl('col:#7b806c', -2.0, 0.2, 0.3, 0.42, 3.07, 3.75, 12); k.soft('col:#b99a8a', -2.6, 3.7, -0.4, -1.4, 4.7, 0.8, 0.5, 8, 5); // vase of dried flowers
     k.solid(-3.5, -1.75, 3.5, 1.75, 0, 3.07);
   }, 'island');
@@ -1948,15 +1946,16 @@ export function buildFixtures(bats) {
     k.solid(-2.85, 0, -2.5, 2.8, 0, C1);
   }, 'tub');
   put('f1', 80.75, 21.32, 180, (k) => { vanity(k, 2.67, 1, { ...NAVY, top: QUARTZ, faucet: 'chrome', mirror: false, d: 1.5 }); discZ(k, 'chrome', 0, 5.4, 1.34, 0, 0.05, 28); discZ(k, 'mirror', 0, 5.4, 1.28, 0.05, 0.07, 28); }, 'vanity');
-  put('f1', 77.2, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
+  put('f1', 76.65, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
+  put('f1', 80.4, 9.72, 0, (k) => linenShelves(k, 3.1), 'storage shelves');
   can('f1', 78.5, 14.6, C1); can('f1', 75.8, 20.0, C1);
   // ---- laundry (photos 10-11): top-load washer + dryer under the west window with a ledge behind them (they go when
   // the mudroom addition opens that wall; a stacked pair on the north wall takes their place, where the first 2.5 ft
   // of the east-wall cabinets were); cream cabinets + quartz on the east wall, a base run and a shelf on the south wall
-  rput('off:mud', 73.25, 24.0, 90, (k) => {
-    washerDryer(k);
-    k.box('trim', -2.3, 3.62, 0, 2.3, 3.7, 0.6); k.box('trim', -2.3, 0, 0, 2.3, 3.62, 0.12);
-    for (const x of [1.6, 2.1]) { k.cyl('frosted', x, 0.3, 0.17, 0.17, 3.7, 4.15, 10); k.cyl('steel', x, 0.3, 0.12, 0.12, 4.15, 4.2, 8); }
+  rput('off:mud', 73.25, 24.66, 90, (k) => { // (they fill the wall between the bath and the basement stair)
+    washerDryer(k, 1.26);
+    k.box('trim', -2.9, 3.62, 0, 2.9, 3.7, 0.6); k.box('trim', -2.9, 0, 0, 2.9, 3.62, 0.12);
+    for (const x of [2.0, 2.5]) { k.cyl('frosted', x, 0.3, 0.17, 0.17, 3.7, 4.15, 10); k.cyl('steel', x, 0.3, 0.12, 0.12, 4.15, 4.2, 8); }
   }, 'washer + dryer');
   rput('on:mud&mlin', 81.3, 21.68, 0, (k) => stackedLaundry(k), 'stacked washer + dryer');
   rput('mlout', 81.3, 21.68, 0, (k) => shelving(k, 2.4, 1.5, 6.5), 'pantry shelves'); // machines moved out to the mudroom
@@ -1976,7 +1975,7 @@ export function buildFixtures(bats) {
   // ================================================================ 2nd floor (8 ft flat ceilings, lower under the roof slopes)
   // ---- primary bath (photo 17): tiled shower alcove on the north wall, toilet in the NW corner, 6 ft walnut double
   // vanity on the east wall under a wide mirror and two double-globe sconces
-  put('f2', 79.45, 9.75, 0, (k) => alcoveShower(k, 4.6, 3.4, (z) => ceilAt(79.3, N + 0.25 + z) - 0.03), 'shower');
+  put('f2', 77.03, 9.75, 0, (k) => alcoveShower(k, 4.6, 3.4, (z) => ceilAt(79.3, N + 0.25 + z) - 0.03), 'shower');
   put('f2', 75.0, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
   put('f2', 82.82, 16.1, -90, (k) => {
     vanity(k, 5.0, 2, { ...WALNUT, top: QUARTZ, faucet: 'brass', mirrorW: 4.2, frame: 'col:#d9d9d5', mirrorTop: 6.5 });
@@ -2056,9 +2055,9 @@ export function buildFurniture(bats) {
   place('f1', 110.9, 31.75, 180, (k) => framedArt(k, 2.4, 1.5, 4.3, { frame: '#3a2a1e', bands: LAND }), 'art');
   place('f1', 106.7, 33.3, 0, (k) => k.box(fab('#6f6557'), -1.25, -0.1, -0.75, 1.25, -0.06, 0.75), 'doormat');
   // ---- breakfast nook (photos 02, 05): round pale-oak pedestal table at the bench, two striped chairs on the open sides
-  place('f1', 101.5, 35.3, 0, (k) => swap(k, { glb: 'Table24', w: 3.0, d: 3.0, h: 2.5 }, (h) => pedestalTable(h, 1.5)), 'roundTable');
-  place('f1', 101.5, 33.25, 0, (k) => swap(k, { glb: 'Chair03' }, (h) => slipChair(h, '#ece7dc', '#9aa3ad')), 'chair');
-  place('f1', 99.5, 35.3, 90, (k) => swap(k, { glb: 'Chair03' }, (h) => slipChair(h, '#ece7dc', '#9aa3ad')), 'chair');
+  place('f1', 101.0, 34.7, 0, (k) => swap(k, { glb: 'Table24', w: 3.0, d: 3.0, h: 2.5 }, (h) => pedestalTable(h, 1.5)), 'roundTable');
+  place('f1', 101.0, 32.65, 0, (k) => swap(k, { glb: 'Chair03' }, (h) => slipChair(h, '#ece7dc', '#9aa3ad')), 'chair');
+  place('f1', 99.0, 34.7, 90, (k) => swap(k, { glb: 'Chair03' }, (h) => slipChair(h, '#ece7dc', '#9aa3ad')), 'chair');
   // ---- kitchen (photos 06-09): three white boucle stools at the island's south side, vintage runner at the range
   for (const x of [88.1, 90.0, 91.9]) place('f1', x, 34.6, 180, (k) => swap(k, { glb: 'Chair24', w: 1.5, d: 1.6, h: 3.4 }, (h) => barStool(h, 2.1, '#efece5')), 'stool');
   place('f1', 89.2, 29.4, 0, (k) => rug(k, 6.5, 2.2, '#b99a86', '#7c4a3c'));
@@ -2078,7 +2077,7 @@ export function buildFurniture(bats) {
   // ---- bath, laundry, back entry: bath mat, a small print over the laundry machines' wall, boot tray by the back door
   place('f1', 76.2, 17.4, 0, (k) => rug(k, 3.2, 2.0, '#e9e3d6', '#d9d1c0'));
   place('f1', 77.2, 21.68, 0, (k) => framedArt(k, 1.6, 1.3, 5.0, { frame: '#1d1d1f', paper: '#3a3a3a', mat: 0.2, bands: [['#6b6a60', 0, 0.45], ['#a9a798', 0.45, 1]] }), 'art');
-  place('f1', 80.2, 37.9, 180, (k) => { k.box('col:#2b2b2c', -1.2, 0, 0, 1.2, 0.08, 1.1); for (const [x, c] of [[-0.75, '#5a4632'], [-0.3, '#5a4632'], [0.45, '#2f3d2f'], [0.9, '#2f3d2f']]) { k.soft('col:' + c, x - 0.17, 0.08, 0.15, x + 0.17, 0.5, 0.95, 0.1); k.soft('col:' + c, x - 0.16, 0.3, 0.15, x + 0.16, 1.2, 0.5, 0.1); } }, 'boot tray', ENTRY);
+  place('f1', 78.2, 31.95, 0, (k) => { k.box('col:#2b2b2c', -1.2, 0, 0, 1.2, 0.08, 1.1); for (const [x, c] of [[-0.75, '#5a4632'], [-0.3, '#5a4632'], [0.45, '#2f3d2f'], [0.9, '#2f3d2f']]) { k.soft('col:' + c, x - 0.17, 0.08, 0.15, x + 0.17, 0.5, 0.95, 0.1); k.soft('col:' + c, x - 0.16, 0.3, 0.15, x + 0.16, 1.2, 0.5, 0.1); } }, 'boot tray', ENTRY);
 
   // ================================================================ 2nd floor
   // ---- bedroom 2 (front, photo 18): queen bed with a low cream headboard on the north knee wall, gray duvet, black
