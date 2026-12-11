@@ -51,7 +51,7 @@ Assumptions (ceiling heights, roof pitches, lot placement) are listed in the app
 
 ## Mequon Ave
 
-An 1890 house in Cedarburg (3 bed, 2 bath, 66 x 132 ft lot), at `/mequon-ave/`. There are no floor plans yet: the outside comes from the county parcel, the listing aerial and photos taken on site; the inside is fitted to the listing photos, its room sizes and a description of the layout. Plan coordinates are feet (x east toward the street, y south, origin at the lot's rear north corner).
+An 1890 house in Cedarburg (3 bed, 2 bath, 66 x 132 ft lot), at `/mequon-ave/`. The house follows the builder's floor plans (dimensions, partitions, doors, windows); the lot comes from the county parcel, its placement from the listing aerial, and everything the plans leave out from photos taken on site. Plan coordinates are feet (x east toward the street, y south, origin at the lot's rear north corner).
 
 Renovation options (`mequon-ave/js/reno.js`):
 

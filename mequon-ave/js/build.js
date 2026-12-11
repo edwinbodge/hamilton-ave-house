@@ -1,7 +1,7 @@
 // Builds the Mequon Ave house (walls, openings, floors, stairs, railings, roofs, trim) from data.js.
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { LEVELS, STAIRS, toFt, F2, H, RY, ROOFT, PX, WING, CORE, REAR, PORCH, DECK, ENTRY, ceilAt, CLOSET, WELL, ENTRY_Y } from './data.js';
+import { LEVELS, STAIRS, toFt, F2, H, RY, ROOFT, PX, WING, CORE, REAR, PORCH, DECK, ENTRY, ceilAt, CLOSET, WELL, ENTRY_Y, YA, XR, GAB } from './data.js';
 import { Batcher, Kit, V, pip, centroid, addSolid, addFloorPoly, addFloorRect, material as matFor, PHYS, ORIGIN } from './geom.js';
 
 // Operable doors (hinged leaves and sliders). Each has t (0 closed .. 1 open) and apply().
@@ -696,7 +696,7 @@ function buildStairs(bats) {
   }
   // family-room side: a closed stringer wall with a railing while the stair is below the ceiling (photo 13)
   {
-    const z = 22, xEnd = 92.6, top = (x) => Math.max(0.4, ((x - M.x0) / d) * r + 0.35);
+    const z = YA, xEnd = WELL + 0.3, top = (x) => Math.max(0.4, ((x - M.x0) / d) * r + 0.35);
     const wk = LV.f1._rooms.find((q) => q.name === 'Family Room').wall;
     const quad = (key, zz, nz) => bats.f1.face(key, [V(M.x0, 0, zz), V(xEnd, 0, zz), V(xEnd, top(xEnd), zz), V(M.x0, top(M.x0), zz)], V(0, 0, nz));
     quad(wk, z - 0.17, -1); quad('white', z + 0.17, 1);
@@ -732,19 +732,18 @@ function buildStairs(bats) {
   bats.b.aabox('white', B.x1 + 0.1, -0.9, B.yBottom + 2.4, B.x1 + 0.34, 0, ENTRY_Y);
   // back entry: three steps up to the kitchen door
   {
-    const y0 = ENTRY_Y + 0.2, y1 = 35.8, rr = -ENTRY / 3;
+    const y0 = ENTRY_Y + 0.2, y1 = 36.4, rr = -ENTRY / 3;
     for (let i = 0; i < 2; i++) {
-      const xb = 83 - 0.17 - i * 0.95, xa = xb - 0.95, top = -(i + 1) * rr;
+      const xb = XR - 0.17 - i * 0.95, xa = xb - 0.95, top = -(i + 1) * rr;
       bats.f1.aabox({ def: 'trim', pv: 'wood:#7a4f2e' }, xa, ENTRY, y0, xb, top, y1);
       addFloorRect(xa, y0, xb, y1, top, 'f1');
     }
-    railing(bats.f1, [80.95, y0 + 0.08], [82.8, y0 + 0.08], ENTRY + 0.4, 0, 'wood:#5c3b26', 'f1', 'hand');
+    railing(bats.f1, [XR - 2.05, y0 + 0.08], [XR - 0.2, y0 + 0.08], ENTRY + 0.4, 0, 'wood:#5c3b26', 'f1', 'hand');
   }
 }
 
 function buildRailings(bats) {
-  // vestibule side of the stairwell
-  railing(bats.f2, [WELL, 22.15], [WELL, 25.6], H.f2, H.f2, WOODRAIL, 'f2', 'square');
+  // (the stairwell's west end is a wall on the builder's plan: no open railings upstairs)
 }
 
 // ------------------------------------------------------------------ roofs
@@ -857,8 +856,8 @@ function buildRoofs(bats) {
   roofMass(bat, [[REAR.x1 + 0.3, REAR.y0 + 0.4], [CORE.ridge, REAR.y0 + 0.4], [CORE.ridge, REAR.y1 - 0.4], [REAR.x1 + 0.3, REAR.y1 - 0.4]], rp, { trim: false });
   // the attic triangles of the three gable ends above the middle wall pieces (the walls carry the rest)
   const under = (f) => (x, y) => f(x, y) - ROOFT - 0.02;
-  for (const y of [CORE.y0, CORE.y1]) gableFill(bat, [89, y], [93, y], () => H.f2 + H.knee + p * 6, under(ROOF.core), 'siding', 8, 'white');
-  gableFill(bat, [REAR.x0, 28], [REAR.x0, 20], () => H.f2 + H.kneeRear + pr * 10.5, under(ROOF.rear), 'siding', 8, 'white');
+  for (const y of [CORE.y0, CORE.y1]) gableFill(bat, [CORE.x0 + GAB, y], [CORE.x1 - GAB, y], () => H.f2 + H.knee + p * GAB, under(ROOF.core), 'siding', 8, 'white');
+  gableFill(bat, [REAR.x0, 28], [REAR.x0, 20], () => H.f2 + H.kneeRear + pr * (REAR.y1 - 28), under(ROOF.rear), 'siding', 8, 'white');
   // porch: hipped, off the wing's south wall, covering the enclosed nook too
   const PE = H.porchEave + ROOFT, pp = H.pitchPorch;
   ROOF.porch = roofMass(bat, [[PORCH.x0 - 0.5, PORCH.y0], [PORCH.x1 + 0.9, PORCH.y0], [PORCH.x1 + 0.9, PORCH.y1 + 0.9], [PORCH.x0 - 0.5, PORCH.y1 + 0.9]],
@@ -954,7 +953,7 @@ function buildExterior(bats) {
   frieze([NX + 0.35, Y1 - 0.3], [X1 - 0.3, Y1 - 0.3], [0, 1]);
   frieze([X1 - 0.3, Y1 - 0.3], [X1 - 0.3, PORCH.y0 + 0.4], [1, 0]);
   // the nook's two outside faces carry the frieze line as a flat band
-  dentilBand(b1, [NX, Y1 - 0.2], [PORCH.x0, Y1 - 0.2], top - 0.05, [0, 1], { h: 0.5, off: 0.02, cap: false });
+  dentilBand(b1, [NX, PORCH.nookY], [PORCH.x0, PORCH.nookY], top - 0.05, [0, 1], { h: 0.5, off: 0.02, cap: false });
   // address plaque over the steps
   b1.aabox('col:#2f3a36', X1 + 0.02, top - 0.85, 34.4, X1 + 0.07, top - 0.3, 36.6);
   // rail along the south edge, steps down to the east with a rail each side

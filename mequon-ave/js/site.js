@@ -758,11 +758,11 @@ export function buildSite() {
   const wx = STREET.walk0, sAt = (x) => D.south + (0.6 * (x - 100)) / (STREET.walk1 + 2 - 100), PAD = 90;
   const cut = rounded([[sx0, D.north + 0.2], [sx0, D.south + 3.2], [sx0 - 1.2, D.south + 3.2, 1], [STREET.walk1 + 2, D.south + 0.6, 2], [wx, sAt(wx)], [wx, D.north + 1.2], [sx0 - 1.2, D.north + 1.2, 1]]);
   bat.poly('paving', cut, G + 0.04);
-  const whole = rounded([[wx, sAt(wx)], [100, D.south], [D.rear, D.south], [D.rear, 38.75], [112.5, 38.75], [117.5, D.north + 1.2, 2], [wx, D.north + 1.2]]);
+  const whole = rounded([[wx, sAt(wx)], [100, D.south], [D.rear, D.south], [D.rear, 37.9], [112.5, 37.9], [117.5, D.north + 1.2, 2], [wx, D.north + 1.2]]);
   addFloorPoly(cut, [], G + 0.04, 'site'); addFloorPoly(whole, [], G + 0.04, 'site');
-  bat.poly('drive', [[PAD, D.south], [D.rear, D.south], [D.rear, 38.75], [PAD, 38.75]], G + 0.04);
+  bat.poly('drive', [[PAD, D.south], [D.rear, D.south], [D.rear, 37.9], [PAD, 37.9]], G + 0.04);
   const solid = tagged('lane:solid'), strips = tagged('lane:strips'), jointsA = tagged('surf:concrete'), jointsB = tagged('surf:concrete&lane:solid');
-  solid.b.poly('drive', rounded([[wx, sAt(wx)], [100, D.south], [PAD, D.south], [PAD, 38.75], [112.5, 38.75], [117.5, D.north + 1.2, 2], [wx, D.north + 1.2]]), G + 0.04);
+  solid.b.poly('drive', rounded([[wx, sAt(wx)], [100, D.south], [PAD, D.south], [PAD, 37.9], [112.5, 37.9], [117.5, D.north + 1.2, 2], [wx, D.north + 1.2]]), G + 0.04);
   for (const s of [-1, 1]) { const zc = 45.3 + s * 2.65; strips.b.poly('drive', [[PAD, zc - 1.35], [wx, zc - 1.35 + 0.45], [wx, zc + 1.35 + 0.45], [PAD, zc + 1.35]], G + 0.04); }
   for (let x = D.rear + 9; x < sx0 - 4; x += 9.5) if (x < wx) (x < PAD ? jointsA : jointsB).b.aabox('col:#aaa69e', x - 0.04, G + 0.041, 39.4, x + 0.04, G + 0.046, D.south - 0.2);
   solid.done(); strips.done(); jointsA.done(); jointsB.done();
@@ -780,7 +780,7 @@ export function buildSite() {
     for (let y = 0.55; y < 2.7; y += 0.18) k.cbox('col:#4a4c4d', 0, 0, 2.43, 2.43, y, y + 0.05); k.solid(-1.4, -1.4, 1.4, 1.4, 0, 3); }
   for (const [z, lid] of [[36.6, '#2f5a45'], [39.4, '#d8c23a']]) { const k = new Kit(bat, 'site').at(71.6, z, G, 90); k.cbox('col:#2f5a45', 0, 0, 2.0, 2.3, 0.3, 3.4); k.cbox('col:' + lid, 0, 0.05, 2.1, 2.5, 3.4, 3.55); k.solid(-1, -1.15, 1, 1.15, 0, 3.5); }
   // downspouts
-  for (const [x, z, top] of [[113.9, 15.6, 14], [113.9, 32.4, 14], [99.3, 39.0, 9], [72.6, 9.1, 15.5], [72.6, 38.9, 15.5], [99.4, 9.1, 14]]) bat.aabox('gutter', x - 0.13, G + 0.25, z - 0.13, x + 0.13, top, z + 0.13);
+  for (const [x, z, top] of [[113.9, 15.6, 14], [113.9, 32.4, 14], [98.3, 38.15, 9], [72.6, 9.95, 15.5], [72.6, 38.05, 15.5], [98.4, 9.95, 14]]) bat.aabox('gutter', x - 0.13, G + 0.25, z - 0.13, x + 0.13, top, z + 0.13);
   // wood privacy fence along the back (west) line and the rear half of the south line (photos 0572, 0576)
   const fence = (b, a, c, h = 5.6, key = 'col:#6f5a48', tag = 'site') => {
     const l = Math.hypot(c[0] - a[0], c[1] - a[1]), ux = (c[0] - a[0]) / l, uz = (c[1] - a[1]) / l;

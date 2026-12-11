@@ -1,12 +1,12 @@
 // Fixtures (kitchen, baths, fireplace, lights...) and staged furniture, built to real
 // dimensions in feet. Components use a Kit (see geom.js): local x = width, z = depth with
 // the front at +z, y = up. Wall-mounted pieces have their back at z = 0.
-import { LEVELS, toFt, F2, H, ceilAt, ENTRY } from './data.js';
+import { LEVELS, toFt, F2, H, ceilAt, ENTRY, fit, N } from './data.js';
 import { Kit, V, swap, item } from './geom.js';
 import { renoBat } from './build.js';
 
 const LV = Object.fromEntries(LEVELS.map((L) => [L.id, L]));
-const P = (lv, x, y) => toFt(LV[lv].map(x, y));
+const P = (lv, x, y) => toFt(LV[lv].map(...fit(lv, x, y))); // (positions below are on the pre-plan sketch: see fit() in data.js)
 const fab = (c) => 'fab:' + c;
 const wood = (c) => 'wood:' + c;
 const OAKCAB = 'cab', OAKDOOR = 'cabDoor', OAKPANEL = 'cabPanel'; // themeable cabinet finishes
@@ -1928,7 +1928,7 @@ export function buildFixtures(bats) {
   for (const x of [88.9, 93.1]) put('f1', x, 38.25, 180, (k) => gooseSconce(k, 6.6), 'sconce');
   for (const [x, y] of [[86.3, 29.3], [95.2, 29.3], [86.3, 36.2], [95.6, 36.2]]) can('f1', x, y, C1);
   // ---- breakfast nook (photos 02, 05, 08): built-in L bench under the windows, brass cone pendant, sconce
-  put('f1', 104.25, 38.25, 180, (k) => nookBench(k, 4.65, 5.25), 'built-in bench');
+  put('f1', 104.25, 38.25, 180, (k) => nookBench(k, 5.15, 3.65), 'built-in bench');
   put('f1', 101.5, 35.3, 0, (k) => conePendant(k, C1, 2.9), 'pendant', { ceil: C1, hang: 2.9 });
   put('f1', 104.25, 33.3, -90, (k) => sconce(k, 6.0), 'sconce');
   // ---- living room (photos 02-04): brass chandelier with white shades, six cans
@@ -1947,8 +1947,8 @@ export function buildFixtures(bats) {
     tub(k, 2.5, 5.0, { curtain: true });
     k.solid(-2.85, 0, -2.5, 2.8, 0, C1);
   }, 'tub');
-  put('f1', 80.75, 21.32, 180, (k) => { vanity(k, 4.0, 1, { ...NAVY, top: QUARTZ, faucet: 'chrome', mirror: false, d: 1.5 }); discZ(k, 'chrome', 0, 5.4, 1.34, 0, 0.05, 28); discZ(k, 'mirror', 0, 5.4, 1.28, 0.05, 0.07, 28); }, 'vanity');
-  put('f1', 79.4, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
+  put('f1', 80.75, 21.32, 180, (k) => { vanity(k, 2.67, 1, { ...NAVY, top: QUARTZ, faucet: 'chrome', mirror: false, d: 1.5 }); discZ(k, 'chrome', 0, 5.4, 1.34, 0, 0.05, 28); discZ(k, 'mirror', 0, 5.4, 1.28, 0.05, 0.07, 28); }, 'vanity');
+  put('f1', 77.2, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
   can('f1', 78.5, 14.6, C1); can('f1', 75.8, 20.0, C1);
   // ---- laundry (photos 10-11): top-load washer + dryer under the west window with a ledge behind them (they go when
   // the mudroom addition opens that wall; a stacked pair on the north wall takes their place, where the first 2.5 ft
@@ -1963,10 +1963,10 @@ export function buildFixtures(bats) {
   const laundryCab = (k, len) => { baseCab(k, 0, len, CREAM); k.box(QUARTZ, 0, 2.92, 0, len, 3.05, 2.06); upperCab(k, 0, len, { ...CREAM, y0: 4.8, y1: 7.9 }); k.solid(0, 0, len, 2.06, 0, 3.05); };
   run('f1', [82.82, 21.7], [82.82, 24.1], [-1, 0], laundryCab, 'laundry cabinets', 'off:mud');
   run('f1', [82.82, 24.1], [82.82, 26.2], [-1, 0], laundryCab, 'laundry cabinets');
-  run('f1', [82.6, 31.52], [77.0, 31.52], [0, -1], (k, len) => {
+  run('f1', [82.6, 31.52], [77.75, 31.52], [0, -1], (k, len) => {
     baseCab(k, 0, len, CREAM); k.box(QUARTZ, 0, 2.92, 0, len, 3.05, 2.06); k.solid(0, 0, len, 2.06, 0, 3.05);
     k.box(wood('#4a3224'), 0.15, 5.0, 0, len - 0.15, 5.14, 0.8);
-    for (const [x, c] of [[0.9, '#e9e5dc'], [1.5, '#c9b08a'], [3.2, '#8f9a8a']]) k.cyl('col:' + c, x, 0.4, 0.18, 0.2, 5.14, 5.7, 10);
+    for (const [x, c] of [[0.7, '#e9e5dc'], [1.3, '#c9b08a'], [2.8, '#8f9a8a']]) k.cyl('col:' + c, x, 0.4, 0.18, 0.2, 5.14, 5.7, 10);
   }, 'laundry cabinets');
   can('f1', 78, 24, C1); can('f1', 80, 28.6, C1);
   // ---- back entry (floor at grade, three steps below the kitchen): bench + hooks on the laundry wall
@@ -1976,11 +1976,11 @@ export function buildFixtures(bats) {
   // ================================================================ 2nd floor (8 ft flat ceilings, lower under the roof slopes)
   // ---- primary bath (photo 17): tiled shower alcove on the north wall, toilet in the NW corner, 6 ft walnut double
   // vanity on the east wall under a wide mirror and two double-globe sconces
-  put('f2', 75.8, 9.75, 0, (k) => alcoveShower(k, 3.8, 3.85, (z) => ceilAt(77.7, 9.75 + z) - 0.03), 'shower');
-  put('f2', 74.5, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
-  put('f2', 82.82, 14.5, -90, (k) => {
-    vanity(k, 6.0, 2, { ...WALNUT, top: QUARTZ, faucet: 'brass', mirrorW: 5.0, frame: 'col:#d9d9d5', mirrorTop: 6.5 });
-    for (const x of [-1.5, 1.5]) doubleGlobe(k, x, 7.3);
+  put('f2', 79.45, 9.75, 0, (k) => alcoveShower(k, 4.6, 3.4, (z) => ceilAt(79.3, N + 0.25 + z) - 0.03), 'shower');
+  put('f2', 75.0, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
+  put('f2', 82.82, 16.1, -90, (k) => {
+    vanity(k, 5.0, 2, { ...WALNUT, top: QUARTZ, faucet: 'brass', mirrorW: 4.2, frame: 'col:#d9d9d5', mirrorTop: 6.5 });
+    for (const x of [-1.25, 1.25]) doubleGlobe(k, x, 7.3);
   }, 'vanity');
   can2(77.9, 16.4); can2(74.6, 14.6); can2(77.7, 13.05); // (all under the flat part of the ceiling)
   // ---- lights: white low-profile fans in the bedrooms (photos 14, 18, 19), a drum flush mount in the office (photo 16),
@@ -2097,7 +2097,7 @@ export function buildFurniture(bats) {
   for (const y of [27.95, 37.15]) place('f2', 83.18, y, 90, (k) => reededNightstand(k), 'nightstand');
   for (const y of [31.4, 33.8]) place('f2', 91.7, y, 90, (k) => checkStool(k), 'stool');
   place('f2', 92.2, 25.98, 0, (k) => { k.box('col:#e9e4d8', -2.0, 3.4, 0, 2.0, 6.4, 0.12); for (const [c, x0, y0, x1, y1] of [['#b9c0bd', -1.9, 4.9, 1.9, 6.3], ['#c9b59a', -1.9, 3.5, 0.4, 4.9], ['#8d9a9a', 0.4, 3.5, 1.9, 4.5], ['#f2eee4', -0.6, 4.4, 1.2, 5.4]]) k.box('col:' + c, x0, y0, 0.12, x1, y1, 0.125); }, 'art');
-  place('f2', 97.4, 27.3, 0, (k) => oliveTree(k, 6.0), 'plant');
+  place('f2', 97.4, 37.3, 0, (k) => oliveTree(k, 6.0), 'plant');
   // ---- office (photo 16): dark writing desk near the south end with a slipcovered chair behind it (the sitter looks
   // north, into the room), botanical prints on the south wall, gray swivel armchair + knit pouf by the east wall
   // The room has no closet, so it comes four ways (ofc:0 as listed | 1 a reach-in closet across the south wall | 2 wardrobes
@@ -2132,7 +2132,7 @@ export function buildFurniture(bats) {
     L(81.4, 19.4, 0, (k) => { k.box('brass', -1.0, 0.9, 0.02, 1.0, 6.7, 0.06); k.box('mirror', -0.92, 0.98, 0.06, 0.92, 6.62, 0.08); }, 'mirror'); }
   // ---- primary bath (photo 17): red vintage runner at the vanity, a small print over the toilet
   place('f2', 79.7, 16.0, 90, (k) => rug(k, 4.6, 2.0, '#8a352c', '#3d2a28'));
-  place('f2', 74.5, 9.75, 0, (k) => framedArt(k, 1.5, 1.3, 4.4, { frame: '#b08a48', paper: '#2a2a2a', mat: 0.2, bands: [['#d9d6cc', 0, 1]] }), 'art');
+  place('f2', 75.0, 9.75, 0, (k) => framedArt(k, 1.5, 1.3, 4.4, { frame: '#b08a48', paper: '#2a2a2a', mat: 0.2, bands: [['#d9d6cc', 0, 1]] }), 'art');
 }
 export { exteriorLantern, raisedPanel, car, stackedLaundry, laundrySink, discZ, ottoman, closetRun };
 export {
