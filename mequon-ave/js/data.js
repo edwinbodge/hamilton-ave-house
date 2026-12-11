@@ -202,9 +202,9 @@ export const LEVELS = [
       [GX0, S, XR, S, 'e', [], { slope: [gy(GAB), gy(0)] }],
       [XR, S, 73, S, 'e', [], { top: H.kneeRear }],
       [73, S, 73, 28, 'e', [[31.3, 33.9, 'w', { g: 'dh', red: true }]], { slope: [gr(0), gr(RG)] }],
-      [73, 28, 73, 20, 'e', [[21.4, 27.4, 's']], { top: H.kneeRear + H.pitchRear * RG, rs: 'off:mud|brg' }],   // pair of 3 ft doors onto the deck
-      [73, 28, 73, 20, 'e', [[23.4, 26, 'w', { g: 'dh', red: true }]], { top: H.kneeRear + H.pitchRear * RG, rs: 'on:mud&not:brg&not:up2' }], // (deck removed: a window)
-      [73, 28, 73, 20, 'e', [[23.4, 26, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]], { top: H.kneeRear + H.pitchRear * RG, rs: 'on:mud&not:brg&up2' }], // (or the door to a walk-in closet above the mudroom)
+      [73, 28, 73, 20, 'e', [[21.4, 27.4, 's']], { top: H.kneeRear + H.pitchRear * RG, rs: 'off:mud|mdeck' }],   // pair of 3 ft doors onto the deck
+      [73, 28, 73, 20, 'e', [[23.4, 26, 'w', { g: 'dh', red: true }]], { top: H.kneeRear + H.pitchRear * RG, rs: 'on:mud&not:mdeck&not:up2' }], // (deck removed: a window)
+      [73, 28, 73, 20, 'e', [[23.4, 26, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]], { top: H.kneeRear + H.pitchRear * RG, rs: 'on:mud&not:mdeck&up2' }], // (or the door to a walk-in closet above the mudroom)
       [73, 20, 73, N, 'e', [[13.7, 16.3, 'w', { g: 'dh', red: true }]], { slope: [gr(RG), gr(0)] }],
       [73, N, XR, N, 'e', [], { top: H.kneeRear }],
       [XR, N, GX0, N, 'e', [], { slope: [gy(0), gy(GAB)] }],

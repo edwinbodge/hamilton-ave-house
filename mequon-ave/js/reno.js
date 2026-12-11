@@ -399,10 +399,18 @@ function buildGarage(id) {
   const dentil = [[M(0, D), M(Lw, D), dV], [M(Lw, 0), M(0, 0), neg(dV)], [M(0, 0), M(0, D), neg(dU)], [M(Lw, D), M(Lw, 0), dU]];
   for (const [a, b, out] of dentil) dentilBand(b2, a, b, UF - 0.4, out, { h: 0.55 });
   for (const [u, v] of [[0, 0], [Lw, 0], [Lw, D], [0, D]]) { const [x, z] = M(u, v); b1.aabox('extTrim', x - 0.3, GF, z - 0.3, x + 0.3, UF, z + 0.3); }
+  if (joined) { // the landing and steps inside the patio doorway, and its door standing open against the gable
+    const t = `${tag}&rdk`, bb = renoBat(t, 'f2'), top = H.f2 - 0.08, n = 3, r = (top - UF) / n, bx = (u0, v0, u1, v1, y0, y1, key = wood('#7a4f2e')) => { const [xa, za] = M(u0, v0), [xb, zb] = M(u1, v1); bb.aabox(key, Math.min(xa, xb), y0, Math.min(za, zb), Math.max(xa, xb), y1, Math.max(za, zb)); if (key !== 'col:' + RED) addFloorRect(Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb), y1, t); };
+    bx(Lw - 3.0, D / 2 - 1.7, Lw - 0.2, D / 2 + 1.7, UF, top);
+    for (let i = 1; i < n; i++) bx(Lw - 3.0 - i * 0.95, D / 2 - 1.7, Lw - 3.0 - (i - 1) * 0.95, D / 2 + 1.7, UF, top - i * r);
+    bx(Lw + 0.2, D / 2 + 1.45, Lw + 0.32, D / 2 + 4.2, top, top + 6.6, 'col:' + RED);
+  }
   const bathDoor = [[2.9, 5.5, 'd', { hinge: 'lo', into: into(0, 1), style: 'panel2' }]];
   const eastMid = (t, slope) => { // the gable-end window by the stair head, or the door to the footbridge
-    W(L2, rooms2, Lw, D / 2 + 2, Lw, D / 2 - 2, [[1.0, 3.4, 'w', win]], { ...slope, rs: `${t}&not:brg` });
+    W(L2, rooms2, Lw, D / 2 + 2, Lw, D / 2 - 2, [[1.0, 3.4, 'w', win]], { ...slope, rs: `${t}&not:brg&not:rdk` });
     W(L2, rooms2, Lw, D / 2 + 2, Lw, D / 2 - 2, [[0.9, 3.5, 'x', walk(into(-1, 0))]], { ...slope, rs: `${t}&brg` });
+    // (on:rdeck, joined garages: a doorway onto the mudroom's roof patio, raised to the patio's level, with steps inside)
+    W(L2, rooms2, Lw, D / 2 + 2, Lw, D / 2 - 2, [[0.6, 3.4, 'v', { sill: H.f2 - 0.08 - UF, head: H.f2 - 0.08 - UF + 6.7 }]], { ...slope, rs: `${t}&rdk` });
   };
   const sideWin = [[6.6, 9.2, 'w', win]];
   // ---- gable versions: gr:G = the house's steep gable with a small cross gable over the rec room's desk;
@@ -778,7 +786,7 @@ const MUDN = { x0: 64, x1: 73, y0: REAR.y0, y1: 29, plate: 7.7, pitch: 5 / 12 };
 const MUD_IN = [22.9, 25.7]; // the way into the house: only where the laundry window is (bath to the north, basement stair to the south)
 const HALL = { y0: REAR.y0, y1: REAR.y0 + 8, zc: REAR.y0 + 4, door: 3.5 + NDOOR }; // door: where the garage's house-side door lands (y = 14.7)
 function buildMudroom(v, wide = false) {
-  const N = v === 'N', rs = N ? 'mudN' : wide ? 'mudAW' : 'mudA&not:mudAW', m = N ? MUDN : wide ? MUDW : MUD, b = renoBat(rs, 'f1'), br = renoBat(`${N ? 'mudW&not:ofc:4' : rs}&not:brg`, 'roof'), bd = renoBat(`${rs}&brg`, 'roof');
+  const N = v === 'N', rs = N ? 'mudN' : wide ? 'mudAW' : 'mudA&not:mudAW', m = N ? MUDN : wide ? MUDW : MUD, b = renoBat(rs, 'f1'), br = renoBat(`${N ? 'mudW&not:ofc:4' : rs}&not:mdeck`, 'roof'), bd = renoBat(`${rs}&mdeck`, 'roof');
   const [o0, o1] = MUD_IN, sdx = N ? 0.6 : 0, dy1 = N ? 27.4 : m.y1;
   const rect = [[m.x0, m.y0], [m.x1, m.y0], [m.x1, m.y1], [m.x0, m.y1]];
   const LM = { ...LV.f1, floor: ENTRY, extBottom: H.grade - ENTRY, extTop: m.plate - ENTRY, intTop: m.plate - ENTRY, ceiling: m.plate - ENTRY - 0.1, sill: 3.2, head: 6.9, grille: 'dh', _foot: [], _holes: [] };
@@ -854,13 +862,18 @@ function buildMudroom(v, wide = false) {
   { const top = H.f2 - 0.08;
     for (const [x0, z0, x1, z1] of [[m.x0 - 0.25, m.y0 - 0.25, m.x1 - 0.25, m.y0 + 0.25], [m.x0 - 0.25, m.y1 - 0.25, m.x1 - 0.25, m.y1 + 0.25], [m.x0 - 0.25, m.y0, m.x0 + 0.25, m.y1]]) bd.aabox('siding', x0, m.plate, z0, x1, top - 0.3, z1);
     bd.aabox({ def: 'extTrim', pv: 'col:#8b8478' }, m.x0 - 0.5, top - 0.3, m.y0 - 0.5, m.x1 - 0.25, top, dy1 + 0.5);
-    addFloorRect(m.x0 - 0.5, m.y0 - 0.5, m.x1, dy1 + 0.5, top, `${rs}&brg`);
-    if (dy1 > m.y1) { bd.aabox('extTrim', m.x0 - 0.3, H.grade, dy1 - 0.2, m.x0 + 0.2, top - 0.3, dy1 + 0.3); addSolid(V(m.x0 - 0.3, 0, dy1 - 0.2), V(0.5, 0, 0), V(0, 0, 0.5), H.grade, top, `${rs}&brg`); }
-    const WR = { rail: 'extTrim', bal: 'extTrim' }, tg = `${rs}&brg`;
+    addFloorRect(m.x0 - 0.5, m.y0 - 0.5, m.x1, dy1 + 0.5, top, `${rs}&mdeck`);
+    if (dy1 > m.y1) { bd.aabox('extTrim', m.x0 - 0.3, H.grade, dy1 - 0.2, m.x0 + 0.2, top - 0.3, dy1 + 0.3); addSolid(V(m.x0 - 0.3, 0, dy1 - 0.2), V(0.5, 0, 0), V(0, 0, 0.5), H.grade, top, `${rs}&mdeck`); }
+    const WR = { rail: 'extTrim', bal: 'extTrim' }, tg = `${rs}&mdeck`, tgB = `${rs}&brg`, bdB = renoBat(tgB, 'roof'), tgF = `${rs}&mdeck&not:brg&not:rdk`, bdF = renoBat(tgF, 'roof');
     railing(bd, [m.x0 - 0.3, m.y0 - 0.3], [m.x1 - 0.4, m.y0 - 0.3], top, top, WR, tg, 'square', true, 3.0);
     railing(bd, [m.x0 - 0.3, dy1 + 0.3], [m.x1 - 0.4, dy1 + 0.3], top, top, WR, tg, 'square', true, 3.0);
-    railing(bd, [m.x0 - 0.3, m.y0 - 0.3], [m.x0 - 0.3, 23.0], top, top, WR, tg, 'square', false, 3.0);
-    railing(bd, [m.x0 - 0.3, 26.6], [m.x0 - 0.3, dy1 + 0.3], top, top, WR, tg, 'square', false, 3.0);
+    // west side: a gap where the footbridge lands; closed as a patio; none against an attached garage's gable
+    railing(bdB, [m.x0 - 0.3, m.y0 - 0.3], [m.x0 - 0.3, 23.0], top, top, WR, tgB, 'square', false, 3.0);
+    railing(bdB, [m.x0 - 0.3, 26.6], [m.x0 - 0.3, dy1 + 0.3], top, top, WR, tgB, 'square', false, 3.0);
+    railing(bdF, [m.x0 - 0.3, m.y0 - 0.3], [m.x0 - 0.3, dy1 + 0.3], top, top, WR, tgF, 'square', false, 3.0);
+    if (N) { const tf = `${rs}&on:rdeck&mdeck&furn`, KD = (x, z, r) => new Kit(renoBat(tf, 'f2'), tf).at(x, z, top, r); // patio furniture
+      item(KD(m.x0 + 2.2, m.y0 + 2.4, 60), (k) => patioChair(k), null, 'patio chair'); item(KD(m.x1 - 2.4, m.y0 + 2.2, -50), (k) => patioChair(k), null, 'patio chair');
+      item(KD((m.x0 + m.x1) / 2, m.y0 + 3.6, 0), (k) => sideTable(k), null, 'side table'); item(KD(m.x0 + 1.4, 25.2, 90), (k) => bench(k, 4.5, 1.5, '#8a6a4c'), null, 'bench'); }
   }
   RENO_ROOMS.push({ rs, level: 'f1', room });
   RENO_LABELS.push(...buildLabels(LM, renoGroup(rs, 'f1'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f1'), l)));
@@ -871,7 +884,7 @@ function buildMudroom(v, wide = false) {
 // 8 ft wide, in line with the house's north wall, from the garage's east wall to the mudN block: one heated room from the
 // car to the laundry. Bench and lockers down the north side, windows and a door to the courtyard on the south side.
 function buildHall(id) {
-  const g = GAR[id], rs = `mudH&gar:${id}`, m = MUDN, x0 = g.x1, x1 = m.x0, len = x1 - x0, b = renoBat(rs, 'f1'), br = renoBat(rs, 'roof');
+  const g = GAR[id], rs = `mudH&gar:${id}`, m = MUDN, x0 = g.x1, x1 = m.x0, len = x1 - x0, b = renoBat(rs, 'f1'), br = renoBat(`${rs}&not:mdeck`, 'roof');
   const none = len < 1; // garage E meets the block directly
   if (!none) {
   const rect = [[x0, HALL.y0], [x1, HALL.y0], [x1, HALL.y1], [x0, HALL.y1]];
