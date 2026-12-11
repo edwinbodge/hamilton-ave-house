@@ -1315,6 +1315,79 @@ function buildClosetAbove() {
   RENO_ROOMS.push({ rs, level: 'f2', room });
   RENO_LABELS.push(...buildLabels(L, renoGroup(rs, 'f2'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f2'), l)));
 }
+// Rear addition (mudv X): the whole back of the house carried 9 ft west under the same rear roof, two stories. Below, one
+// mudroom the full width of the house (laundry, cubbies, doors to the drive and to the garage / yard). Above, an office
+// at the south end and a walk-in closet at the north end, entered where the deck doors were. Garages E and F join
+// straight onto its west wall.
+const ADD = { x0: 64, x1: 73, y0: REAR.y0, y1: REAR.y1, wy: 20.4 };
+function buildAddition() {
+  const rs = 'mudX', m = ADD, F2 = H.f2, kr = H.kneeRear, pr = H.pitchRear, b = renoBat(rs, 'f1'), b2 = renoBat(rs, 'f2'), br = renoBat(rs, 'roof');
+  const EF = 'mudX&gar:E|mudX&gar:F', FREE = 'mudX&not:gar:E&not:gar:F';
+  const [o0, o1] = MUD_IN, rect = [[m.x0, m.y0], [m.x1, m.y0], [m.x1, m.y1], [m.x0, m.y1]], hAt = (y) => kr + pr * Math.min(y - REAR.y0, REAR.y1 - y);
+  // ---- ground floor
+  const LM = { ...LV.f1, floor: ENTRY, extBottom: H.grade - ENTRY, extTop: F2 - ENTRY, intTop: F2 - 0.5 - ENTRY, ceiling: F2 - 0.6 - ENTRY, sill: 3.2, head: 6.9, grille: 'dh', _foot: [], _holes: [] };
+  const room = roleRoom(LM, { name: 'Mudroom (new)', dims: "8'6\" x 26'6\" · laundry + cubbies · 3 steps up to the pantry", floor: null, wall: 'paint:#eeece6', poly: rect }, 0, 'mudX');
+  const wall = (L, w, rooms = [room]) => { CTX.rooms = rooms; CTX.foot = [rect]; buildWall(L, w); CTX.rooms = null; CTX.foot = null; };
+  const win = { g: 'dh', red: true, apron: true }, door = (o) => ({ style: 'half', color: RED, ...o });
+  wall(LM, [m.x0, m.y0, m.x1, m.y0, 'e', [[67.2, 69.8, 'w', win]], { rs }]);
+  // west wall: free-standing it has a door to the yard and two windows; with an attached garage, the garage's own wall
+  // (and its door) closes the stretch north of y = 30
+  wall(LM, [m.x0, m.y1, m.x0, m.y0, 'e', [[HALL.door - 1.4, HALL.door + 1.4, 'x', door({ hinge: 'lo', into: '+x' })], [19.4, 22.0, 'w', win], [32.2, 34.8, 'w', win]], { rs: FREE }]);
+  wall(LM, [m.x0, m.y1, m.x0, 30, 'e', [[32.2, 34.8, 'w', win]], { rs: EF }]);
+  wall(LM, [m.x1, m.y1, m.x0, m.y1, 'e', [[65.6, 68.4, 'x', door({ hinge: 'hi', into: '-y' })], [69.8, 72.2, 'w', win]], { rs }]);
+  wall(LV.f1, [73, SHAFT.y0, 73, BATH_Y, 'e', [[o0, o1, 'o', { head: 7.0, cased: true }]], { rs, bottom: ENTRY }], [...LV.f1._rooms, room]);
+  b.prism({ top: 'slate', side: 'foundation' }, rect, H.grade - 0.3, ENTRY); addFloorPoly(rect, [], ENTRY, rs);
+  for (let i = 0; i < 2; i++) { const xb = 72.83 - i * 0.95, xa = xb - 0.95, top = -(i + 1) * 0.6; b.aabox({ def: 'trim', pv: wood('#7a4f2e') }, xa, ENTRY, o0, xb, top, o1); addFloorRect(xa, o0, xb, o1, top, rs); }
+  for (const z of [o0 - 0.1, o1 + 0.1]) railing(b, [70.9, z], [72.8, z], ENTRY + 0.4, 0, wood('#5c3b26'), rs, 'hand');
+  b.poly('ceiling', rect, F2 - 0.6, [], true);
+  for (const z of [m.y0 + 3.5, 19, 28, m.y1 - 3.5]) recessed(new Kit(b, rs).at(m.x0 + 4.2, z, 0, 0), F2 - 0.6);
+  lockers(new Kit(b, rs).at(m.x0 + 0.6, m.y0 + 0.28, ENTRY, 0), 6.8, 4);
+  item(new Kit(b, rs).at(m.x1 - 0.28, 13.1, ENTRY, -90), (k) => stackedLaundry(k), null, 'stacked washer + dryer');
+  item(new Kit(b, rs).at(m.x1 - 0.28, 15.5, ENTRY, -90), (k) => laundrySink(k), null, 'laundry sink');
+  lockers(new Kit(b, rs).at(m.x1 - 0.28, 29.6, ENTRY, -90), 6.8, 4);
+  const ft = rs + '&furn', K1 = (x, z, r) => new Kit(renoBat(ft, 'f1'), ft).at(x, z, ENTRY, r);
+  item(K1(m.x0 + 3.9, 19.5, 90), (k) => rug(k, 9, 2.8, '#7c6a58', '#4b4038'));
+  item(K1(m.x0 + 2.0, 31.2, 90), (k) => bench(k, 4.5, 1.4, '#8a6a4c'), null, 'bench');
+  exteriorLantern(new Kit(b, rs).at(69.0, m.y1 + 0.27, ENTRY, 0), 6.2);
+  { const bw = renoBat(FREE, 'f1'); bw.aabox('floor:paving', m.x0 - 3.2, H.grade - 0.2, HALL.door - 1.8, m.x0 - 0.25, ENTRY - 0.28, HALL.door + 1.8); addFloorRect(m.x0 - 3.2, HALL.door - 1.8, m.x0 - 0.25, HALL.door + 1.8, ENTRY - 0.28, FREE); }
+  for (const [x, z] of [[m.x0, m.y0], [m.x0, m.y1]]) b.aabox('extTrim', x - 0.3, H.grade, z - 0.3, x + 0.3, F2 + kr, z + 0.3);
+  RENO_ROOMS.push({ rs, level: 'f1', room });
+  RENO_LABELS.push(...buildLabels(LM, renoGroup(rs, 'f1'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f1'), l)));
+  // ---- second floor
+  const L = { ...LV.f2, floor: F2, extBottom: 0, extTop: kr, intTop: 8, ceiling: 8, sill: 2.4, head: 6.4, grille: 'dh', _foot: [], _holes: [] };
+  const rc = [[m.x0, m.y0], [m.x1, m.y0], [m.x1, m.wy], [m.x0, m.wy]], ro = [[m.x0, m.wy], [m.x1, m.wy], [m.x1, m.y1], [m.x0, m.y1]];
+  const closet = roleRoom(L, { name: 'Walk-in Closet (new)', dims: "8'6\" x 10' · above the mudroom", floor: 'carpet:#cfc8bd', wall: 'paint:#f1efe9', poly: rc }, 0, 'wicX');
+  const office = roleRoom(L, { name: 'Office (new)', dims: "8'6\" x 17' · above the mudroom", floor: 'oak', wall: 'paint:#eef0ec', poly: ro }, 1, 'ofcX');
+  const w2 = (w, rooms) => { CTX.rooms = rooms; CTX.foot = [rect]; buildWall(L, w); CTX.rooms = null; CTX.foot = null; };
+  const w2w = { g: 'dh', red: true };
+  w2([m.x0, m.y0, m.x1, m.y0, 'e', [[67.2, 69.8, 'w', w2w]], { top: kr, rs }], [closet]);
+  w2([m.x0, m.wy, m.x0, m.y0, 'e', [], { slope: [F2 + hAt(m.wy), F2 + kr], rs }], [closet]);
+  w2([m.x0, 24, m.x0, m.wy, 'e', [], { slope: [F2 + hAt(24), F2 + hAt(m.wy)], rs }], [office]);
+  w2([m.x0, m.y1, m.x0, 24, 'e', [[31.2, 33.8, 'w', w2w], [34.4, 37.0, 'w', w2w]], { slope: [F2 + kr, F2 + hAt(24)], rs }], [office]);
+  w2([m.x1, m.y1, m.x0, m.y1, 'e', [[65.6, 68.2, 'w', w2w], [69.0, 71.6, 'w', w2w]], { top: kr, rs }], [office]);
+  w2([m.x0, m.wy, m.x1, m.wy, 'i', [[69.6, 72.2, 'd', { hinge: 'hi', into: '-y', style: 'panel2' }]], { rs }], [closet, office]);
+  b2.prism({ top: 'subfloor', bottom: 'ceiling', side: 'white' }, rect, F2 - 0.5, F2);
+  b2.poly(closet.floorKey, rc, F2 + 0.012); b2.poly(office.floorKey, ro, F2 + 0.012); addFloorPoly(rect, [], F2, rs);
+  for (const [x, z] of [[m.x0, m.y0], [m.x0, m.y1]]) b2.aabox('extTrim', x - 0.3, F2, z - 0.3, x + 0.3, F2 + kr, z + 0.3);
+  const yf = REAR.y0 + (8 - kr) / pr, yg = REAR.y1 - (8 - kr) / pr, C = (pts) => br.face('ceiling', pts, V(0, -1, 0));
+  C([V(m.x0, F2 + kr - 0.06, m.y0), V(m.x1, F2 + kr - 0.06, m.y0), V(m.x1, F2 + 8, yf), V(m.x0, F2 + 8, yf)]);
+  C([V(m.x0, F2 + 8, yf), V(m.x1, F2 + 8, yf), V(m.x1, F2 + 8, yg), V(m.x0, F2 + 8, yg)]);
+  C([V(m.x0, F2 + 8, yg), V(m.x1, F2 + 8, yg), V(m.x1, F2 + kr - 0.06, m.y1), V(m.x0, F2 + kr - 0.06, m.y1)]);
+  const E = F2 + kr + ROOFT;
+  roofMass(br, [[m.x0 - 1, m.y0 - 1], [m.x1, m.y0 - 1], [m.x1, m.y1 + 1], [m.x0 - 1, m.y1 + 1]], [{ o: [0, REAR.y0], up: [0, 1], h0: E, p: pr }, { o: [0, REAR.y1], up: [0, -1], h0: E, p: pr }], { skip: [1] });
+  for (const z of [m.y0 + 4, 24, 29, m.y1 - 4]) recessed(new Kit(b2, rs).at(68.5, z, 0, 0), F2 + 8);
+  const K2 = (x, z, r) => new Kit(renoBat(ft, 'f2'), ft).at(x, z, F2, r);
+  item(K2(m.x1 - 0.3, m.y0 + 0.7, -90), (k) => closetRun(k, 8.4, 3), null, 'hanging');
+  item(K2(m.x0 + 0.3, m.wy - 0.6, 90), (k) => closetRun(k, 8.8, 11), null, 'hanging');
+  item(K2(68.5, 15.2, 90), (k) => dresser(k, 4, { color: '#efece6', front: '#f4f2ec', h: 3.2 }), null, 'island dresser');
+  item(K2(68.6, m.y1 - 0.35, 180), (k) => officeDesk(k, 5.5), null, 'desk');
+  item(K2(68.6, m.y1 - 3.6, 0), (k) => officeChair(k), null, 'chair');
+  item(K2(m.x0 + 0.3, 29.5, 90), (k) => bookcase(k, 5.6, 5.4, 7, '#efece6'), null, 'bookcase');
+  item(K2(m.x1 - 2.0, 29.0, -90), (k) => armchair(k, { color: '#9a9a96', pillow: '#e9e5dc' }), null, 'armchair');
+  item(K2(68.5, 31.2, 0), (k) => rug(k, 6, 8, '#b9a595', '#7a5d52'));
+  for (const [r, name] of [[closet, 'wicX'], [office, 'ofcX']]) RENO_ROOMS.push({ rs, level: 'f2', room: r });
+  RENO_LABELS.push(...buildLabels(L, renoGroup(rs, 'f2'), [closet, office]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f2'), l)));
+}
 // Office option 5: a wall across the room 8 ft from its south end, with a door at the east side: a walk-in closet behind
 // it, the office (and the way to the primary bath) in front.
 function buildOfficeWall() {
@@ -1368,7 +1441,7 @@ export function buildRenovations() {
   for (const id of Object.keys(GAR)) buildGarage(id);
   buildMudroom('A'); buildMudroom('A', true); buildMudroom('N');
   for (const id of ['B', 'C', 'D', 'E', 'F']) buildHall(id);
-  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd(); buildClosetAbove(); buildOfficeWall(); buildBackFence();
+  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd(); buildClosetAbove(); buildAddition(); buildOfficeWall(); buildBackFence();
   buildYards();
   buildYardsMore();
   buildFront();
