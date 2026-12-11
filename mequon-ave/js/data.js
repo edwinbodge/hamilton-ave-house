@@ -106,7 +106,7 @@ export const HALL2 = 102;                 // 2nd floor: bedroom 1's west wall (t
 export const BATH_Y = 21.9, ENTRY_Y = 31.9; // bath | laundry wall, laundry | back entry wall
 export const BATH2_Y = 20.4;              // 2nd floor: primary bath | walk-in closet
 export const CHASE = { x1: 75.15, y1: 14.0 }; // 1st-floor bath, north-west corner: a closet whose door faces east (owner, 2026-12)
-export const STORE = { x0: 78.15, y1: 12.5 }; // ... and in its north-east corner an open storage recess of about the same size, facing south
+export const STORE = { x0: 79.0, y1: 13.15 }; // (about 2'8" square inside) // ... and in its north-east corner an open storage recess of about the same size, facing south
 export const SHAFT = { x1: 77.45, y0: 28.1, yN: 29.6 }; // basement stair's well; yN: its north end up to here can be decked over at counter height (on:niche)
 export const NICHE_H = 3.05;
 

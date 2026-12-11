@@ -201,18 +201,20 @@ function sofa(k, len, o = {}) {
 // L-shaped sectional: main run along local x from 0 to a (back at z = 0, facing +z) with an arm at x = 0; the return
 // runs from the x = a end along +z to b (back on the x = a side). Seat 18", depth 38", back 33".
 function sectional(k, a, b, o = {}) {
-  const d = 3.15, base = fab(o.color || '#6d6458'), cush = fab(o.cushion || o.color || '#766c60'), arm = 0.62;
-  k.soft(base, 0, 0.3, 0, a, 1.1, d, 0.12); k.soft(base, a - d, 0.3, d - 0.2, a, 1.1, b, 0.12);
-  k.soft(base, 0.05, 0.9, 0, a, 2.75, 0.85, 0.22); k.soft(base, a - 0.85, 0.9, 0.85, a, 2.75, b - 0.05, 0.22);
-  k.soft(base, 0, 0.9, 0.05, arm, 2.12, d, 0.24); k.soft(base, a - d, 0.9, b - arm, a - 0.05, 2.12, b, 0.24);
+  // o.d / o.seat / o.back / o.leg / o.arm override the body depth, seat height, overall height, leg height and arm width
+  const d = o.d || 3.15, S = o.seat || 1.5, B = o.back || 2.75, lg = o.leg || 0.3, base = fab(o.color || '#6d6458'), cush = fab(o.cushion || o.color || '#766c60'), arm = o.arm || 0.62;
+  if (o.leg) for (const [x, z] of [[0.25, 0.25], [0.25, d - 0.25], [a - 0.25, 0.25], [a - d + 0.25, d - 0.25], [a - 0.25, b - 0.25], [a - d + 0.25, b - 0.25], [a / 2, 0.25], [a / 2, d - 0.25]]) k.cyl(wood(o.legColor || '#5a3d2a'), x, z, 0.07, 0.09, 0, lg + 0.05, 10);
+  k.soft(base, 0, lg, 0, a, S - 0.4, d, 0.12); k.soft(base, a - d, lg, d - 0.2, a, S - 0.4, b, 0.12);
+  k.soft(base, 0.05, S - 0.6, 0, a, B, 0.85, 0.22); k.soft(base, a - 0.85, S - 0.6, 0.85, a, B, b - 0.05, 0.22);
+  k.soft(base, 0, S - 0.6, 0.05, arm, S + 0.62, d, 0.24); k.soft(base, a - d, S - 0.6, b - arm, a - 0.05, S + 0.62, b, 0.24);
   const nA = Math.max(1, Math.round((a - arm - 0.85) / 2.6)), wA = (a - arm - 0.85) / nA;
-  for (let i = 0; i < nA; i++) { const x = arm + i * wA; k.soft(cush, x + 0.03, 1.0, 0.75, x + wA - 0.03, 1.5, d + 0.03, 0.15); k.soft(cush, x + 0.05, 1.4, 0.6, x + wA - 0.05, 2.7, 1.2, 0.26); }
-  k.soft(cush, a - d + 0.03, 1.0, 0.75, a - 0.75, 1.5, d - 0.03, 0.15);                    // corner seat
+  for (let i = 0; i < nA; i++) { const x = arm + i * wA; k.soft(cush, x + 0.03, S - 0.5, 0.75, x + wA - 0.03, S, d + 0.03, 0.15); k.soft(cush, x + 0.05, S - 0.1, 0.6, x + wA - 0.05, B - 0.05, 1.2, 0.26); }
+  k.soft(cush, a - d + 0.03, S - 0.5, 0.75, a - 0.75, S, d - 0.03, 0.15);                    // corner seat
   const nB = Math.max(1, Math.round((b - d - arm) / 2.6)), wB = (b - d - arm) / nB;
-  for (let i = 0; i < nB; i++) { const z = d + i * wB; k.soft(cush, a - d - 0.03, 1.0, z + 0.03, a - 0.75, 1.5, z + wB - 0.03, 0.15); k.soft(cush, a - 1.2, 1.4, z + 0.05, a - 0.6, 2.7, z + wB - 0.05, 0.26); }
+  for (let i = 0; i < nB; i++) { const z = d + i * wB; k.soft(cush, a - d - 0.03, S - 0.5, z + 0.03, a - 0.75, S, z + wB - 0.03, 0.15); k.soft(cush, a - 1.2, S - 0.1, z + 0.05, a - 0.6, B - 0.05, z + wB - 0.05, 0.26); }
   const pc = o.pillows || ['#b48a5a', '#5d6b73'];
-  for (let i = 0; i < 2; i++) k.soft(fab(pc[i % pc.length]), i ? a - 2.3 : arm + 0.25, 1.5, 0.75, i ? a - 0.95 : arm + 1.6, 2.75, 1.1, 0.2);
-  k.solid(0, 0, a, d, 0, 2.8); k.solid(a - d, d, a, b, 0, 2.8);
+  for (let i = 0; i < 2; i++) k.soft(fab(pc[i % pc.length]), i ? a - 2.3 : arm + 0.25, S, 0.75, i ? a - 0.95 : arm + 1.6, S + 1.25, 1.1, 0.2);
+  k.solid(0, 0, a, d, 0, B + 0.05); k.solid(a - d, d, a, b, 0, B + 0.05);
 }
 function armchair(k, o = {}) { // centered, faces +z
   const w = 2.7, d = 2.9, c = fab(o.color || '#ebe6dc');
@@ -1946,8 +1948,8 @@ export function buildFixtures(bats) {
     k.solid(-2.85, 0, -2.5, 2.8, 0, C1);
   }, 'tub');
   put('f1', 80.75, 21.32, 180, (k) => { vanity(k, 2.67, 1, { ...NAVY, top: QUARTZ, faucet: 'chrome', mirror: false, d: 1.5 }); discZ(k, 'chrome', 0, 5.4, 1.34, 0, 0.05, 28); discZ(k, 'mirror', 0, 5.4, 1.28, 0.05, 0.07, 28); }, 'vanity');
-  put('f1', 76.65, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
-  put('f1', 80.4, 9.72, 0, (k) => linenShelves(k, 3.1), 'storage shelves');
+  put('f1', 77.05, 9.75, 0, (k) => swap(k, { glb: 'Toilet03', back: true }, toilet));
+  put('f1', 81.0, 9.72, 0, (k) => { k.box('trim', -1.2, 2.9, 0, 1.2, 3.0, 2.1); k.box('trim', -1.2, 2.7, 0, 1.2, 2.9, 0.08); for (const [x, c] of [[-0.6, '#f4f2ec'], [0.45, '#b9c8d4']]) k.soft(fab(c), x - 0.45, 3.0, 0.3, x + 0.45, 3.45, 1.5, 0.08); k.solid(-1.2, 0, 1.2, 2.1, 2.7, 3.0); }, 'storage shelf'); // one shelf across the recess at waist height, about 80% of its depth
   can('f1', 78.5, 14.6, C1); can('f1', 75.8, 20.0, C1);
   // ---- laundry (photos 10-11): top-load washer + dryer under the west window with a ledge behind them (they go when
   // the mudroom addition opens that wall; a stacked pair on the north wall takes their place, where the first 2.5 ft
@@ -2035,7 +2037,7 @@ export function buildFurniture(bats) {
   { // T2: the owners' white Burrow sectional (103" x 73") in the south-east corner: the long side under the street windows, the chaise facing the TV
     const L = lv('T2'); tvWall(L, 106.3);
     L(106.2, 22.4, 0, (k) => rug(k, 9, 8.5, '#b9a595', '#7a5d52'));
-    L(113.2, 19.1, -90, (k) => sectional(k, 8.58, 6.08, { color: '#efece5', cushion: '#f5f3ee', pillows: ['#cbb9a2', '#56606e'] }), 'sectional'); // the owners' Burrow: 103" long, 73" chaise, white
+    L(113.2, 19.1, -90, (k) => sectional(k, 8.5625, 6.0625, { d: 3.1, seat: 1.427, back: 2.625, leg: 0.427, arm: 0.5, color: '#efece5', cushion: '#f5f3ee', pillows: ['#cbb9a2', '#56606e'] }), 'sectional'); // the owners' Burrow Union 4-seat sectional, to Burrow's published size: 102.75" L x 72.75" D x 31.5" H, seat 17.125" high and 27" deep, 5.125" legs (body depth and arm width are not published: assumed 37" and 6"), white
     L(107.4, 21.6, 0, (k) => ottoman(k, 3.2, 2.4, '#8a6a4c'), 'ottoman');
     L(101.6, 22.0, face(1, 0.2), (k) => swap(k, { glb: 'Chair12', w: 2.6 }, (h) => barrelChair(h)), 'armchair');
     L(103.9, 26.6, 0, (k) => stoolTable(k), 'sideTable');
