@@ -86,7 +86,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const state = {
   view: 'ext', labels: true, furniture: true, mode: 'orbit', layout: 'T2', garage: 'Q', link: '0', yard: 'D', drive: 'far', lane: 'solid', surf: 'concrete', mudv: 'N', mwide: '1', mlaundry: 'T', gdoors: 'W', groof: 'H', upuse: 'R', ubath: '1', office: '0',
-  reno: { mud: true, front: true, niche: true, gymx: false, fence: true, xst: false, rdeck: false }, // the page opens on the suggested plan
+  reno: { mud: true, front: true, niche: true, gymx: false, fence: true, xst: false, rdeck: false, scul: true }, // the page opens on the suggested plan
   style: { ...STYLE_PRESETS[DEFAULT_PRESET].values },
   ext: { ...EXT_PRESETS.listed.values, garageDoor: '#3a3835' },
 };
@@ -158,10 +158,11 @@ $('#panel-toggle').addEventListener('click', () => document.body.classList.toggl
 // ------------------------------------------------------------------ renovations
 const renoSets = [...renos, ...(site.userData.renos || [])];
 // labels of as-built rooms a renovation relabels
-const HIDE_LABELS = [];
+const HIDE_LABELS = [['scul', /^(Back Entry|Pantry & Laundry)$/]];
 // exterior finishes come from the exterior style (exterior.js); the facade renovations pick their matching preset
 function applyReno() {
   state.reno.mud = state.mudv !== '0';
+  if (state.mudv === '0') state.reno.scul = false; // the scullery pantry takes the back door, so it needs a mudroom
   applyFinish('drive', { concrete: 'paving', asphalt: 'asphalt', cobble: 'cobble' }[state.surf]);
   for (const g of renoSets) g.visible = activeTag(g.userData.rs);
   document.querySelectorAll('[data-reno]').forEach((el) => { el.checked = !!state.reno[el.dataset.reno]; });
@@ -174,6 +175,7 @@ function applyReno() {
 document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('change', () => {
   state.reno[el.dataset.reno] = el.checked;
   if (el.dataset.reno === 'rdeck' && el.checked) { if (state.mudv === '0' || state.mudv === 'X') state.mudv = 'N'; if (state.office === '4') state.office = '0'; if (state.mudv === 'H' && !'EF'.includes(state.garage)) state.mudv = 'N'; } // the roof patio sits on the mudroom block
+  if (el.dataset.reno === 'scul' && el.checked && state.mudv === '0') state.mudv = 'N'; // the scullery takes the back door, so it needs a mudroom
   if (el.dataset.reno === 'gymx' && el.checked) { state.mudv = 'N'; state.link = '0'; } // the gym addition hangs off the north mudroom
   if (el.dataset.reno === 'xst' && el.checked) { if (!'HR'.includes(state.garage)) state.garage = 'H'; state.groof = 'H'; state.link = '0'; if (state.mudv === 'H') state.mudv = 'N'; } // the stair bump needs the north-west corner and the rear gable
   // the two exterior looks are alternatives
@@ -187,7 +189,7 @@ document.querySelectorAll('[data-reno]').forEach((el) => el.addEventListener('ch
 }));
 // Two recommended plans, each a whole checklist of options, plus "as listed". A = garage Q in the south-west corner at the end
 // of the drive; B = garage H in the north-west corner (where the old garage is) with the drive curving over to it.
-const PLAN_BASE = { reno: ['mud', 'front', 'niche', 'fence'], link: '0', yard: 'D', mudv: 'N', mlaundry: 'T', layout: 'T2', drive: 'far', gdoors: 'W', groof: 'H' };
+const PLAN_BASE = { reno: ['mud', 'front', 'niche', 'fence', 'scul'], link: '0', yard: 'D', mudv: 'N', mlaundry: 'T', layout: 'T2', drive: 'far', gdoors: 'W', groof: 'H' };
 // C and D are the ambitious ones: the three-car garage E joined onto the house through the mudroom (C), or through a
 // two-story rear addition with an office and closet above the mudroom (D)
 const PLANS = { A: { ...PLAN_BASE, garage: 'Q' }, B: { ...PLAN_BASE, garage: 'H', drive: 'old' }, C: { ...PLAN_BASE, reno: [...PLAN_BASE.reno, 'rdeck'], garage: 'E', mudv: 'H' }, D: { ...PLAN_BASE, garage: 'E', mudv: 'X' } };

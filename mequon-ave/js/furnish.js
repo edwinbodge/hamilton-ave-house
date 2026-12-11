@@ -1968,10 +1968,10 @@ export function buildFixtures(bats) {
     baseCab(k, 0, len, CREAM); k.box(QUARTZ, 0, 2.92, 0, len, 3.05, 2.06); k.solid(0, 0, len, 2.06, 0, 3.05);
     k.box(wood('#4a3224'), 0.15, 5.0, 0, len - 0.15, 5.14, 0.8);
     for (const [x, c] of [[0.7, '#e9e5dc'], [1.3, '#c9b08a'], [2.8, '#8f9a8a']]) k.cyl('col:' + c, x, 0.4, 0.18, 0.2, 5.14, 5.7, 10);
-  }, 'laundry cabinets');
+  }, 'laundry cabinets', 'off:scul'); // (the wall behind this run comes out for the scullery pantry)
   can('f1', 78, 24, C1); can('f1', 80, 28.6, C1);
   // ---- back entry (floor at grade, three steps below the kitchen): bench + hooks on the laundry wall
-  put('f1', 73.3, 35.9, 90, (k) => benchHooks(k, 3.6), 'bench', null, ENTRY);
+  { const [lx, lz] = P('f1', 73.3, 35.9); item(new Kit(renoBat('off:scul', 'f1'), 'off:scul').at(lx, lz, ENTRY, 90), (k) => benchHooks(k, 3.6), null, 'bench'); } // (gone when the entry becomes the scullery pantry)
   put('f1', 77.5, 35, 0, (k) => flushDome(k, C1 - ENTRY), 'flushDome', { ceil: C1 - ENTRY }, ENTRY);
 
   // ================================================================ 2nd floor (8 ft flat ceilings, lower under the roof slopes)
@@ -2079,7 +2079,7 @@ export function buildFurniture(bats) {
   // ---- bath, laundry, back entry: bath mat, a small print over the laundry machines' wall, boot tray by the back door
   place('f1', 76.2, 17.4, 0, (k) => rug(k, 3.2, 2.0, '#e9e3d6', '#d9d1c0'));
   place('f1', 77.2, 21.68, 0, (k) => framedArt(k, 1.6, 1.3, 5.0, { frame: '#1d1d1f', paper: '#3a3a3a', mat: 0.2, bands: [['#6b6a60', 0, 0.45], ['#a9a798', 0.45, 1]] }), 'art');
-  place('f1', 78.2, 31.95, 0, (k) => { k.box('col:#2b2b2c', -1.2, 0, 0, 1.2, 0.08, 1.1); for (const [x, c] of [[-0.75, '#5a4632'], [-0.3, '#5a4632'], [0.45, '#2f3d2f'], [0.9, '#2f3d2f']]) { k.soft('col:' + c, x - 0.17, 0.08, 0.15, x + 0.17, 0.5, 0.95, 0.1); k.soft('col:' + c, x - 0.16, 0.3, 0.15, x + 0.16, 1.2, 0.5, 0.1); } }, 'boot tray', ENTRY);
+  { const [lx, lz] = P('f1', 78.2, 31.95); item(new Kit(renoBat('off:scul', 'f1'), 'off:scul').at(lx, lz, ENTRY, 0), (k) => { k.box('col:#2b2b2c', -1.2, 0, 0, 1.2, 0.08, 1.1); for (const [x, c] of [[-0.75, '#5a4632'], [-0.3, '#5a4632'], [0.45, '#2f3d2f'], [0.9, '#2f3d2f']]) { k.soft('col:' + c, x - 0.17, 0.08, 0.15, x + 0.17, 0.5, 0.95, 0.1); k.soft('col:' + c, x - 0.16, 0.3, 0.15, x + 0.16, 1.2, 0.5, 0.1); } }, null, 'boot tray'); }
 
   // ================================================================ 2nd floor
   // ---- bedroom 2 (front, photo 18): queen bed with a low cream headboard on the north knee wall, gray duvet, black

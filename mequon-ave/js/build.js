@@ -735,10 +735,10 @@ function buildStairs(bats) {
     const y0 = ENTRY_Y + 0.17, y1 = CORE.y1 - 0.17, rr = -ENTRY / 3; // (the steps are as wide as the entry)
     for (let i = 0; i < 2; i++) {
       const xb = XR - 0.17 - i * 0.95, xa = xb - 0.95, top = -(i + 1) * rr;
-      bats.f1.aabox({ def: 'trim', pv: 'wood:#7a4f2e' }, xa, ENTRY, y0, xb, top, y1);
-      addFloorRect(xa, y0, xb, y1, top, 'f1');
+      renoBat('off:scul', 'f1').aabox({ def: 'trim', pv: 'wood:#7a4f2e' }, xa, ENTRY, y0, xb, top, y1);
+      addFloorRect(xa, y0, xb, y1, top, 'off:scul');
     }
-    railing(bats.f1, [XR - 2.05, y0 + 0.08], [XR - 0.2, y0 + 0.08], ENTRY + 0.4, 0, 'wood:#5c3b26', 'f1', 'hand');
+    railing(renoBat('off:scul', 'f1'), [XR - 2.05, y0 + 0.08], [XR - 0.2, y0 + 0.08], ENTRY + 0.4, 0, 'wood:#5c3b26', 'off:scul', 'hand');
   }
 }
 

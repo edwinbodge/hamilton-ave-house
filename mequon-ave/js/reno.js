@@ -10,7 +10,7 @@
 //   yard:A | yard:B | yard:C        yard plans: fire pit (Solo Stove + Adirondack chairs), play area, pergola, garden beds
 //   on:front                        front yard: deeper planted beds, picket fence, paver walk, an ornamental tree
 import * as THREE from 'three';
-import { H, ROOFT, ENTRY, DECK, LOT, SHAFT, BATH_Y, NICHE_H, REAR } from './data.js';
+import { H, ROOFT, ENTRY, DECK, LOT, SHAFT, BATH_Y, NICHE_H, REAR, ENTRY_Y, SCUL_Y } from './data.js';
 import { Kit, V, addFloorPoly, addFloorRect, addSolid, swap, item, Batcher, PHYS, pip } from './geom.js';
 import { LV, CTX, renoBat, renoGroup, roleRoom, buildWall, buildLabels, railing, roofMass, gableFill, gablePeak, dentilBand } from './build.js';
 import {
@@ -1401,6 +1401,44 @@ function buildAddition() {
   for (const [r, name] of [[closet, 'wicX'], [office, 'ofcX']]) RENO_ROOMS.push({ rs, level: 'f2', room: r });
   RENO_LABELS.push(...buildLabels(L, renoGroup(rs, 'f2'), [closet, office]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f2'), l)));
 }
+// Scullery pantry (on:scul): once the mudroom is the back door, the old back entry is floored over at the kitchen's
+// level and joined to the pantry: one walk-through room behind the kitchen with a second sink, a second fridge and
+// open shelving. The basement stair gains three steps and a landing in the entry's west strip, so it now starts in
+// the scullery's south-west corner. Walls: data.js (on:scul).
+function buildScullery() {
+  const rs = 'on:scul', b = renoBat(rs, 'f1'), X1 = REAR.x1, S1 = REAR.y1, sx = SHAFT.x1;
+  const poly = [[73, BATH_Y], [X1, BATH_Y], [X1, S1], [73, S1], [73, SCUL_Y], [sx, SCUL_Y], [sx, SHAFT.y0], [73, SHAFT.y0]];
+  const LM = { ...LV.f1, _foot: [], _holes: [] };
+  const room = roleRoom(LM, { name: 'Scullery Pantry (new)', dims: "8'6\" x 15'6\" · sink + second fridge · walk-through", floor: 'oak', wall: 'paint:#f1efe9', poly }, 0, 'scul');
+  const over = [[sx, ENTRY_Y], [X1, ENTRY_Y], [X1, S1], [73, S1], [73, SCUL_Y], [sx, SCUL_Y]];
+  b.prism({ top: room.floorKey || 'floor:oak', bottom: 'joist', side: 'white' }, over, -0.6, 0); addFloorPoly(over, [], 0, rs);
+  for (let i = 0; i < 2; i++) { const z1 = SCUL_Y - i * 0.9, z0 = z1 - 0.9, top = -(i + 1) * 0.6; b.aabox({ def: 'trim', pv: wood('#7a4f2e') }, 73.3, ENTRY, z0, sx - 0.17, top, z1); addFloorRect(73.3, z0, sx - 0.17, z1, top, rs); }
+  railing(b, [sx - 0.3, ENTRY_Y + 0.6], [sx - 0.3, SCUL_Y], ENTRY + 0.5, 0, wood('#5c3b26'), rs, 'hand');
+  railing(b, [73.2, SCUL_Y + 0.05], [sx - 3.3, SCUL_Y + 0.05], 0, 0, { rail: wood('#5c3b26'), bal: 'white' }, rs, 'square', false, 3.0);
+  // south wall: a short sink run (it stops 21 in short of the stair wall, which is the way onto the stair's landing)
+  item(new Kit(b, rs).at(X1 - 0.2, S1 - 0.2, 0, 180), (k) => {
+    const len = 2.5; baseRun(k, 0, len); counterTop(k, 0, len); upperRun(k, 0, len);
+    k.box('steel', 0.45, 3.0, 0.45, 2.05, 3.09, 1.7); k.box('col:#3a3d40', 0.55, 2.75, 0.55, 1.95, 3.091, 1.6); k.cyl('black', 1.25, 0.28, 0.05, 0.04, 3.08, 4.0, 8); k.box('black', 1.21, 3.92, 0.28, 1.29, 4.0, 0.9);
+    k.solid(0, 0, len, 2.1, 0, 3.08);
+  }, null, 'scullery sink');
+  // west wall, between the mudroom steps and the stair: a second fridge
+  item(new Kit(b, rs).at(73.17, SHAFT.y0 - 0.2, 0, 90), (k) => {
+    const w = 2.2; k.box('steel', 0, 0.06, 0, w, 6.6, 2.2); k.box('black', 0.05, 0, 0.3, w - 0.05, 0.06, 2.1); k.box('col:#7d8184', 0.02, 2.2, 2.2, w - 0.02, 2.23, 2.21); k.box('chrome', w - 0.3, 2.8, 2.26, w - 0.24, 5.4, 2.33); k.box('chrome', 0.5, 1.9, 2.26, w - 0.5, 1.96, 2.33);
+    k.solid(0, 0, w, 2.2, 0, 6.6);
+  }, null, 'second fridge');
+  // the stair wall: five open shelves, floor to ceiling
+  item(new Kit(b, rs).at(sx + 0.17, 32.8, 0, 90), (k) => { // (they stop 2 ft short of the wall's end: that is the way round to the stair's landing)
+    const len = 32.8 - (SHAFT.yN + 0.4);
+    for (const y of [1.3, 2.7, 4.1, 5.5, 6.9]) shelf(k, 0, len, y);
+    let r = 7; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647), cols = ['#e9e5dc', '#c9b08a', '#8f9a8a', '#b9783f', '#f4f2ec', '#6f7f8c'];
+    for (const y of [1.45, 2.85, 4.25, 5.65]) for (let x = 0.3; x < len - 0.4; x += 0.55 + rnd() * 0.3) { const h = 0.45 + rnd() * 0.5; k.cyl('col:' + cols[Math.floor(rnd() * cols.length)], x, 0.45, 0.17, 0.19, y, y + h, 10); }
+    k.solid(0, 0, len, 0.9, 0, 7.1);
+  }, null, 'pantry shelves');
+  item(new Kit(renoBat(rs + '&furn', 'f1'), rs + '&furn').at(79.9, 33.4, 0, 90), (k) => rug(k, 5.5, 2.2, '#b99a86', '#7c4a3c'));
+  recessed(new Kit(b, rs).at(79.8, 34.6, 0, 0), H.ceil1 - 0.02);
+  RENO_ROOMS.push({ rs, level: 'f1', room });
+  RENO_LABELS.push(...buildLabels(LM, renoGroup(rs, 'f1'), [room]).map((l) => ((l.userData.rs = rs), (l.userData.level = 'f1'), l)));
+}
 // Office option 5: a wall across the room 8 ft from its south end, with a door at the east side: a walk-in closet behind
 // it, the office (and the way to the primary bath) in front.
 function buildOfficeWall() {
@@ -1454,7 +1492,7 @@ export function buildRenovations() {
   for (const id of Object.keys(GAR)) buildGarage(id);
   buildMudroom('A'); buildMudroom('A', true); buildMudroom('N');
   for (const id of ['B', 'C', 'D', 'E', 'F']) buildHall(id);
-  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd(); buildClosetAbove(); buildAddition(); buildOfficeWall(); buildBackFence();
+  buildLinks(); buildPadWalks(); buildGarageLandscape(); buildNiche(); buildGymAdd(); buildClosetAbove(); buildAddition(); buildScullery(); buildOfficeWall(); buildBackFence();
   buildYards();
   buildYardsMore();
   buildFront();
