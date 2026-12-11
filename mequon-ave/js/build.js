@@ -615,7 +615,7 @@ function buildFloors(L, bats) {
   for (const r of L._rooms) {
     if (!r.floorKey || r.void) continue;
     const holes = L._holes.filter((h) => h.some(([hx, hz]) => pip(r.pts, hx, hz)));
-    bat.poly(r.floorKey, r.pts, r.y + 0.012, holes);
+    (r.rs ? renoBat(r.rs, L.id) : bat).poly(r.floorKey, r.pts, r.y + 0.012, holes);
   }
   if (L.id === 'b') {
     for (const f of L._foot) { bat.prism({ top: 'floor:concrete', side: 'foundation' }, f, L.floor - 0.4, L.floor); addFloorPoly(f, [], L.floor, 'b'); }
@@ -626,8 +626,8 @@ function buildFloors(L, bats) {
     addFloorPoly(slab, L._holes, 0, 'f1');
     // back entry: a landing at grade (three steps below the kitchen)
     const en = ftPoly(L.entry);
-    bat.prism({ top: 'subfloor', bottom: 'joist', side: 'white' }, en, ENTRY - 0.6, ENTRY);
-    addFloorPoly(en, [], ENTRY, 'f1');
+    renoBat('not:sculB', 'f1').prism({ top: 'subfloor', bottom: 'joist', side: 'white' }, en, ENTRY - 0.6, ENTRY); // (scullery layout B puts the basement stair here)
+    addFloorPoly(en, [], ENTRY, 'not:sculB');
     // porch: concrete deck on a parged base, four risers above the walk
     const po = ftPoly(L.porch);
     bat.prism({ top: 'floor:paving', side: 'foundation' }, po, H.grade - 0.4, -0.12);

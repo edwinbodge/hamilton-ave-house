@@ -5,7 +5,7 @@
 // data.js; the planting right around the house (beds, yews, arborvitae, patio, fence) from the listing photos.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LEVELS, LOT, STREET, STREETS, NEIGHBORS, TREES, GROUND, X_AZ, ARBORVITAE, OLD_GARAGE, H, toFt, AREAWAY } from './data.js';
+import { LEVELS, LOT, STREET, STREETS, NEIGHBORS, TREES, GROUND, X_AZ, ARBORVITAE, OLD_GARAGE, H, toFt } from './data.js';
 import { Batcher, Kit, V, addFloorPoly, addSolid, pip } from './geom.js';
 import { TERRAIN_BOX } from './terrain.js';
 
@@ -726,7 +726,6 @@ export function buildSite() {
   const sx0 = STREET.curb, sx1 = sx0 + STREET.width;
   const bLevel = LEVELS.find((l) => l.id === 'b');
   const holes = [bLevel.footprint[0].map(([x, y]) => toFt(bLevel.map(x, y)))];
-  const AW = AREAWAY, awRect = [[AW.x0 - 0.35, AW.y0 - 0.35], [AW.x1, AW.y0 - 0.35], [AW.x1, AW.y1 + 0.35], [AW.x0 - 0.35, AW.y1 + 0.35]]; // the outside basement stairwell (scullery layout B)
   const W = 420;
   const near = [[-W, -W], [sx0, -W], [sx0, W], [-W, W]], far = [[sx1, -W], [W, -W], [W, W], [sx1, W]];
   // the lawn is a grid (3 ft cells over the surveyed area, coarser beyond) so it can be draped over the lidar heights:
@@ -735,16 +734,14 @@ export function buildSite() {
     const TB = TERRAIN_BOX, xl = new Set([-W, -220, -110, -60, -40, 170, sx0, sx1, 200, 300, W]), yl = new Set([-W, -220, -110, -50, -25, 95, 130, 250, W]);
     for (let x = TB.x0; x <= TB.x1 + 1e-6; x += 3) xl.add(x); for (let y = TB.y0; y <= TB.y1 + 1e-6; y += 3) yl.add(y);
     for (const [x, y] of holes[0]) { xl.add(x); yl.add(y); }
-    for (const x of [AW.x0 - 0.35, AW.x1]) xl.add(x); for (const y of [AW.y0 - 0.35, AW.y1 + 0.35]) yl.add(y);
     const xa = [...xl].sort((a, b) => a - b), ya = [...yl].sort((a, b) => a - b);
     for (let i = 0; i < xa.length - 1; i++) for (let j = 0; j < ya.length - 1; j++) {
       const x0 = xa[i], x1 = xa[i + 1], y0 = ya[j], y1 = ya[j + 1], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      if (x1 - x0 < 0.01 || y1 - y0 < 0.01 || (cx > sx0 && cx < sx1) || pip(holes[0], cx, cy) || pip(awRect, cx, cy)) continue;
+      if (x1 - x0 < 0.01 || y1 - y0 < 0.01 || (cx > sx0 && cx < sx1) || pip(holes[0], cx, cy)) continue;
       bat.face('grass', [V(x0, G - 0.05, y0), V(x0, G - 0.05, y1), V(x1, G - 0.05, y1), V(x1, G - 0.05, y0)], V(0, 1, 0)); // a hair low, so paving draped on a different mesh never dips under it
     }
   }
-  addFloorPoly(near, [...holes, awRect], G, 'site'); addFloorPoly(far, [], G, 'site');
-  { const t = tagged('not:sculB'); t.b.face('grass', [V(awRect[0][0], G - 0.05, awRect[0][1]), V(awRect[3][0], G - 0.05, awRect[3][1]), V(awRect[2][0], G - 0.05, awRect[2][1]), V(awRect[1][0], G - 0.05, awRect[1][1])], V(0, 1, 0)); t.done(); addFloorPoly(awRect, [], G, 'not:sculB'); } // the stairwell's patch of lawn
+  addFloorPoly(near, holes, G, 'site'); addFloorPoly(far, [], G, 'site');
   bat.poly('asphalt', [[sx0, -W], [sx1, -W], [sx1, W], [sx0, W]], G - 0.3);
   for (const xc of [sx0, sx1]) bat.aabox('col:#c4c1b8', xc - (xc === sx0 ? 1.2 : 0), G - 0.3, -W, xc + (xc === sx0 ? 0 : 1.2), G + 0.02, W);
   addFloorPoly([[sx0, -W], [sx1, -W], [sx1, W], [sx0, W]], [], G - 0.3, 'site');
@@ -778,8 +775,8 @@ export function buildSite() {
   bed(frontBed.b, rounded([[99.6, 11.5], [118.6, 11.5, 2], [118.6, 15.6], [99.6, 15.6]]));
   frontBed.done();
   // AC condenser and the trash carts at the back of the house (photos 0572, 0579)
-  // (scullery layout B puts the outside basement stair there: the condenser moves north of it, the green cart beside the yellow one)
-  for (const [rs, cx, cz, gx, gz] of [['not:sculB', 70.6, 33.6, 71.6, 36.6], ['sculB', 71.2, 31.4, 69.1, 39.4]]) {
+  // (scullery layout B makes the back entry's west window the basement door: the condenser moves north of it, the green cart beside the yellow one)
+  for (const [rs, cx, cz, gx, gz] of [['not:sculB', 70.6, 33.6, 71.6, 36.6], ['sculB', 71.2, 31.2, 69.1, 39.4]]) {
     const t = tagged(rs);
     { const k = new Kit(t.b, rs).at(cx, cz, G, 0);
       k.cbox('col:#9a9893', 0, 0, 3.0, 3.0, 0, 0.3); k.cbox('col:#3b3d3e', 0, 0, 2.4, 2.4, 0.3, 2.9); k.cbox('col:#2a2b2c', 0, 0, 2.5, 2.5, 2.9, 3.0);

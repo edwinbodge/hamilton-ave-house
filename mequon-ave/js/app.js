@@ -363,7 +363,7 @@ function activeTag(tag) {
     const rd = !!state.reno.rdeck && mud && !X && state.office !== '4' && (!hall || 'EF'.includes(state.garage)), brg = state.link === 'bridge' && north && !hall;
     if (tag === 'mdeck') return brg || rd; // a flat roof deck on the mudroom: for the footbridge, or as a patio (on:rdeck)
     if (tag === 'rdk') return rd && hall && !brg; // ... reached from an attached garage's rec room as well
-    const sB = state.scul === 'B' && mud && !X; // the outside basement stair (the rear addition would sit on it, so there it falls back to A)
+    const sB = state.scul === 'B' && mud; // the outside basement stair (the rear addition would sit on it, so there it falls back to A)
     if (tag === 'sculB') return sB;
     if (tag === 'sculA') return !!state.reno.scul && !sB;
     if (tag === 'mudX') return X;

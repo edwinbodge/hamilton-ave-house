@@ -103,7 +103,7 @@ export const STAIRS = {
 export const CLOSET = { x0: 91.3, x1: 96.63, front: 96.8, back: 2.2 };
 export const WELL = 87.2;                 // 2nd floor: the stair opening starts here (the wall between the hall and the vestibule)
 export const HALL2 = 102;                 // 2nd floor: bedroom 1's west wall (the cross hall is x XW-102)
-export const AREAWAY = { x0: 64.0, x1: 73, y0: 33.8, y1: 37.4, land: 66.2, foot: 71.8, top: -2.3 }; // scullery layout B: the basement stair moved outside, in a covered stairwell against the back wall
+export const BSTAIR = { y0: 34.5, land: 75.4, foot: 81.63 }; // scullery layout B: the basement stair rebuilt along the back entry's south wall, entered from outside
 export const SCUL_Y = 34.7; // scullery pantry (on:scul): the basement stair's new top landing starts here
 export const BATH_Y = 21.9, ENTRY_Y = 31.9; // bath | laundry wall, laundry | back entry wall
 export const BATH2_Y = 20.4;              // 2nd floor: primary bath | walk-in closet
@@ -122,8 +122,7 @@ export const LEVELS = [
       [113.5, 16, 113.5, 32, 'e', [[22.6, 25.4, 'w', { g: 'cs', block: true }]]],
       [113.5, 32, XW, 32, 'e'], [XW, 32, XW, S, 'e'],
       [XW, S, 73, S, 'e', [[85.4, 88.6, 'w', { g: 'cs', block: true }], [74.7, 77.5, 'v', { sill: 6.4, head: 7.3 }]]],
-      [73, S, 73, N, 'e', [[26.8, 29.8, 'w', { g: 'cs', block: true }], [15.8, 18.2, 'w', { g: 'cs', block: true }]], { rs: 'not:sculB' }],
-      [73, S, 73, N, 'e', [[34.3, 37.0, 'x', { hinge: 'lo', into: '+x', style: 'half', color: '#6e2a2a' }], [26.8, 29.8, 'w', { g: 'cs', block: true }], [15.8, 18.2, 'w', { g: 'cs', block: true }]], { rs: 'sculB' }], // (scullery layout B: the basement door, at the foot of the outside stair)
+      [73, S, 73, N, 'e', [[26.8, 29.8, 'w', { g: 'cs', block: true }], [15.8, 18.2, 'w', { g: 'cs', block: true }]]],
       // partition under the kitchen / stair wall, with the furnace + water heater behind it
       [XR, YB, XW, YB, 'i', [[82.8, 85.8, 'o', { head: 6.6 }]]],
     ],
@@ -148,14 +147,17 @@ export const LEVELS = [
       [XW, S, XR, S, 'e', [[88.3, 91.0, 'w', DH]]],                                        // kitchen window (2852)
       [XR, S, 73, S, 'e', [[74.7, 77.5, 'x', { hinge: 'hi', into: '-y', style: 'half', color: '#f2f0ea', drop: ENTRY }]], { rs: 'off:scul' }], // back entry door, at grade (driveway side)
       [XR, S, 73, S, 'e', [[74.8, 77.4, 'w', DH]], { rs: 'on:scul' }],                      // (scullery pantry: the back door becomes a window over the stair's landing)
-      [73, S, 73, ENTRY_Y, 'e', [[33.7, 36.1, 'w', { g: 'dh', red: true }]]],               // window at the end of the back entry
+      [73, S, 73, ENTRY_Y, 'e', [[33.7, 36.1, 'w', { g: 'dh', red: true }]], { rs: 'not:sculB' }],
+      [73, S, 73, ENTRY_Y, 'e', [[34.75, 37.35, 'x', { hinge: 'lo', into: '-x', style: 'half', color: '#f2f0ea', drop: ENTRY }]], { rs: 'sculB' }], // (scullery layout B: that window becomes the outside door to the basement stair)
+      [73, BSTAIR.y0, XR, BSTAIR.y0, 'i', [], { rs: 'sculB', bottom: ENTRY }],                                     // (... and the stair is walled off from the pantry)               // window at the end of the back entry
       [73, ENTRY_Y, 73, SHAFT.y0, 'e'],                                                    // beside the basement stair
       [73, SHAFT.y0, 73, BATH_Y, 'e', [[23.4, 25.1, 'w', { g: 'dh', sill: 3.9 }]], { rs: 'off:mud' }], // laundry window (1834) over the machines: the only free stretch of this wall (the mudroom addition comes in here)
       [73, BATH_Y, 73, N, 'e', [[16.0, 18.0, 'w', { g: 'dh', sill: 3.2, frost: true }]]],   // bath window (2040)
       // ---- interior
       [XR, N, XR, BATH_Y, 'i', [[16.1, 18.6, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]]],               // bath | family room
       [XR, BATH_Y, XR, ENTRY_Y, 'i', [[26.5, 29.0, 'd', { hinge: 'hi', into: '-x', style: 'panel2' }]], { rs: 'off:scul' }],         // pantry + laundry | stair foot, kitchen
-      [XR, BATH_Y, XR, S, 'i', [[26.5, 29.0, 'o', { head: 7.0, cased: true }], [32.3, 35.3, 'o', { head: 7.0, cased: true }]], { rs: 'on:scul' }], // (scullery pantry: two cased openings, in one and out the other)
+      [XR, BATH_Y, XR, S, 'i', [[26.5, 29.0, 'o', { head: 7.0, cased: true }], [32.3, 35.3, 'o', { head: 7.0, cased: true }]], { rs: 'sculA' }], // (scullery pantry: two cased openings, in one and out the other)
+      [XR, BATH_Y, XR, S, 'i', [[26.5, 29.0, 'o', { head: 7.0, cased: true }], [30.4, 33.0, 'o', { head: 7.0, cased: true }]], { rs: 'sculB' }], // (scullery pantry: two cased openings, in one and out the other)
       [SHAFT.x1, ENTRY_Y, SHAFT.x1, SCUL_Y, 'i', [], { rs: 'sculA', bottom: ENTRY }],
       [SHAFT.x1, SCUL_Y, SHAFT.x1, S, 'i', [[35.0, 37.3, 'd', { hinge: 'lo', into: '+x', style: 'panel2', closed: true }]], { rs: 'sculA' }], // the basement door, at the stair's new landing                         // (... and the stair wall carried south beside the three new steps)
       [XR, ENTRY_Y, XR, S, 'i', [[33.3, 36.2, 'd', { hinge: 'hi', into: '+x', style: 'half', color: '#5a3826', closed: true }]], { bottom: ENTRY, rs: 'off:scul' }], // back entry | kitchen (old glazed door, three steps down)
@@ -190,7 +192,7 @@ export const LEVELS = [
       { name: 'Bath', dims: "8'6\" x 11' · tub · closet", floor: 'tile:#b8b9b6', wall: 'paint:#f1efe9', poly: [[CHASE.x1, N], [XR, N], [XR, BATH_Y], [73, BATH_Y], [73, CHASE.y1], [CHASE.x1, CHASE.y1]] },
       { name: 'Pantry & Laundry', dims: "8'6\" x 6' + a 4' x 3'6\" pantry alcove", floor: 'oak', wall: 'paint:#f1efe9', poly: [[73, BATH_Y], [XR, BATH_Y], [XR, ENTRY_Y], [SHAFT.x1, ENTRY_Y], [SHAFT.x1, SHAFT.y0], [73, SHAFT.y0]] },
       { name: 'Basement Stair', floor: null, wall: 'paint:#f1efe9', noLabel: true, poly: [[73, SHAFT.y0], [SHAFT.x1, SHAFT.y0], [SHAFT.x1, ENTRY_Y], [73, ENTRY_Y]] },
-      { name: 'Back Entry', dims: "8'6\" x 5'6\" · at grade, 3 steps up", floor: 'tile:#77736b', y: ENTRY, wall: 'paint:#f1efe9', poly: [[73, ENTRY_Y], [XR, ENTRY_Y], [XR, S], [73, S]] },
+      { rs: 'not:sculB', name: 'Back Entry', dims: "8'6\" x 5'6\" · at grade, 3 steps up", floor: 'tile:#77736b', y: ENTRY, wall: 'paint:#f1efe9', poly: [[73, ENTRY_Y], [XR, ENTRY_Y], [XR, S], [73, S]] },
       { name: 'Front Porch', dims: "6' x 6'6\"", floor: null, wall: 'paint:#f1efe9', porch: true, noLabel: true, poly: [[PORCH.nookX + 0.25, 32.25], [PORCH.x1, 32.25], [PORCH.x1, PORCH.y1], [PORCH.nookX + 0.25, PORCH.y1]] },
     ],
   },
