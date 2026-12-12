@@ -1099,9 +1099,14 @@ const YARD_SETS = [['0', 'gar:0', '0'], ['A', 'gar:A', 'A'], ['B', 'gar:B&not:nc
 // with the gym addition off the mudroom (on:gymx) the pieces "by the house" move west, clear of it
 for (let i = YARD_SETS.length - 1; i >= 0; i--) if (YARD_SETS[i][2] === 'J') { const [gid, gt] = YARD_SETS[i]; YARD_SETS.splice(i, 1, [gid, `${gt}&off:gymx`, 'J'], [gid, `${gt}&on:gymx`, 'Jg']); }
 ZONES.Jg = { ...ZONES.J, fire: [40.5, 12.5, 7.2], play2: [38, 12, 20, 15, 0], perg: [42, 30, 13, 9] };
+// Each distinct arrangement (zone key) is built once and shown through the derived tag ys:<key> (app.js picks the key
+// from YARD_SETS): building every yard again for every garage position took more memory than a phone has.
+export { YARD_SETS };
+export const LAZY = []; // { tag, fn }: heavy planting that is only generated the first time its tag is shown
+const YARD_KEYS = [...new Set(YARD_SETS.map((s) => s[2]))];
 function buildYards() {
-  for (const [gid, gt, zk] of YARD_SETS) {
-    const z = ZONES[zk];
+  for (const zk of YARD_KEYS) {
+    const z = ZONES[zk], gt = `ys:${zk}`, gid = zk;
     // A: fire pit courtyard near the house, play area in the far part of the yard
     firePitArea(`yard:A&${gt}`, z.fire[0], z.fire[1], z.fire[2]);
     playArea(`yard:A&${gt}`, ...z.play);
@@ -1222,8 +1227,8 @@ RECTS.Go = { ...RECTS.Gc };
 RECTS.J = { near: [36, 3, 60.5, 21], far: [4, 4, 31, 22], hoop: [47, 57.2, 180] };
 RECTS.Jg = { ...RECTS.J, near: [31, 3, 49, 21] };
 function buildYardsMore() {
-  for (const [gid, gt, zk] of YARD_SETS) {
-    const z = ZONES[zk], r = RECTS[zk], [fx0, fz0, fx1, fz1] = r.far; void gid;
+  for (const zk of YARD_KEYS) {
+    const z = ZONES[zk], r = RECTS[zk], [fx0, fz0, fx1, fz1] = r.far, gt = `ys:${zk}`;
     // D: dining patio by the house, fire pit out in the yard, open lawn with a goal and cornhole
     diningPatio(`yard:D&${gt}`, r.near);
     firePitArea(`yard:D&${gt}`, z.fire2[0], z.fire2[1], z.fire2[2], z.fire2[2] < 6 ? 4 : 5);
@@ -1238,7 +1243,7 @@ function buildYardsMore() {
     // G: kitchen garden: beds on gravel + greenhouse by the house, fruit trees, fire pit in the far corner
     kitchenGarden(`yard:G&${gt}`, r.near);
     firePitArea(`yard:G&${gt}`, z.fire2[0], z.fire2[1], z.fire2[2], z.fire2[2] < 6 ? 4 : 5);
-    { const tag = `yard:G&${gt}`, P = new Plants(); for (let i = 0; i < 3; i++) shadeTree(P, fx0 + (fx1 - fx0) * (0.55 + i * 0.17), fz1 - 3 - (i % 2) * 1.5, { h: 11, R: 4.2, seed: 140 + i, lod: 1, trunk: 3, rt: 0.22, leaders: 3, leaves: ['oval:linden'], card: 1.3, density: 1.5 }); P.build(renoGroup(tag, 'site')); }
+    { const tag = `yard:G&${gt}`, grp = renoGroup(tag, 'site'); LAZY.push({ tag, fn: () => { const P = new Plants(); for (let i = 0; i < 3; i++) shadeTree(P, fx0 + (fx1 - fx0) * (0.55 + i * 0.17), fz1 - 3 - (i % 2) * 1.5, { h: 11, R: 4.2, seed: 140 + i, lod: 1, trunk: 3, rt: 0.22, leaders: 3, leaves: ['oval:linden'], card: 1.3, density: 1.5 }); P.build(grp); } }); }
     { const tag = `yard:F&${gt}`, P = new Plants(); for (let i = 0; i < Math.min(5, Math.floor((r.near[3] - r.near[1] - 2) / 3.4) + 1); i++) arborvitae(P, r.near[0] - 1.5, r.near[1] + 2 + i * 3.4, 9, 200 + i); P.build(renoGroup(tag, 'site')); }
   }
 }

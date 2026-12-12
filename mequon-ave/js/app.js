@@ -7,7 +7,7 @@ import { Look } from './render.js';
 import { buildHouse, roomAtPoint, DOORS } from './build.js';
 import { CONTROLS, PRESETS as STYLE_PRESETS, DEFAULT_PRESET, applyStyle } from './themes.js';
 import { EXT_CONTROLS, EXT_PRESETS, applyExterior } from './exterior.js';
-import { RENO_LABELS, RENO_ROOMS } from './reno.js';
+import { RENO_LABELS, RENO_ROOMS, YARD_SETS, LAZY } from './reno.js';
 import { buildSite } from './site.js';
 import { drape, elev } from './terrain.js';
 import { PHYS, pip, V, addSolid, addFloorPoly, applyFinish, ORIGIN, setModels } from './geom.js';
@@ -166,6 +166,7 @@ function applyReno() {
   state.reno.scul = state.scul !== '0';
   if (state.scul !== '0') state.reno.niche = false; // (both scullery layouts rebuild the stairwell the shelf sits over)
   applyFinish('drive', { concrete: 'paving', asphalt: 'asphalt', cobble: 'cobble' }[state.surf]);
+  for (const l of LAZY) if (!l.done && activeTag(l.tag)) { l.done = true; l.fn(); }
   for (const g of renoSets) g.visible = activeTag(g.userData.rs);
   document.querySelectorAll('[data-reno]').forEach((el) => { el.checked = !!state.reno[el.dataset.reno]; });
   document.querySelectorAll('[data-sel]').forEach((r) => { r.checked = r.value === state[r.dataset.sel]; });
@@ -357,6 +358,7 @@ function activeTag(tag) {
   if (tag.startsWith('on:') || tag.startsWith('off:')) { const [st, name] = tag.split(':'); return st === 'on' ? !!state.reno[name] : !state.reno[name]; }
   if (tag.startsWith('not:')) return !activeTag(tag.slice(4));
   if (tag.startsWith('lay:')) return state.layout === tag.slice(4);
+  if (tag.startsWith('ys:')) { const set = YARD_SETS.find((q) => q[0] === state.garage && activeTag(q[1])); return !!set && set[2] === tag.slice(3); } // which yard arrangement goes with this garage
   if (/^(gar|link|yard|drv|lane|surf|ml|gd|gr|up|ub|mw|ofc):/.test(tag)) { const [k, v] = tag.split(':'); return state[{ gar: 'garage', link: 'link', yard: 'yard', drv: 'drive', lane: 'lane', surf: 'surf', ml: 'mlaundry', gd: 'gdoors', gr: 'groof', up: 'upuse', ub: 'ubath', mw: 'mwide', ofc: 'office' }[k]] === v; }
   { // derived: mudroom shape, walkway route (see reno.js)
     const north = 'BCDEFT'.includes(state.garage), mud = !!state.reno.mud, hall = mud && state.mudv === 'H' && north, X = mud && state.mudv === 'X'; // X: the two-story rear addition
