@@ -734,14 +734,22 @@ export function buildSite() {
     const TB = TERRAIN_BOX, xl = new Set([-W, -220, -110, -60, -40, 170, sx0, sx1, 200, 300, W]), yl = new Set([-W, -220, -110, -50, -25, 95, 130, 250, W]);
     for (let x = TB.x0; x <= TB.x1 + 1e-6; x += 3) xl.add(x); for (let y = TB.y0; y <= TB.y1 + 1e-6; y += 3) yl.add(y);
     for (const [x, y] of holes[0]) { xl.add(x); yl.add(y); }
+    // (the two-story connector has a basement under it: its footprint is lawn only while it is not built)
+    for (const x of [64, 73]) xl.add(x); for (const y of [4, 29, 37.65]) yl.add(y);
+    const cutK = tagged('not:mlink'), cutL = tagged('not:mudL');
     const xa = [...xl].sort((a, b) => a - b), ya = [...yl].sort((a, b) => a - b);
     for (let i = 0; i < xa.length - 1; i++) for (let j = 0; j < ya.length - 1; j++) {
       const x0 = xa[i], x1 = xa[i + 1], y0 = ya[j], y1 = ya[j + 1], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
       if (x1 - x0 < 0.01 || y1 - y0 < 0.01 || (cx > sx0 && cx < sx1) || pip(holes[0], cx, cy)) continue;
-      bat.face('grass', [V(x0, G - 0.05, y0), V(x0, G - 0.05, y1), V(x1, G - 0.05, y1), V(x1, G - 0.05, y0)], V(0, 1, 0)); // a hair low, so paving draped on a different mesh never dips under it
+      const gb = cx > 64 && cx < 73 && cy > 4 && cy < 29 ? cutK.b : cx > 64 && cx < 73 && cy > 29 && cy < 37.65 ? cutL.b : bat;
+      gb.face('grass', [V(x0, G - 0.05, y0), V(x0, G - 0.05, y1), V(x1, G - 0.05, y1), V(x1, G - 0.05, y0)], V(0, 1, 0)); // a hair low, so paving draped on a different mesh never dips under it
     }
+    cutK.done(); cutL.done();
   }
-  addFloorPoly(near, holes, G, 'site'); addFloorPoly(far, [], G, 'site');
+  // (the connector's footprint is ground only while it is not built: its basement stair goes down through it)
+  { const cK = [[64, 4], [73, 4], [73, 29], [64, 29]], cL = [[64, 29], [73, 29], [73, 37.65], [64, 37.65]];
+    addFloorPoly(near, [...holes, [[64, 4], [73, 4], [73, 37.65], [64, 37.65]]], G, 'site'); addFloorPoly(cK, [], G, 'not:mlink'); addFloorPoly(cL, [], G, 'not:mudL'); }
+  addFloorPoly(far, [], G, 'site');
   bat.poly('asphalt', [[sx0, -W], [sx1, -W], [sx1, W], [sx0, W]], G - 0.3);
   for (const xc of [sx0, sx1]) bat.aabox('col:#c4c1b8', xc - (xc === sx0 ? 1.2 : 0), G - 0.3, -W, xc + (xc === sx0 ? 0 : 1.2), G + 0.02, W);
   addFloorPoly([[sx0, -W], [sx1, -W], [sx1, W], [sx0, W]], [], G - 0.3, 'site');
@@ -776,7 +784,7 @@ export function buildSite() {
   frontBed.done();
   // AC condenser and the trash carts at the back of the house (photos 0572, 0579)
   // (scullery layout B makes the back entry's west window the basement door: the condenser moves north of it, the green cart beside the yellow one)
-  for (const [rs, cx, cz, gx, gz] of [['not:sculB', 70.6, 33.6, 71.6, 36.6], ['sculB', 71.2, 31.2, 69.1, 39.4]]) {
+  for (const [rs, cx, cz, gx, gz] of [['not:sculB&not:mudL', 70.6, 33.6, 71.6, 36.6], ['sculB&not:mudL', 71.2, 31.2, 69.1, 39.4], ['mudL', 76.5, 8.3, 69.1, 39.4]]) { // (mudL: the connector covers this corner, so the condenser goes round to the north wall)
     const t = tagged(rs);
     { const k = new Kit(t.b, rs).at(cx, cz, G, 0);
       k.cbox('col:#9a9893', 0, 0, 3.0, 3.0, 0, 0.3); k.cbox('col:#3b3d3e', 0, 0, 2.4, 2.4, 0.3, 2.9); k.cbox('col:#2a2b2c', 0, 0, 2.5, 2.5, 2.9, 3.0);
@@ -786,7 +794,8 @@ export function buildSite() {
   }
   { const k = new Kit(bat, 'site').at(71.6, 39.4, G, 90); k.cbox('col:#2f5a45', 0, 0, 2.0, 2.3, 0.3, 3.4); k.cbox('col:#d8c23a', 0, 0.05, 2.1, 2.5, 3.4, 3.55); k.solid(-1, -1.15, 1, 1.15, 0, 3.5); }
   // downspouts
-  for (const [x, z, top] of [[113.9, 15.6, 14], [113.9, 32.4, 14], [98.3, 38.15, 9], [72.6, 9.95, 15.5], [72.6, 38.05, 15.5], [98.4, 9.95, 14]]) bat.aabox('gutter', x - 0.13, G + 0.25, z - 0.13, x + 0.13, top, z + 0.13);
+  for (const [x, z, top] of [[113.9, 15.6, 14], [113.9, 32.4, 14], [98.3, 38.15, 9], [98.4, 9.95, 14]]) bat.aabox('gutter', x - 0.13, G + 0.25, z - 0.13, x + 0.13, top, z + 0.13);
+  for (const [rs, x, z, top] of [['not:mlink', 72.6, 9.95, 15.5], ['not:mudL', 72.6, 38.05, 15.5]]) { const t = tagged(rs); t.b.aabox('gutter', x - 0.13, G + 0.25, z - 0.13, x + 0.13, top, z + 0.13); t.done(); }
   // wood privacy fence along the back (west) line and the rear half of the south line (photos 0572, 0576)
   const fence = (b, a, c, h = 5.6, key = 'col:#6f5a48', tag = 'site') => {
     const l = Math.hypot(c[0] - a[0], c[1] - a[1]), ux = (c[0] - a[0]) / l, uz = (c[1] - a[1]) / l;

@@ -123,7 +123,9 @@ export const LEVELS = [
       [113.5, 16, 113.5, 32, 'e', [[22.6, 25.4, 'w', { g: 'cs', block: true }]]],
       [113.5, 32, XW, 32, 'e'], [XW, 32, XW, S, 'e'],
       [XW, S, 73, S, 'e', [[85.4, 88.6, 'w', { g: 'cs', block: true }], [74.7, 77.5, 'v', { sill: 6.4, head: 7.3 }]]],
-      [73, S, 73, N, 'e', [[26.8, 29.8, 'w', { g: 'cs', block: true }], [15.8, 18.2, 'w', { g: 'cs', block: true }]]],
+      [73, S, 73, N, 'e', [[26.8, 29.8, 'w', { g: 'cs', block: true }], [15.8, 18.2, 'w', { g: 'cs', block: true }]], { rs: 'not:mlink' }],
+      [73, S, 73, N, 'e', [[19.6, 23.0, 'o', { head: 6.7 }]], { rs: 'mudK' }], // (the connector's basement: an opening cut through the old foundation wall)
+      [73, S, 73, N, 'e', [[19.6, 23.0, 'o', { head: 6.7 }]], { rs: 'mudL' }],
       // partition under the kitchen / stair wall, with the furnace + water heater behind it
       [XR, YB, XW, YB, 'i', [[82.8, 85.8, 'o', { head: 6.6 }]]],
     ],
@@ -217,7 +219,8 @@ export const LEVELS = [
       [73, 28, 73, 20, 'e', [[21.4, 27.4, 's']], { top: H.kneeRear + H.pitchRear * RG, rs: 'off:mud|mdeck' }],   // pair of 3 ft doors onto the deck
       [73, 28, 73, 20, 'e', [[23.4, 26, 'w', { g: 'dh', red: true }]], { top: H.kneeRear + H.pitchRear * RG, rs: 'on:mud&not:mdeck&not:up2' }], // (deck removed: a window)
       [73, 28, 73, 20, 'e', [[23.4, 26, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]], { top: H.kneeRear + H.pitchRear * RG, rs: 'on:mud&not:mdeck&up2' }], // (or the door to a walk-in closet above the mudroom)
-      [73, 20, 73, N, 'e', [[13.7, 16.3, 'w', { g: 'dh', red: true }]], { slope: [gr(RG), gr(0)] }],
+      [73, 20, 73, N, 'e', [[13.7, 16.3, 'w', { g: 'dh', red: true }]], { slope: [gr(RG), gr(0)], rs: 'not:mlink' }],
+      [73, 20, 73, N, 'e', [], { slope: [gr(RG), gr(0)], rs: 'mlink' }], // (the connector's stair is behind this wall: no window)
       [73, N, XR, N, 'e', [], { top: H.kneeRear }],
       [XR, N, GX0, N, 'e', [], { slope: [gy(0), gy(GAB)] }],
       [GX0, N, GX1, N, 'e', [[88.6, 91.3, 'w', { g: 'dh', red: true, apron: true }]], { top: H.knee + H.pitch * GAB }],
