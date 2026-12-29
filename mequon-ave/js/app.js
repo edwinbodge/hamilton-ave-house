@@ -216,7 +216,7 @@ document.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('chang
   if (r.dataset.sel === 'scul' && r.value !== '0') { if (state.mudv === '0') state.mudv = 'N'; if (state.mlaundry === '0') state.mlaundry = 'T'; } // the scullery needs the mudroom as the back door, and the laundry out of the pantry
   if (r.dataset.sel === 'mudv') {
     if (r.value === 'H') { if (!'BCDEFT'.includes(state.garage)) state.garage = 'D'; state.link = '0'; }
-    else if ('KL'.includes(r.value)) { if (!'EFT'.includes(state.garage)) state.garage = 'E'; state.link = '0'; state.reno.gymx = false; state.reno.rdeck = false; state.groof = 'H'; if (state.scul === 'B') state.scul = 'A'; if (state.office === '4') state.office = '0'; } // the two-story connector only exists between an attached garage and the house
+    else if ('KL'.includes(r.value)) { if (!'EFT'.includes(state.garage)) state.garage = 'E'; state.link = '0'; state.reno.gymx = false; state.reno.rdeck = false; state.groof = 'H'; if (state.scul !== 'A') state.scul = 'A'; if (state.office === '4') state.office = '0'; } // the two-story connector only exists between an attached garage and the house
     else if (r.value !== 'X' && 'EFT'.includes(state.garage)) state.garage = 'D'; // garage E only exists joined onto the mudroom (or the rear addition)
     if (r.value === 'X') { state.link = '0'; state.reno.gymx = false; }
     if (r.value === 'A' && state.link === 'north') state.link = 'walk';
@@ -375,8 +375,9 @@ function activeTag(tag) {
     if (tag === 'mdeck') return brg || rd; // a flat roof deck on the mudroom: for the footbridge, or as a patio (on:rdeck)
     if (tag === 'rdk') return (rd && hall && !brg) || LK; // ... reached from an attached garage's rec room as well
     const sB = state.scul === 'B' && mud; // the outside basement stair (the rear addition would sit on it, so there it falls back to A)
-    if (tag === 'sculB') return sB;
-    if (tag === 'sculA') return !!state.reno.scul && !sB;
+    if (tag === 'sculC') return !!state.reno.scul && LK; // (the two-story connector has the basement stair: none in the pantry)
+    if (tag === 'sculB') return sB && !LK;
+    if (tag === 'sculA') return !!state.reno.scul && !sB && !LK;
     if (tag === 'mudX') return X;
     if (tag === 'up2') return X || LK || state.office === '4';
     if (tag === 'grPFB') return 'PF'.includes(state.groof);

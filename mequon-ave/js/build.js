@@ -631,8 +631,8 @@ function buildFloors(L, bats) {
     addFloorPoly(slab, L._holes, 0, 'f1');
     // back entry: a landing at grade (three steps below the kitchen)
     const en = ftPoly(L.entry);
-    renoBat('not:sculB', 'f1').prism({ top: 'subfloor', bottom: 'joist', side: 'white' }, en, ENTRY - 0.6, ENTRY); // (scullery layout B puts the basement stair here)
-    addFloorPoly(en, [], ENTRY, 'not:sculB');
+    renoBat('not:sculB&not:sculC', 'f1').prism({ top: 'subfloor', bottom: 'joist', side: 'white' }, en, ENTRY - 0.6, ENTRY); // (scullery layout B puts the basement stair here)
+    addFloorPoly(en, [], ENTRY, 'not:sculB&not:sculC');
     // porch: concrete deck on a parged base, four risers above the walk
     const po = ftPoly(L.porch);
     bat.prism({ top: 'floor:paving', side: 'foundation' }, po, H.grade - 0.4, -0.12);

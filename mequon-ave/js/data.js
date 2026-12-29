@@ -114,24 +114,26 @@ export const SHAFT = { x1: 77.45, y0: 28.1, yN: 29.6 }; // basement stair's well
 export const NICHE_H = 3.05;
 
 const FOOT = [[73, N], [XW, N], [XW, 16], [113.5, 16], [113.5, 32], [XW, 32], [XW, S], [73, S]];
+// the basement: nothing is dug out under the family room (x XR-XW, north of the stair wall) (owner, 2026-12)
+export const BFOOT = [[73, N], [XR, N], [XR, YB], [XW, YB], [XW, 16], [113.5, 16], [113.5, 32], [XW, 32], [XW, S], [73, S]];
 export const LEVELS = [
   {
     id: 'b', name: 'Basement', map: BS, floor: H.basement, extBottom: 0, extTop: 7.3, intTop: 7.3,
     sill: 5.3, head: 6.7, ceiling: 7.3, grille: 'cs',
     walls: [
-      [73, N, XW, N, 'e'], [XW, N, XW, 16, 'e'], [XW, 16, 113.5, 16, 'e'],
+      [73, N, XR, N, 'e'], [XR, N, XR, YB, 'e'], [XR, YB, XW, YB, 'e'], [XW, YB, XW, 16, 'e'], [XW, 16, 113.5, 16, 'e'],
       [113.5, 16, 113.5, 32, 'e', [[22.6, 25.4, 'w', { g: 'cs', block: true }]]],
       [113.5, 32, XW, 32, 'e'], [XW, 32, XW, S, 'e'],
       [XW, S, 73, S, 'e', [[85.4, 88.6, 'w', { g: 'cs', block: true }], [74.7, 77.5, 'v', { sill: 6.4, head: 7.3 }]]],
       [73, S, 73, N, 'e', [[26.8, 29.8, 'w', { g: 'cs', block: true }], [15.8, 18.2, 'w', { g: 'cs', block: true }]], { rs: 'not:mlink' }],
-      [73, S, 73, N, 'e', [[19.6, 23.0, 'o', { head: 6.7 }]], { rs: 'mudK' }], // (the connector's basement: an opening cut through the old foundation wall)
-      [73, S, 73, N, 'e', [[19.6, 23.0, 'o', { head: 6.7 }]], { rs: 'mudL' }],
-      // partition under the kitchen / stair wall, with the furnace + water heater behind it
-      [XR, YB, XW, YB, 'i', [[82.8, 85.8, 'o', { head: 6.6 }]]],
+      [73, S, 73, N, 'e', [[22.9, 25.7, 'o', { head: 6.7 }]], { rs: 'mudK' }], // (the connector's basement: an opening cut through the old foundation wall)
+      [73, S, 73, N, 'e', [[22.9, 25.7, 'o', { head: 6.7 }]], { rs: 'mudL' }],
+      // two part-length walls running north-south: under the pantry | kitchen wall, and a stub at the wing's corner
+      [XR, 28, XR, S, 'i'], [XW, 29, XW, 32, 'i'],
     ],
-    footprint: [FOOT],
+    footprint: [BFOOT],
     rooms: [
-      { name: 'Basement', dims: 'unfinished · stubbed for a bath', floor: 'concrete', wall: 'block', bare: true, poly: FOOT },
+      { name: 'Basement', dims: 'unfinished · stubbed for a bath', floor: 'concrete', wall: 'block', bare: true, poly: BFOOT },
     ],
   },
   {
@@ -150,17 +152,20 @@ export const LEVELS = [
       [XW, S, XR, S, 'e', [[88.3, 91.0, 'w', DH]]],                                        // kitchen window (2852)
       [XR, S, 73, S, 'e', [[74.7, 77.5, 'x', { hinge: 'hi', into: '-y', style: 'half', color: '#f2f0ea', drop: ENTRY }]], { rs: 'off:scul' }], // back entry door, at grade (driveway side)
       [XR, S, 73, S, 'e', [[74.8, 77.4, 'w', DH]], { rs: 'on:scul' }],                      // (scullery pantry: the back door becomes a window over the stair's landing)
-      [73, S, 73, ENTRY_Y, 'e', [[33.7, 36.1, 'w', { g: 'dh', red: true }]], { rs: 'not:sculB' }],
+      [73, S, 73, ENTRY_Y, 'e', [[33.7, 36.1, 'w', { g: 'dh', red: true }]], { rs: 'not:sculB&not:mudL' }],
+      [73, S, 73, ENTRY_Y, 'e', [], { rs: 'mudL' }],                                        // (the full-depth connector covers this wall: no window)
       [73, S, 73, ENTRY_Y, 'e', [[34.75, 37.35, 'x', { hinge: 'lo', into: '-x', style: 'half', color: '#f2f0ea', drop: ENTRY }]], { rs: 'sculB' }], // (scullery layout B: that window becomes the outside door to the basement stair)
       [73, BSTAIR.y0, XR, BSTAIR.y0, 'i', [], { rs: 'sculB', bottom: ENTRY }],                                     // (... and the stair is walled off from the pantry)               // window at the end of the back entry
       [73, ENTRY_Y, 73, SHAFT.y0, 'e'],                                                    // beside the basement stair
       [73, SHAFT.y0, 73, BATH_Y, 'e', [[23.4, 25.1, 'w', { g: 'dh', sill: 3.9 }]], { rs: 'off:mud' }], // laundry window (1834) over the machines: the only free stretch of this wall (the mudroom addition comes in here)
-      [73, BATH_Y, 73, N, 'e', [[16.0, 18.0, 'w', { g: 'dh', sill: 3.2, frost: true }]]],   // bath window (2040)
+      [73, BATH_Y, 73, N, 'e', [[16.0, 18.0, 'w', { g: 'dh', sill: 3.2, frost: true }]], { rs: 'not:mlink' }],   // bath window (2040)
+      [73, BATH_Y, 73, N, 'e', [], { rs: 'mlink' }],                                       // (the connector's stair runs up this wall: the window is closed up)
       // ---- interior
       [XR, N, XR, BATH_Y, 'i', [[16.1, 18.6, 'd', { hinge: 'lo', into: '-x', style: 'panel2' }]]],               // bath | family room
       [XR, BATH_Y, XR, ENTRY_Y, 'i', [[26.5, 29.0, 'd', { hinge: 'hi', into: '-x', style: 'panel2' }]], { rs: 'off:scul' }],         // pantry + laundry | stair foot, kitchen
       [XR, BATH_Y, XR, S, 'i', [[26.5, 29.0, 'o', { head: 7.0, cased: true }], [32.3, 35.3, 'o', { head: 7.0, cased: true }]], { rs: 'sculA' }], // (scullery pantry: two cased openings, in one and out the other)
       [XR, BATH_Y, XR, S, 'i', [[26.5, 29.0, 'o', { head: 7.0, cased: true }], [30.4, 33.0, 'o', { head: 7.0, cased: true }]], { rs: 'sculB' }], // (scullery pantry: two cased openings, in one and out the other)
+      [XR, BATH_Y, XR, S, 'i', [[26.5, 29.0, 'o', { head: 7.0, cased: true }], [31.6, 35.0, 'o', { head: 7.0, cased: true }]], { rs: 'sculC' }], // (sculC, with the two-story connector: the basement stair is gone from the house)
       [73, ENTRY_Y, SHAFT.x1, ENTRY_Y, 'i', [[73.5, 75.3, 'd', { hinge: 'lo', into: '+y', style: 'panel2', closed: true }]], { rs: 'sculA' }], // the basement door, on the wall it has always been on
       [SHAFT.x1, WELL_N, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'sculA' }], [73, WELL_N, SHAFT.x1, WELL_N, 'i', [], { rs: 'sculA' }],              // the lengthened stairwell
       [XR, ENTRY_Y, XR, S, 'i', [[33.3, 36.2, 'd', { hinge: 'hi', into: '+x', style: 'half', color: '#5a3826', closed: true }]], { bottom: ENTRY, rs: 'off:scul' }], // back entry | kitchen (old glazed door, three steps down)
@@ -168,8 +173,8 @@ export const LEVELS = [
       [73, CHASE.y1, CHASE.x1, CHASE.y1, 'i'], [CHASE.x1, N, CHASE.x1, CHASE.y1, 'i', [[10.9, 13.3, 'd', { hinge: 'lo', into: '+x', style: 'panel2', closed: true }]]], // the bath's closet
       [STORE.x0, N, STORE.x0, STORE.y1, 'i'],                                                                   // side of the open storage recess
       [73, ENTRY_Y, XR, ENTRY_Y, 'i', [[74.3, 76.5, 'd', { hinge: 'lo', into: '-y', style: 'panel2', closed: true }]], { bottom: ENTRY, rs: 'off:scul' }], // laundry + basement stair | back entry (the basement door faces the back door)
-      [SHAFT.x1, SHAFT.yN, SHAFT.x1, ENTRY_Y, 'i', [], { rs: 'not:sculB' }],                                                             // around the basement stair ...
-      [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'off:niche&not:sculB' }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'off:niche&off:scul' }],
+      [SHAFT.x1, SHAFT.yN, SHAFT.x1, ENTRY_Y, 'i', [], { rs: 'not:sculB&not:sculC' }],                                                             // around the basement stair ...
+      [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'off:niche&not:sculB&not:sculC' }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'off:niche&off:scul' }],
       [SHAFT.x1, SHAFT.y0, SHAFT.x1, SHAFT.yN, 'i', [], { rs: 'on:niche', top: NICHE_H - 0.15 }], [73, SHAFT.y0, SHAFT.x1, SHAFT.y0, 'i', [], { rs: 'on:niche', top: NICHE_H - 0.15 }], // ... cut down to counter height at its north end
       [STAIRS.main.x0, YB, CLOSET.front, YB, 'i'],                                                             // stair | kitchen (range wall); west of the stair's foot it is open to the family room
       [CLOSET.front, YB, CLOSET.front, YB + 2.6, 'i'],                                                         // the short wall the fridge stands against, at the east end of the range wall
@@ -197,7 +202,7 @@ export const LEVELS = [
       { name: 'Bath', dims: "8'6\" x 11' · tub · closet", floor: 'tile:#b8b9b6', wall: 'paint:#f1efe9', poly: [[CHASE.x1, N], [XR, N], [XR, BATH_Y], [73, BATH_Y], [73, CHASE.y1], [CHASE.x1, CHASE.y1]] },
       { name: 'Pantry & Laundry', dims: "8'6\" x 6' + a 4' x 3'6\" pantry alcove", floor: 'oak', wall: 'paint:#f1efe9', poly: [[73, BATH_Y], [XR, BATH_Y], [XR, ENTRY_Y], [SHAFT.x1, ENTRY_Y], [SHAFT.x1, SHAFT.y0], [73, SHAFT.y0]] },
       { name: 'Basement Stair', floor: null, wall: 'paint:#f1efe9', noLabel: true, poly: [[73, SHAFT.y0], [SHAFT.x1, SHAFT.y0], [SHAFT.x1, ENTRY_Y], [73, ENTRY_Y]] },
-      { rs: 'not:sculB', name: 'Back Entry', dims: "8'6\" x 5'6\" · at grade, 3 steps up", floor: 'tile:#77736b', y: ENTRY, wall: 'paint:#f1efe9', poly: [[73, ENTRY_Y], [XR, ENTRY_Y], [XR, S], [73, S]] },
+      { rs: 'not:sculB&not:sculC', name: 'Back Entry', dims: "8'6\" x 5'6\" · at grade, 3 steps up", floor: 'tile:#77736b', y: ENTRY, wall: 'paint:#f1efe9', poly: [[73, ENTRY_Y], [XR, ENTRY_Y], [XR, S], [73, S]] },
       { name: 'Front Porch', dims: "6' x 6'6\"", floor: null, wall: 'paint:#f1efe9', porch: true, noLabel: true, poly: [[PORCH.nookX + 0.25, 32.25], [PORCH.x1, 32.25], [PORCH.x1, PORCH.y1], [PORCH.nookX + 0.25, PORCH.y1]] },
     ],
   },

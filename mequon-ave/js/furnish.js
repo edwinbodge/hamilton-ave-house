@@ -1995,9 +1995,9 @@ export function buildFixtures(bats) {
   // (the stair comes down along y 22.2-25.6: x 84-99, y 21.5-26 stays clear)
   put('b', 95.6, 28.6, 180, (k) => utilityMech(k, CB - 0.05), 'furnace + water heater');
   put('b', 88.5, 38.0, 180, (k) => laundrySink(k), 'utility sink');
-  for (const [x, w] of [[77.5, 6], [85, 6], [92.5, 6]]) put('b', x, 10.0, 0, (k) => shelving(k, w, 1.6, 6), 'shelving');
+  for (const [x, w] of [[77.5, 6]]) put('b', x, 10.0, 0, (k) => shelving(k, w, 1.6, 6), 'shelving');
   put('b', 104.5, 16.6, 0, (k) => { for (const [x, y, w, h] of [[-1.6, 0, 1.6, 1.2], [0.1, 0, 1.8, 1.4], [-1.4, 1.2, 1.4, 1.0], [0.3, 1.4, 1.3, 0.9]]) k.box('col:' + (y ? '#c79d6e' : '#b88b5c'), x, y, 0.1, x + w, y + h, 1.5); k.solid(-1.6, 0, 1.9, 1.5, 0, 2.4); }, 'boxes');
-  for (const [x, y] of [[78, 15], [91, 15.5], [78, 31], [90, 32.5], [106, 24]]) put('b', x, y, 0, (k) => bareBulb(k, CB), 'bulb', { ceil: CB });
+  for (const [x, y] of [[78, 15], [78, 31], [90, 32.5], [106, 24]]) put('b', x, y, 0, (k) => bareBulb(k, CB), 'bulb', { ceil: CB });
 }
 
 export function buildFurniture(bats) {
